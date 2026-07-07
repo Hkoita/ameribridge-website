@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Programs | AmeriBridge University</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <img src="images/Logo Horizontal AmeriBridge University.png" alt="AmeriBridge University">
+            </a>
+            
+            <ul class="nav-links">
+                <li class="nav-item"><a href="index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link" data-i18n="nav.about">About Us</a></li>
+                <li class="nav-item">
+                    <a href="programs.html" class="nav-link active" data-i18n="nav.programs">Programs <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown">
+                        <a href="programs.html#graduate" class="dropdown-link">Master Programs</a>
+                        <a href="programs.html#doctoral" class="dropdown-link">PhD in Health Sciences</a>
+                        <a href="programs.html#courses-professional-certificates" class="dropdown-link">Courses / Professional Certificates</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="admissions.html" class="nav-link" data-i18n="nav.admissions">Admissions <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown">
+                        <a href="admissions.html#overview" class="dropdown-link">Admission Process</a>
+                        <a href="admissions.html#requirements" class="dropdown-link">Requirements</a>
+                        <a href="admissions.html#tuition" class="dropdown-link">Tuition & Fees</a>
+                        <a href="english-program-september-2026.html#interest-form" class="dropdown-link">Apply Online</a>
+                        <a href="admissions.html#faq" class="dropdown-link">FAQ</a>
+                    </div>
+                </li>
+                <li class="nav-item"><a href="index.html#student-life" class="nav-link" data-i18n="nav.onlineStudentLife">Online Student Life</a></li>
+                <li class="nav-item"><a href="index.html#lms" class="nav-link" data-i18n="nav.lmsPlatform">LMS Platform</a></li>
+                <li class="nav-item"><a href="index.html#contact" class="nav-link" data-i18n="nav.contact">Contact</a></li>
+                <li class="nav-item mobile-only"><a href="#" class="nav-link" data-i18n="nav.studentLogin">Student Login</a></li>
+                <li class="nav-item mobile-only" style="padding: 20px 0;">
+                    <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" style="width: 100%;" data-i18n="nav.apply">Apply Now</a>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="#" class="lang-switch">EN / FR</a>
+                <a href="#" class="nav-link" data-i18n="nav.studentLogin">Student Login</a>
+                <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" data-i18n="nav.apply">Apply Now</a>
+                <div class="mobile-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Section 1 — Hero Programs -->
+    <section class="about-banner-section programs-hero">
+        <div class="container">
+            <div class="about-banner" style="background-image: url('images/programs_hero_banner.png');">
+                <div class="banner-content">
+                    <span class="banner-label">PROGRAMS</span>
+                    <h1>Explore AmeriBridge Programs</h1>
+                    <p>Graduate degrees, doctoral studies and professional courses / certificates designed for flexible online learners in health sciences, research and professional development.</p>
+                </div>
+                <div class="banner-overlay"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2 — Programs Overview -->
+    <section class="overview-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Programs designed for <span class="highlight-gold">online academic growth</span></h2>
+                <p>AmeriBridge University offers a structured academic pathway for students, professionals and researchers who want to strengthen their knowledge, build international academic profiles and develop practical skills in <span class="highlight-gold">health sciences</span>, public health, biomedical <span class="highlight-gold">research</span> and global health leadership.</p>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <div class="card-icon"><i class="fas fa-user-graduate"></i></div>
+                    <h3>Graduate Programs</h3>
+                    <p>Master-level programs focused on public health, microbiology, genetics and molecular pathology.</p>
+                </div>
+                <div class="overview-card">
+                    <div class="card-icon"><i class="fas fa-microscope"></i></div>
+                    <h3>Doctoral Studies</h3>
+                    <p>A research-focused PhD pathway designed for advanced health science research, publications and dissertation work.</p>
+                </div>
+                <div class="overview-card">
+                    <div class="card-icon"><i class="fas fa-certificate"></i></div>
+                    <h3>Courses / Professional Certificates</h3>
+                    <p>Short professional courses designed to strengthen academic, research and professional skills.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3 — Graduate Programs -->
+    <section id="graduate" class="grad-programs premium-gradient">
+        <div class="container">
+            <div class="section-title centered-v2">
+                <span class="section-tag premium-capsule gold">MASTER'S PROGRAMS</span>
+                <h2 class="text-white">Master’s Programs for<br><span class="dynamic-keyword" id="dynamic-keyword">Global Learners</span></h2>
+                <p class="section-subtitle">Flexible online graduate programs in health sciences, research and global health leadership.</p>
+            </div>
+
+            <div class="programs-grid">
+                <!-- Master 1 -->
+                <div class="program-card-v2">
+                    <div class="card-img">
+                        <img src="images/master_public_health.png" alt="Master of Global Public Health">
+                        <div class="card-badge">Open Winter 2027</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock"></i> 36 credits</span>
+                            <span><i class="fas fa-laptop"></i> 100% Online</span>
+                        </div>
+                        <h3>Master of Global Public Health</h3>
+                        <p>This program prepares learners to analyze global health challenges, strengthen health systems, apply public health methods, lead programs and conduct ethical research in international health contexts.</p>
+                        <div class="card-footer">
+                            <a href="master-global-public-health.html" class="btn btn-teal">View Program</a>
+                            <a href="english-program-september-2026.html#interest-form" class="btn btn-outline" data-i18n="nav.apply">Apply Now</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Master 2 -->
+                <div class="program-card-v2">
+                    <div class="card-img">
+                        <img src="images/study-group-learning-library.jpg" alt="Genetics and Molecular Pathology">
+                        <div class="card-badge gold">Expected Winter 2028</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock"></i> 36 credits / 4 semesters</span>
+                            <span><i class="fas fa-laptop"></i> 60% Online</span>
+                        </div>
+                        <h3>MSc in Genetics and Molecular Pathology</h3>
+                        <p>This program trains professionals in genetics, molecular diagnostics, pathology, bioinformatics and translational research, with a focus on cancer, infectious diseases and inherited disorders.</p>
+                        <div class="card-footer">
+                            <a href="msc-genetics-molecular-pathology.html" class="btn btn-teal">View Program</a>
+                            <a href="english-program-september-2026.html#interest-form" class="btn btn-outline" data-i18n="nav.apply">Apply Now</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Master 3 -->
+                <div class="program-card-v2">
+                    <div class="card-img">
+                        <img src="images/smiling-young-black-female-student-sitting-with-laptop-showing-ok-gesture.jpg" alt="Master of Science in Microbiology">
+                        <div class="card-badge gold">Expected Winter 2028</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock"></i> 36 credits / 4 semesters</span>
+                            <span><i class="fas fa-laptop"></i> 80% Online</span>
+                        </div>
+                        <h3>Master of Science in Microbiology</h3>
+                        <p>This program provides advanced training in medical, food, environmental and applied microbiology, with emphasis on microbial diversity, diagnostics, genomics and research.</p>
+                        <div class="card-footer">
+                            <a href="master-science-microbiology.html" class="btn btn-teal">View Program</a>
+                            <a href="english-program-september-2026.html#interest-form" class="btn btn-outline" data-i18n="nav.apply">Apply Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4 — Doctoral Program -->
+    <section id="doctoral" class="phd-section dark-atmospheric">
+        <div class="container">
+            <div class="phd-wrapper">
+                <!-- Left: Content Column -->
+                <div class="phd-content">
+                    <span class="section-tag premium-capsule gold">DOCTORAL STUDIES</span>
+                    <h2 class="text-white">PhD in Health Sciences</h2>
+                    <p class="text-white-muted subtitle-large">A research-focused doctoral pathway for advanced health science leadership, <span class="highlight-gold">original research</span>, <span class="highlight-gold">publications</span> and <span class="highlight-gold">public defense</span>.</p>
+                    
+                    <div class="phd-program-card">
+                        <div class="phd-card-header">
+                            <div class="phd-type">
+                                <h3>PhD in Health Sciences</h3>
+                                <div class="phd-status-badge">Expected Winter 2027</div>
+                                <div class="phd-meta-row">
+                                    <span><i class="fas fa-award gold"></i> 45 Credits</span>
+                                    <span><i class="fas fa-calendar-alt gold"></i> Min. 3 Years</span>
+                                    <span><i class="fas fa-microscope gold"></i> Research-focused</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="phd-description">
+                            <p>The PhD in Health Sciences is designed to train independent researchers and leaders capable of designing rigorous studies, generating new knowledge, publishing scientific work and contributing to evidence-based health practice.</p>
+                        </div>
+
+                        <div class="phd-card-actions">
+                            <a href="phd-health-sciences.html" class="btn btn-outline-teal">View PhD Program</a>
+                            <a href="english-program-september-2026.html#interest-form" class="btn btn-gold" data-i18n="nav.apply">Apply Now</a>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                <!-- Right: Visual Column -->
+                <div class="phd-visual">
+                    <div class="phd-visual-container">
+                        <img src="images/about_hero.png" alt="AmeriBridge Research Excellence">
+                        <div class="visual-overlay"></div>
+                        <div class="floating-badge">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Manual diploma validation</span>
+                        </div>
+                        <div class="visual-glow-effect"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5 — Courses / Professional Certificates -->
+    <section id="courses-professional-certificates" class="certificates-section">
+        <div class="container">
+            <div class="section-title">
+                <span class="section-tag">PROFESSIONAL CERTIFICATES</span>
+                <h2>Courses / Professional Certificates</h2>
+                <p>Short online courses designed to strengthen academic, research and professional skills.</p>
+            </div>
+
+            <div class="cert-grid-full">
+                <!-- Cert 1 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-001-ME</div>
+                    <h4>Advanced English 2</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>80% online</span>
+                        <span>3 credits</span>
+                    </div>
+                    <div class="cert-status open">Fall — Open</div>
+                    <a href="advanced-english-2.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 2 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-002-ME</div>
+                    <h4>Advanced English 3</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>80% online</span>
+                        <span>3 credits</span>
+                    </div>
+                    <div class="cert-status open">Winter — Open</div>
+                    <a href="advanced-english-3.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 3 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-003-RM</div>
+                    <h4>Research Methods</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status open">Fall — Open</div>
+                    <a href="research-methods.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 4 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-004-DA</div>
+                    <h4>Biostatistics and Data Analysis</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status open">Fall — Open</div>
+                    <a href="biostatistics-data-analysis.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 15 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-015-EP</div>
+                    <h4>Initiation to Epidemiology</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>80% online</span>
+                        <span>3 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Summer 2027</div>
+                    <a href="initiation-epidemiology.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 5 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-005-GW</div>
+                    <h4>Scientific and Grant Writing</h4>
+                    <div class="cert-meta">
+                        <span>8 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Summer 2027</div>
+                    <a href="scientific-grant-writing.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 6 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-006-LG</div>
+                    <h4>Leadership in Global Health</h4>
+                    <div class="cert-meta">
+                        <span>8 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Summer 2027</div>
+                    <a href="leadership-global-health.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 7 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-007-AI</div>
+                    <h4>Artificial Intelligence</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Fall 2027</div>
+                    <a href="artificial-intelligence.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 8 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-008-IC</div>
+                    <h4>Infection-Associated Cancer</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Spring 2027</div>
+                    <a href="infection-associated-cancer.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 9 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-009-PH</div>
+                    <h4>Clinical Pharmacology</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Spring 2027</div>
+                    <a href="#" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 10 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-010-IS</div>
+                    <h4>Applied Implementation Science</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Spring 2027</div>
+                    <a href="#" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 11 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-011-HE</div>
+                    <h4>Global Health Economy</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>100% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Spring 2027</div>
+                    <a href="#" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 12 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-012-HP</div>
+                    <h4>Global Health Policy</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>80% online</span>
+                        <span>4 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Spring 2027</div>
+                    <a href="global-health-policy.html" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 13 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-013-BE</div>
+                    <h4>Global BioEthics</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>80% online</span>
+                        <span>3 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Summer 2027</div>
+                    <a href="#" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <!-- Cert 14 -->
+                <div class="cert-item-premium">
+                    <div class="cert-code">AB-014-MR</div>
+                    <h4>Initiation to Microbiology Research</h4>
+                    <div class="cert-meta">
+                        <span>12 weeks</span>
+                        <span>80% online</span>
+                        <span>3 credits</span>
+                    </div>
+                    <div class="cert-status upcoming">Summer 2027</div>
+                    <a href="#" class="btn-text">Learn More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6 — Academic Pathway -->
+    <section class="pathway-section premium-gradient section-journey">
+        <div class="container">
+            <div class="section-title" style="text-align: center; max-width: 760px; margin: 0 auto;">
+                <span class="section-tag gold" data-i18n="programs.journey.tag">THE STUDENT JOURNEY</span>
+                <h2 class="text-white" style="line-height: 1.2;" data-i18n="programs.journey.title">A clear <span class="highlight-gold">academic pathway</span> from course to graduation</h2>
+                <p class="text-white-muted" style="margin-top: 16px;" data-i18n="programs.journey.desc">AmeriBridge programs are structured to help learners understand where they are, what they need to complete and how they progress toward certification or graduation.</p>
+            </div>
+
+            <div class="journey-grid">
+                <div class="journey-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="fas fa-search"></i></div>
+                    <h4 data-i18n="programs.journey.step1Title">Program Selection</h4>
+                    <p data-i18n="programs.journey.step1Desc">Choose your Master’s, PhD or Certificate pathway.</p>
+                </div>
+                <div class="journey-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <h4 data-i18n="programs.journey.step2Title">Semester / Term Plan</h4>
+                    <p data-i18n="programs.journey.step2Desc">Follow a clear academic calendar and course sequence.</p>
+                </div>
+                <div class="journey-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="fas fa-book-open"></i></div>
+                    <h4 data-i18n="programs.journey.step3Title">Course Access</h4>
+                    <p data-i18n="programs.journey.step3Desc">Access videos, readings, PDF resources and live sessions.</p>
+                </div>
+                <div class="journey-card">
+                    <div class="step-number">4</div>
+                    <div class="step-icon"><i class="fas fa-tasks"></i></div>
+                    <h4 data-i18n="programs.journey.step4Title">Assessments</h4>
+                    <p data-i18n="programs.journey.step4Desc">Complete assignments, quizzes and exams.</p>
+                </div>
+                <div class="journey-card">
+                    <div class="step-number">5</div>
+                    <div class="step-icon"><i class="fas fa-award"></i></div>
+                    <h4 data-i18n="programs.journey.step5Title">Credits & Progress</h4>
+                    <p data-i18n="programs.journey.step5Desc">Track credits, grades and academic milestones.</p>
+                </div>
+                <div class="journey-card">
+                    <div class="step-number">6</div>
+                    <div class="step-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h4 data-i18n="programs.journey.step6Title">Certificate / Graduation</h4>
+                    <p data-i18n="programs.journey.step6Desc">Complete requirements and receive your certificate or diploma.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7 — Program Comparison -->
+    <section class="comparison-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Choose the <span class="highlight-gold">program level</span> that fits your goals</h2>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comp-card">
+                    <h4>Courses / Professional Certificates</h4>
+                    <ul>
+                        <li><strong>Best for:</strong> professionals, learners, researchers</li>
+                        <li><strong>Duration:</strong> 8 to 12 weeks</li>
+                        <li><strong>Credits:</strong> 3 to 4 credits</li>
+                        <li><strong>Goal:</strong> strengthen a specific skill</li>
+                    </ul>
+                </div>
+                <div class="comp-card">
+                    <h4>Master’s Programs</h4>
+                    <ul>
+                        <li><strong>Best for:</strong> graduates and professionals</li>
+                        <li><strong>Duration:</strong> 4 semesters (36 credits)</li>
+                        <li><strong>Credits:</strong> 36 credits</li>
+                        <li><strong>Goal:</strong> graduate specialization</li>
+                    </ul>
+                </div>
+                <div class="comp-card">
+                    <h4>PhD in Health Sciences</h4>
+                    <ul>
+                        <li><strong>Best for:</strong> researchers and advanced professionals</li>
+                        <li><strong>Duration:</strong> minimum 3 years</li>
+                        <li><strong>Credits:</strong> 45 credits</li>
+                        <li><strong>Goal:</strong> original research and publications</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 8 — How to Choose Your Program -->
+    <section class="guidance-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Not sure which program is <span class="highlight-gold">right for you?</span></h2>
+                <p>Use your academic background, career goals and time availability to choose the right AmeriBridge pathway.</p>
+            </div>
+
+            <div class="guidance-grid">
+                <div class="guidance-card">
+                    <i class="fas fa-bolt"></i>
+                    <h4>Skill focused</h4>
+                    <p>If you want a short skill-focused program, choose a <span class="highlight-gold">Course / Certificate</span>.</p>
+                </div>
+                <div class="guidance-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h4>Academic specialization</h4>
+                    <p>If you want graduate-level academic specialization, choose a <span class="highlight-gold">Master’s Program</span>.</p>
+                </div>
+                <div class="guidance-card">
+                    <i class="fas fa-microscope"></i>
+                    <h4>Conduct research</h4>
+                    <p>If you want to conduct original research, choose the <span class="highlight-gold">PhD in Health Sciences</span>.</p>
+                </div>
+                <div class="guidance-card highlight">
+                    <i class="fas fa-headset"></i>
+                    <h4>Need guidance?</h4>
+                    <p>Contact the admissions team for <span class="highlight-gold">program orientation</span>.</p>
+                </div>
+            </div>
+
+            <div class="guidance-actions">
+                <a href="#" class="btn btn-primary">Contact Admissions</a>
+                <a href="english-program-september-2026.html#interest-form" class="btn btn-outline">Apply Online</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 9 — Online Learning & LMS Access -->
+    <section class="programs-lms philosophy-section">
+        <div class="container">
+            <div class="phi-grid">
+                <div class="phi-visual">
+                    <div class="mockup-container">
+                        <div class="mockup-badge">AmeriBridge LMS Preview</div>
+                        <img src="images/screen.png" alt="AmeriBridge LMS Dashboard" class="phi-mockup" loading="lazy">
+                        <div class="mockup-reflection"></div>
+                    </div>
+                </div>
+                <div class="phi-content">
+                    <span class="section-tag gold">LMS ACCESS</span>
+                    <h2>Learn through a <span class="highlight-gold">dedicated online LMS</span></h2>
+                    <p>After admission and payment validation, students receive access to the AmeriBridge LMS, where they can follow courses, watch videos, download PDF materials, submit assignments, take quizzes, view grades, track payments and access certificates.</p>
+
+                    <div class="phi-cards-compact">
+                        <div class="phi-mini-card">
+                            <i class="fas fa-video"></i>
+                            <div><h4>Course videos</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-file-pdf"></i>
+                            <div><h4>PDF resources</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-users"></i>
+                            <div><h4>Live sessions</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-tasks"></i>
+                            <div><h4>Assignments</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-check-double"></i>
+                            <div><h4>Quizzes and exams</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-star"></i>
+                            <div><h4>Grades</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-credit-card"></i>
+                            <div><h4>Payments</h4></div>
+                        </div>
+                        <div class="phi-mini-card">
+                            <i class="fas fa-certificate"></i>
+                            <div><h4>Certificates</h4></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 10 — Admission Requirements -->
+    <section class="requirements-section">
+        <div class="container">
+            <div class="section-title">
+                <span class="section-tag">ADMISSIONS</span>
+                <h2>Admission requirements by <span class="highlight-gold">program level</span></h2>
+            </div>
+
+            <div class="requirements-grid">
+                <div class="req-card">
+                    <h4>Courses / Professional Certificates</h4>
+                    <p>Recommended documents:</p>
+                    <ul>
+                        <li><i class="fas fa-id-card"></i> Identity document</li>
+                        <li><i class="fas fa-briefcase"></i> Academic or professional background</li>
+                        <li><i class="fas fa-receipt"></i> Proof of payment if required</li>
+                    </ul>
+                </div>
+                <div class="req-card">
+                    <h4>Master’s Programs</h4>
+                    <p>Recommended documents:</p>
+                    <ul>
+                        <li><i class="fas fa-id-card"></i> Identity document</li>
+                        <li><i class="fas fa-graduation-cap"></i> Previous degree</li>
+                        <li><i class="fas fa-file-alt"></i> Transcripts</li>
+                        <li><i class="fas fa-user-tie"></i> CV</li>
+                        <li><i class="fas fa-envelope-open-text"></i> Motivation letter</li>
+                        <li><i class="fas fa-language"></i> English level proof</li>
+                        <li><i class="fas fa-signature"></i> Recommendation letter if required</li>
+                    </ul>
+                </div>
+                <div class="req-card">
+                    <h4>PhD Program</h4>
+                    <p>Recommended documents:</p>
+                    <ul>
+                        <li><i class="fas fa-id-card"></i> Identity document</li>
+                        <li><i class="fas fa-certificate"></i> Master degree</li>
+                        <li><i class="fas fa-file-alt"></i> Transcripts</li>
+                        <li><i class="fas fa-user-tie"></i> CV</li>
+                        <li><i class="fas fa-lightbulb"></i> Research proposal</li>
+                        <li><i class="fas fa-newspaper"></i> Publications if any</li>
+                        <li><i class="fas fa-signature"></i> Recommendation letters</li>
+                        <li><i class="fas fa-language"></i> English proof</li>
+                        <li><i class="fas fa-user-check"></i> Supervisor information if required</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 11 — Academic Calendar -->
+    <section class="calendar-section">
+        <div class="container">
+            <div class="calendar-wrapper">
+                <div class="section-title">
+                    <h2>Academic Calendar</h2>
+                    <p>AmeriBridge University organizes academic activity around <span class="highlight-gold">Fall</span>, <span class="highlight-gold">Spring</span> and <span class="highlight-gold">Summer</span> terms.</p>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="cal-card">
+                        <i class="fas fa-leaf"></i>
+                        <h4>Fall Term</h4>
+                        <p>September 1 to December 18</p>
+                    </div>
+                    <div class="cal-card">
+                        <i class="fas fa-seedling"></i>
+                        <h4>Spring Term</h4>
+                        <p>January 18 to May 1</p>
+                    </div>
+                    <div class="cal-card">
+                        <i class="fas fa-sun"></i>
+                        <h4>Summer Term</h4>
+                        <p>June 18 to July 18</p>
+                    </div>
+                </div>
+                <p class="calendar-note"><i class="fas fa-info-circle"></i> AmeriBridge University observes major U.S. public holidays.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 12 — FAQ Programs -->
+    <section class="faq-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Programs FAQ</h2>
+            </div>
+            
+            <div class="faq-accordion">
+                <div class="faq-item">
+                    <div class="faq-question">What types of programs does AmeriBridge University offer? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">AmeriBridge offers Master’s programs, a PhD in Health Sciences and professional courses / certificates.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Are the programs fully online? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">AmeriBridge is designed as an online university project. Some programs may include practicum, supervision, research or hybrid requirements depending on the academic structure.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Which language is used for courses? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">Courses are mainly taught in English, with bilingual EN / FR platform support.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Can I apply for a certificate only? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">Yes, courses / certificates are designed as short professional programs and can be taken individually.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Do Master’s programs include credits? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">Yes, AmeriBridge master’s programs are structured around academic credits, including core courses, electives and research or practicum components.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">How does the PhD program work? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">The PhD in Health Sciences is research-focused and includes coursework, supervision, progress reports, publications and a public defense.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">When do students receive LMS access? <i class="fas fa-plus"></i></div>
+                    <div class="faq-answer">Students receive LMS access after admission and payment validation.</div>
+                </div>
+                    <div class="faq-item">
+                        <div class="faq-question">Are diplomas generated automatically? <i class="fas fa-plus"></i></div>
+                        <div class="faq-answer">No. Final diplomas require <span class="highlight-gold">manual academic and financial validation</span>.</div>
+                    </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 13 — Final CTA -->
+    <section class="programs-cta about-cta">
+        <div class="container">
+            <div class="cta-banner" style="background-image: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1600'); background-size: cover; background-position: center;">
+                <div class="cta-overlay"></div>
+                <div class="cta-content" style="position: relative; z-index: 3;">
+                    <h2>Find the AmeriBridge program that fits your future.</h2>
+                    <p>Explore online programs in <span class="highlight-gold">health sciences</span>, <span class="highlight-gold">research</span> and <span class="highlight-gold">professional development</span>, then start your application from anywhere.</p>
+                    <div class="cta-actions" style="display: flex; gap: 20px; justify-content: center; position: relative; z-index: 3;">
+                        <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" data-i18n="nav.apply">Apply Now</a>
+                        <a href="#" class="btn btn-outline" style="color: white; border-color: white;">Contact Admissions</a>
+                    </div>
+                </div>
+                <div class="cta-glow"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="footer-logo">
+                        <img src="images/Logo Blanc AmeriBridge University.png" alt="AmeriBridge University">
+                    </a>
+                    <p>AmeriBridge University is an American online university project focused on flexible, high-quality education in health sciences, research and professional development.</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Programs</h4>
+                    <ul class="footer-links">
+                        <li><a href="programs.html#graduate">Master of Global Public Health</a></li>
+                        <li><a href="programs.html#graduate">Genetics & Molecular Pathology</a></li>
+                        <li><a href="programs.html#graduate">Microbiology</a></li>
+                        <li><a href="programs.html#doctoral">PhD in Health Sciences</a></li>
+                        <li><a href="programs.html#courses-professional-certificates">Courses / Professional Certificates</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Admissions</h4>
+                    <ul class="footer-links">
+                        <li><a href="admissions.html#overview">Admission Process</a></li>
+                        <li><a href="admissions.html#requirements">Requirements</a></li>
+                        <li><a href="admissions.html#tuition">Tuition & Fees</a></li>
+                        <li><a href="english-program-september-2026.html#interest-form">Apply Online</a></li>
+                        <li><a href="admissions.html#faq">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Platform</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">LMS Access</a></li>
+                        <li><a href="#">Student Dashboard</a></li>
+                        <li><a href="#">Online Courses</a></li>
+                        <li><a href="#">Certificates</a></li>
+                        <li><a href="#">Support</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:contact@ameribridge-univ.org">contact@ameribridge-univ.org</a></li>
+                        <li><a href="tel:+14432572316">+1 (443) 257-2316</a></li>
+                        <li><a href="#">1201 North Market Street<br>Suite 111, Wilmington, DE 19801</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2027 AmeriBridge University. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="privacy-policy.html" data-i18n="footer.privacy">Privacy Policy</a>
+                    <a href="#">Terms of Use</a>
+                    <a href="#">Student Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- i18next Scripts -->
+    <!-- i18next Scripts -->
+    <script src="https://unpkg.com/i18next@23.10.1/dist/umd/i18next.min.js"></script>
+    <script src="https://unpkg.com/i18next-http-backend@2.5.0/i18nextHttpBackend.min.js"></script>
+    <script src="js/i18n.js"></script>
+</body>
+</html>

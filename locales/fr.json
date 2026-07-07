@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "about": "À Propos",
+    "programs": "Programmes",
+    "admissions": "Admissions",
+    "onlineStudentLife": "Vie Étudiante en Ligne",
+    "lmsPlatform": "Plateforme LMS",
+    "research": "Recherche",
+    "contact": "Contact",
+    "studentLogin": "Connexion Étudiant",
+    "apply": "Postuler"
+  },
+  "home": {
+    "badge": "Université Américaine en Ligne",
+    "hero": {
+      "title": "Étudiez sans frontières.<br><span>Réussissez sans limites.</span>",
+      "subtitle": "AmeriBridge University propose un enseignement en ligne flexible et de haute qualité pour les étudiants ambitieux, les professionnels et les chercheurs du monde entier.",
+      "apply": "Postuler",
+      "explore": "Explorer les Programmes"
+    },
+    "stats": {
+      "credits": "Crédits Académiques",
+      "online": "Accès LMS",
+      "global": "Programmes de Santé"
+    },
+    "why": {
+      "title": "Une université numérique conçue pour des apprenants mondiaux",
+      "subtitle": "AmeriBridge University combine une structure académique, un apprentissage en ligne flexible et un soutien professionnel pour aider les étudiants de la candidature à l'obtention du diplôme.",
+      "flexible": {
+        "title": "Apprentissage en Ligne Flexible",
+        "text": "Cours, vidéos, ressources PDF, sessions en direct et devoirs accessibles de partout."
+      },
+      "health": {
+        "title": "Spécialisation en Sciences de la Santé",
+        "text": "Programmes axés sur la santé publique, la recherche, la microbiologie, la génétique et le leadership en santé."
+      },
+      "pathway": {
+        "title": "Parcours Académique Structuré",
+        "text": "Progression claire à travers les programmes, semestres, cours, crédits et certificats."
+      },
+      "support": {
+        "title": "Soutien aux Étudiants",
+        "text": "Conseils d'admission, soutien académique, accès au LMS et assistance bilingue."
+      }
+    }
+  },
+  "footer": {
+    "description": "AmeriBridge University s'engage à fournir un enseignement en ligne accessible et de haute qualité en sciences de la santé pour les apprenants du monde entier.",
+    "quickLinks": "Liens Rapides",
+    "contact": "Nous Contacter"
+  }
+}

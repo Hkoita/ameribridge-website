@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "programs": "Programs",
+    "admissions": "Admissions",
+    "onlineStudentLife": "Online Student Life",
+    "lmsPlatform": "LMS Platform",
+    "research": "Research",
+    "contact": "Contact",
+    "studentLogin": "Student Login",
+    "apply": "Apply Now"
+  },
+  "home": {
+    "badge": "American Online University",
+    "hero": {
+      "title": "Study Without Borders.<br><span>Succeed Without Limits.</span>",
+      "subtitle": "AmeriBridge University provides flexible, high-quality online education for ambitious students, professionals, and researchers worldwide.",
+      "apply": "Apply Now",
+      "explore": "Explore Programs"
+    },
+    "stats": {
+      "credits": "Academic Credits",
+      "online": "LMS Access",
+      "global": "Health Programs"
+    },
+    "why": {
+      "title": "A digital university built for global learners",
+      "subtitle": "AmeriBridge University combines academic structure, flexible online learning, and professional support to help students progress from application to graduation.",
+      "flexible": {
+        "title": "Flexible Online Learning",
+        "text": "Courses, videos, PDF resources, live sessions and assignments accessible anywhere."
+      },
+      "health": {
+        "title": "Health Sciences Focus",
+        "text": "Programs designed around public health, research, microbiology, genetics and health leadership."
+      },
+      "pathway": {
+        "title": "Structured Academic Pathway",
+        "text": "Clear progression through programs, semesters, courses, credits and certificates."
+      },
+      "support": {
+        "title": "Student Support",
+        "text": "Admissions guidance, academic support, LMS access and bilingual assistance."
+      }
+    }
+  },
+  "footer": {
+    "description": "AmeriBridge University is dedicated to providing high-quality, accessible online education in health sciences for global learners.",
+    "quickLinks": "Quick Links",
+    "contact": "Contact Us"
+  }
+}
