@@ -2,11 +2,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // 1. Injecter les styles pour cacher la bannière Google Translate
     const style = document.createElement('style');
     style.innerHTML = `
-        #goog-gt-tt {display:none !important;}
-        .goog-te-banner-frame {display:none !important;}
-        .goog-te-menu-value:hover {text-decoration:none !important;}
-        body {top:0 !important;}
-        #google_translate_element2 {display:none!important;}
+        #goog-gt-tt, .goog-te-balloon-frame {display: none !important;}
+        .goog-te-banner-frame.skiptranslate {display: none !important;}
+        .VIpgJd-ZVi9od-ORHb-OEVmcd {display: none !important;}
+        .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {display: none !important;}
+        .VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc {display: none !important;}
+        body {top: 0 !important; position: static !important;}
+        html {top: 0 !important;}
+        #google_translate_element2 {display:none !important;}
+        .goog-tooltip {display: none !important;}
+        .goog-tooltip:hover {display: none !important;}
+        .goog-text-highlight {background-color: transparent !important; border: none !important; box-shadow: none !important;}
     `;
     document.head.appendChild(style);
     // 2. Créer l'élément conteneur
