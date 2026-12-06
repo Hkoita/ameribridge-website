@@ -1,0 +1,96 @@
+{
+ "lead": "A short online course / certificate designed to introduce learners to disease patterns, public health surveillance and the foundations of epidemiological thinking.",
+ "sections": [
+  {
+   "title": "Course Snapshot",
+   "blocks": [
+    [
+     "p",
+     "Key information about the Initiation to Epidemiology certificate."
+    ]
+   ]
+  },
+  {
+   "title": "What You Will Learn",
+   "blocks": [
+    [
+     "p",
+     "Build a clear introduction to epidemiology, disease distribution and public health decision-making."
+    ],
+    [
+     "h4",
+     "Disease Patterns"
+    ],
+    [
+     "p",
+     "Understand how diseases appear, spread and affect different populations."
+    ],
+    [
+     "h4",
+     "Public Health Surveillance"
+    ],
+    [
+     "p",
+     "Learn why monitoring health events is essential for prevention and response."
+    ],
+    [
+     "h4",
+     "Risk Factors"
+    ],
+    [
+     "p",
+     "Identify how behaviors, environments and social conditions influence health outcomes."
+    ],
+    [
+     "h4",
+     "Data for Prevention"
+    ],
+    [
+     "p",
+     "Explore how epidemiological information supports public health action and planning."
+    ]
+   ]
+  },
+  {
+   "title": "Course Structure",
+   "blocks": [
+    [
+     "p",
+     "A clear 12-week online course built around public health concepts, applied examples and progress validation."
+    ],
+    [
+     "h4",
+     "Guided Lessons"
+    ],
+    [
+     "p",
+     "Follow structured lessons introducing key epidemiology concepts and public health vocabulary."
+    ],
+    [
+     "h4",
+     "Applied Examples"
+    ],
+    [
+     "p",
+     "Work with simple examples related to disease spread, risk factors and population health."
+    ],
+    [
+     "h4",
+     "Quizzes & Assignments"
+    ],
+    [
+     "p",
+     "Measure your understanding through quizzes and short applied activities."
+    ],
+    [
+     "h4",
+     "Certificate Validation"
+    ],
+    [
+     "p",
+     "Complete the course requirements to receive your certificate after validation."
+    ]
+   ]
+  }
+ ]
+}

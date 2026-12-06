@@ -1,455 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us | AmeriBridge University</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- CSS -->
-    <link rel="stylesheet" href="css/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About | AmeriBridge University</title>
+<meta name="description" content="AmeriBridge University: a private American online university in its launch phase. Mission, vision and values.">
+<link rel="canonical" href="https://www.ameribridge-univ.org/about.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AmeriBridge University">
+<meta property="og:title" content="About | AmeriBridge University"><meta property="og:description" content="AmeriBridge University: a private American online university in its launch phase. Mission, vision and values.">
+<meta property="og:url" content="https://www.ameribridge-univ.org/about.html"><meta property="og:image" content="https://www.ameribridge-univ.org/assets/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#001F3F">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=PT+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/css/ab.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="/assets/js/ab.js" defer></script>
 </head>
-<body>
-
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="container">
-            <a href="index.html" class="logo">
-                <img src="images/Logo Horizontal AmeriBridge University.png" alt="AmeriBridge University">
-            </a>
-            
-            <ul class="nav-links">
-                <li class="nav-item"><a href="index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
-                <li class="nav-item"><a href="about.html" class="nav-link active" data-i18n="nav.about">About Us</a></li>
-                <li class="nav-item">
-                    <a href="programs.html" class="nav-link" data-i18n="nav.programs">Programs <i class="fas fa-chevron-down"></i></a>
-                    <div class="dropdown">
-                        <a href="programs.html#graduate" class="dropdown-link">Master Programs</a>
-                        <a href="programs.html#doctoral" class="dropdown-link">PhD in Health Sciences</a>
-                        <a href="certificate-courses.html" class="dropdown-link">Courses / Professional Certificates</a>
-                    </div>
-                </li>
-                <li class="nav-item">
-                    <a href="admissions.html" class="nav-link" data-i18n="nav.admissions">Admissions <i class="fas fa-chevron-down"></i></a>
-                    <div class="dropdown">
-                        <a href="admissions.html#overview" class="dropdown-link">Admission Process</a>
-                        <a href="admissions.html#requirements" class="dropdown-link">Requirements</a>
-                        <a href="admissions.html#tuition" class="dropdown-link">Tuition & Fees</a>
-                        <a href="english-program-september-2026.html#interest-form" class="dropdown-link">Apply Online</a>
-                        <a href="admissions.html#faq" class="dropdown-link">FAQ</a>
-                    </div>
-                </li>
-                <li class="nav-item"><a href="index.html#student-life" class="nav-link" data-i18n="nav.onlineStudentLife">Online Student Life</a></li>
-                <li class="nav-item"><a href="index.html#lms" class="nav-link" data-i18n="nav.lmsPlatform">LMS Platform</a></li>
-                <li class="nav-item"><a href="index.html#contact" class="nav-link" data-i18n="nav.contact">Contact</a></li>
-                <!-- Mobile Only Actions -->
-                <li class="nav-item mobile-only"><a href="#" class="nav-link" data-i18n="nav.studentLogin">Login</a></li>
-                <li class="nav-item mobile-only"><a href="#" class="nav-link lang-toggle-btn">FR / EN</a></li>
-                <li class="nav-item mobile-only" style="padding: 20px 0;">
-                    <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" style="width: 100%;" data-i18n="nav.apply">Apply Now</a>
-                </li>
-            </ul>
-
-            <div class="nav-actions">
-                <a href="#" class="lang-toggle-btn">FR / EN</a>
-                <a href="#" class="nav-link" data-i18n="nav.studentLogin">Login</a>
-                <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" data-i18n="nav.apply">Apply Now</a>
-                <div class="mobile-toggle">
-                    <i class="fas fa-bars"></i>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Section 1 — Hero About Us Banner -->
-    <section class="about-banner-section">
-        <div class="container">
-            <div class="about-banner">
-                <div class="banner-content">
-                    <span class="banner-label">ABOUT AMERIBRIDGE</span>
-                    <h1>About AmeriBridge University</h1>
-                    <p>An American online university project designed to make high-quality higher education more accessible, flexible and globally connected.</p>
-                    <div class="banner-btns">
-                        <a href="programs.html" class="btn btn-primary">Explore Programs</a>
-                        <a href="english-program-september-2026.html#interest-form" class="btn btn-outline-white" data-i18n="nav.apply">Apply Now</a>
-                    </div>
-                </div>
-                <div class="banner-overlay"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 2 — Our Story -->
-    <section class="story-section">
-        <div class="container">
-            <div class="story-grid">
-                <div class="story-content">
-                    <div class="section-tag">OUR JOURNEY</div>
-                    <h2>Building a bridge to global education</h2>
-                    <div class="story-text">
-                        <p>AmeriBridge University was created with a simple idea: higher education should not be limited by geography. Many ambitious students, professionals and researchers want access to structured, high-quality academic programs, but cannot always relocate, pause their careers or join a traditional campus-based system.</p>
-                        <p>AmeriBridge University answers this challenge through a flexible online academic model. The university combines American-style higher education, digital learning, academic structure and professional support to help learners progress from admission to graduation.</p>
-                        <p>The name AmeriBridge reflects this vision: building a bridge between American education and international learners, especially in health sciences, public health, biomedical sciences, research and professional development.</p>
-                    </div>
-                    <blockquote class="story-quote">
-                        “Study Without Borders. Succeed Without Limits.”
-                    </blockquote>
-                </div>
-                <div class="story-visual">
-                    <div class="story-img-container">
-                        <img src="images/study-group-learning-library.jpg" alt="Collaborative learning" loading="lazy">
-                        <div class="story-accent"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 3 — Mission & Vision -->
-    <section class="mission-vision">
-        <div class="container">
-            <div class="mv-grid">
-                <div class="mv-card mission">
-                    <div class="mv-icon"><i class="fas fa-bullseye"></i></div>
-                    <h3>Our Mission</h3>
-                    <p>To provide accessible, flexible and high-quality online higher education that prepares students and professionals to solve real-world health, research and development challenges.</p>
-                </div>
-                <div class="mv-card vision">
-                    <div class="mv-icon"><i class="fas fa-eye"></i></div>
-                    <h3>Our Vision</h3>
-                    <p>To become a trusted online university connecting American-style education with international learners, especially in health sciences, research and professional courses / certificates.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 4 — Our Values -->
-    <section class="values-section">
-        <div class="container">
-            <div class="section-title">
-                <span class="section-tag">OUR CORE VALUES</span>
-                <h2>Values that guide AmeriBridge University</h2>
-                <p>AmeriBridge University is built around academic seriousness, accessibility, innovation and respect for learners from different backgrounds.</p>
-            </div>
-
-            <div class="values-grid">
-                <!-- Value 1 -->
-                <div class="value-card">
-                    <div class="value-icon"><i class="fas fa-universal-access"></i></div>
-                    <h3>Accessibility</h3>
-                    <p>Making higher education easier to access from anywhere.</p>
-                </div>
-                <!-- Value 2 -->
-                <div class="value-card">
-                    <div class="value-icon"><i class="fas fa-award"></i></div>
-                    <h3>Academic Quality</h3>
-                    <p>Building structured courses, clear objectives and serious evaluation.</p>
-                </div>
-                <!-- Value 3 -->
-                <div class="value-card">
-                    <div class="value-icon"><i class="fas fa-globe"></i></div>
-                    <h3>International Openness</h3>
-                    <p>Serving students from different countries, cultures and professional backgrounds.</p>
-                </div>
-                <!-- Value 4 -->
-                <div class="value-card">
-                    <div class="value-icon"><i class="fas fa-tools"></i></div>
-                    <h3>Practical Skills</h3>
-                    <p>Connecting learning to real health, research and professional needs.</p>
-                </div>
-                <!-- Value 5 -->
-                <div class="value-card">
-                    <div class="value-icon"><i class="fas fa-balance-scale"></i></div>
-                    <h3>Ethics</h3>
-                    <p>Promoting responsible education, research integrity and student respect.</p>
-                </div>
-                <!-- Value 6 -->
-                <div class="value-card">
-                    <div class="value-icon"><i class="fas fa-lightbulb"></i></div>
-                    <h3>Innovation</h3>
-                    <p>Using digital tools to improve learning, support and academic progression.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 5 — What Makes AmeriBridge Different -->
-    <section class="different-section dark-atmospheric">
-        <div class="container">
-            <div class="diff-wrapper">
-                <div class="section-title">
-                    <span class="section-tag gold">WHY WE STAND OUT</span>
-                    <h2 class="text-white">What makes AmeriBridge different</h2>
-                    <p class="text-white-muted">AmeriBridge University is more than an online course platform. It is designed as a complete academic pathway, from application to LMS access, learning, assessment, certificates and graduation.</p>
-                </div>
-
-                <div class="diff-grid">
-                    <div class="diff-card">
-                        <div class="diff-icon teal"><i class="fas fa-graduation-cap"></i></div>
-                        <h3>A complete LMS experience</h3>
-                        <p>Students access courses, videos, PDF resources, live sessions, assignments, quizzes, grades and certificates through a dedicated LMS platform.</p>
-                    </div>
-                    <div class="diff-card">
-                        <div class="diff-icon gold"><i class="fas fa-microscope"></i></div>
-                        <h3>Health sciences specialization</h3>
-                        <p>The academic offer focuses on public health, research, microbiology, genetics, molecular pathology, bioethics and health leadership.</p>
-                    </div>
-                    <div class="diff-card">
-                        <div class="diff-icon teal"><i class="fas fa-layer-group"></i></div>
-                        <h3>Clear academic progression</h3>
-                        <p>Programs are structured by levels, semesters, courses, credits, modules and learning activities.</p>
-                    </div>
-                    <div class="diff-card">
-                        <div class="diff-icon gold"><i class="fas fa-user-graduate"></i></div>
-                        <h3>Human support</h3>
-                        <p>Students are guided through admissions, documents, payments, learning progress and academic support.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 6 — Academic Focus -->
-    <section class="academic-focus">
-        <div class="container">
-            <div class="section-title">
-                <span class="section-tag">ACADEMIC EXCELLENCE</span>
-                <h2>Focused on health sciences, research and professional development</h2>
-                <p>AmeriBridge University’s academic identity is built around high-demand fields that respond to global health, research and development needs.</p>
-            </div>
-
-            <div class="focus-tags">
-                <span class="focus-tag">Public Health</span>
-                <span class="focus-tag">Health Policy</span>
-                <span class="focus-tag">Epidemiology</span>
-                <span class="focus-tag">Biostatistics</span>
-                <span class="focus-tag">Microbiology</span>
-                <span class="focus-tag">Genetics</span>
-                <span class="focus-tag">Molecular Pathology</span>
-                <span class="focus-tag">Bioethics</span>
-                <span class="focus-tag">Artificial Intelligence</span>
-                <span class="focus-tag">Clinical Pharmacology</span>
-                <span class="focus-tag">Implementation Science</span>
-                <span class="focus-tag">Scientific and Grant Writing</span>
-            </div>
-
-            <div class="academic-desc">
-                <p>The academic offer includes graduate programs, doctoral studies and courses / certificates designed for online learners who want to strengthen their academic profile, research skills and professional expertise.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 7 — Online Learning Philosophy -->
-    <section class="philosophy-section">
-        <div class="container">
-            <div class="phi-grid">
-                <div class="phi-visual">
-                    <div class="mockup-container">
-                        <div class="mockup-badge">AmeriBridge LMS Preview</div>
-                        <img src="images/screen.png" alt="AmeriBridge LMS Dashboard" class="phi-mockup" loading="lazy">
-                        <div class="mockup-reflection"></div>
-                    </div>
-                </div>
-                <div class="phi-content">
-                    <span class="section-tag">LEARNING EXPERIENCE</span>
-                    <h2>Designed for online learners</h2>
-                    <p>AmeriBridge University believes that online learning should be structured, human and easy to follow. Students should always know what to study, what to submit, when to submit it and how they are progressing.</p>
-                    <p>The LMS experience is designed to give learners access to course videos, readings, PDF resources, assignments, quizzes, exams, grades, invoices, certificates and academic support in one place.</p>
-
-                    <div class="phi-cards">
-                        <div class="phi-mini-card">
-                            <i class="fas fa-map-signs"></i>
-                            <div>
-                                <h4>Clear learning paths</h4>
-                                <p>Each course is organized into modules, lessons and activities.</p>
-                            </div>
-                        </div>
-                        <div class="phi-mini-card">
-                            <i class="fas fa-wifi"></i>
-                            <div>
-                                <h4>Flexible access</h4>
-                                <p>Students can study from anywhere while following academic deadlines.</p>
-                            </div>
-                        </div>
-                        <div class="phi-mini-card">
-                            <i class="fas fa-check-double"></i>
-                            <div>
-                                <h4>Assessment and feedback</h4>
-                                <p>Assignments, quizzes and exams help students measure their progress.</p>
-                            </div>
-                        </div>
-                        <div class="phi-mini-card">
-                            <i class="fas fa-headset"></i>
-                            <div>
-                                <h4>Academic support</h4>
-                                <p>Students can receive guidance from teachers and support teams.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 8 — International Student Community -->
-    <section class="community-section">
-        <div class="container">
-            <div class="comm-grid">
-                <div class="comm-content">
-                    <span class="section-tag">GLOBAL NETWORK</span>
-                    <h2>A university built for international learners</h2>
-                    <p>AmeriBridge University is designed for students and professionals from different countries who want access to American-style online education without leaving their personal, professional or family environment.</p>
-                    <p>The platform is English-first, with bilingual support in English and French, making the experience more accessible for international learners.</p>
-                    
-                    <ul class="comm-list">
-                        <li><i class="fas fa-check-circle"></i> English-first academic experience</li>
-                        <li><i class="fas fa-check-circle"></i> Bilingual EN / FR support</li>
-                        <li><i class="fas fa-check-circle"></i> Global learner community</li>
-                    </ul>
-                </div>
-                <div class="comm-visual">
-                    <div class="comm-img-wrapper">
-                        <img src="images/about_community.png" alt="International Community" loading="lazy">
-                        <div class="comm-label">Connect. Learn. Grow.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 9 — Leadership & Academic Standards -->
-    <section class="standards-section">
-        <div class="container">
-            <div class="section-title">
-                <span class="section-tag">QUALITY ASSURANCE</span>
-                <h2>Academic seriousness and controlled certification</h2>
-                <p>AmeriBridge University is designed with academic credibility in mind. Programs, courses, assessments, grades, certificates and diplomas must be managed with structure and care.</p>
-            </div>
-
-            <div class="standards-grid">
-                <div class="standard-card">
-                    <div class="standard-icon gold"><i class="fas fa-sitemap"></i></div>
-                    <h3>Structured programs</h3>
-                    <p>Programs are organized by credits, semesters, courses and academic requirements.</p>
-                </div>
-                <div class="standard-card">
-                    <div class="standard-icon teal"><i class="fas fa-file-signature"></i></div>
-                    <h3>Serious assessment</h3>
-                    <p>Students complete assignments, quizzes, exams and research work.</p>
-                </div>
-                <div class="standard-card">
-                    <div class="standard-icon gold"><i class="fas fa-stamp"></i></div>
-                    <h3>Manual diploma validation</h3>
-                    <p>Final diplomas are never released automatically. They require academic and financial clearance.</p>
-                </div>
-                <div class="standard-card">
-                    <div class="standard-icon teal"><i class="fas fa-user-shield"></i></div>
-                    <h3>Transparent records</h3>
-                    <p>Grades, certificates and transcripts are managed through the LMS securely.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 10 — Final CTA -->
-    <section class="about-cta">
-        <div class="container">
-            <div class="cta-banner" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1600'); background-size: cover; background-position: center;">
-                <div class="cta-overlay"></div>
-                <div class="cta-content" style="position: relative; z-index: 3;">
-                    <h2>Join a new generation of online learners.</h2>
-                    <p>Discover AmeriBridge University programs and start building your international academic profile from anywhere.</p>
-                    <div class="cta-actions" style="display: flex; gap: 20px; justify-content: center; position: relative; z-index: 3;">
-                        <a href="programs.html" class="btn btn-primary">Explore Programs</a>
-                        <a href="english-program-september-2026.html#interest-form" class="btn btn-outline" style="color: white; border-color: white;" data-i18n="nav.apply">Apply Now</a>
-                    </div>
-                </div>
-                <div class="cta-glow"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-col">
-                    <a href="index.html" class="footer-logo">
-                        <img src="images/Logo Blanc AmeriBridge University.png" alt="AmeriBridge University">
-                    </a>
-                    <p>AmeriBridge University is an American online university project focused on flexible, high-quality education in health sciences, research and professional development.</p>
-                    <div class="footer-social">
-                        <a href="#"><i class="fab fa-linkedin"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-                    </div>
-                </div>
-                
-                <div class="footer-col">
-                    <h4>Programs</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">Master of Global Public Health</a></li>
-                        <li><a href="#">Genetics & Molecular Pathology</a></li>
-                        <li><a href="#">Microbiology</a></li>
-                        <li><a href="#">PhD in Health Sciences</a></li>
-                        <li><a href="#">Courses / Professional Certificates</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Admissions</h4>
-                    <ul class="footer-links">
-                        <li><a href="admissions.html#overview">Admission Process</a></li>
-                        <li><a href="admissions.html#requirements">Requirements</a></li>
-                        <li><a href="admissions.html#tuition">Tuition & Fees</a></li>
-                        <li><a href="english-program-september-2026.html#interest-form">Apply Online</a></li>
-                        <li><a href="admissions.html#faq">FAQ</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Platform</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">LMS Access</a></li>
-                        <li><a href="#">Student Dashboard</a></li>
-                        <li><a href="#">Online Courses</a></li>
-                        <li><a href="#">Certificates</a></li>
-                        <li><a href="#">Support</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Contact</h4>
-                    <ul class="footer-links">
-                        <li><a href="mailto:contact@ameribridge-univ.org">contact@ameribridge-univ.org</a></li>
-                        <li><a href="tel:+14432572316">+1 (443) 257-2316</a></li>
-                        <li><a href="#">1201 North Market Street<br>Suite 111, Wilmington, DE 19801</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <p>&copy; 2027 AmeriBridge University. All rights reserved.</p>
-                <div class="footer-legal">
-                    <a href="privacy-policy.html" data-i18n="footer.privacy">Privacy Policy</a>
-                    <a href="#">Terms of Use</a>
-                    <a href="#">Student Support</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="js/main.js"></script>
-
-    <!-- i18next Scripts -->
-    <!-- i18next Scripts -->
-    <script src="js/i18n.js"></script>
+<body data-page="about">
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce"><a href="/english-program.html#register"><span class="long">English Program · next session January 18, 2027</span><span class="short">English · January 18, 2027</span> <u>Pre-register</u></a></div>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/img/logo-white.svg" width="172" height="46" alt="AmeriBridge University — home"></a>
+<button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
+<nav class="nav" id="nav" aria-label="Main"><a class="home-link" href="/">Home</a><a href="/about.html" aria-current="page">About</a><div class="has-mega"><a class="mega-link" href="/programs.html">Academics</a><button type="button" class="mega-btn" aria-expanded="false" aria-controls="mega" aria-label="Show academic programs"><i aria-hidden="true"></i></button><div class="mega" id="mega"><div class="mega-grid"><div class="mega-col mega-certificate"><a class="mega-head" href="/certificate-programs.html"><img src="/assets/img/k-certificate-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>Certificate Programs</strong></a><span class="avail">Coming Soon</span><ul><li><a href="/research-methods.html">Research Methods</a></li><li><a href="/biostatistics-data-analysis.html">Biostatistics and Data Analysis</a></li><li><a href="/initiation-epidemiology.html">Initiation to Epidemiology</a></li><li><a href="/scientific-grant-writing.html">Scientific and Grant Writing</a></li><li><a href="/leadership-global-health.html">Leadership in Global Health</a></li><li><a href="/global-health-economy.html">Global Health Economy</a></li><li><a href="/global-health-policy.html">Global Health Policy</a></li><li><a href="/applied-implementation-science.html">Applied Implementation Science</a></li><li><a href="/global-bioethics.html">Global Bioethics</a></li><li><a href="/artificial-intelligence.html">Artificial Intelligence</a></li><li><a href="/infection-associated-cancer.html">Infection-Associated Cancer</a></li><li><a href="/clinical-pharmacology.html">Clinical Pharmacology</a></li><li><a href="/initiation-microbiology-research.html">Initiation to Microbiology Research</a></li></ul></div><div class="mega-col mega-masters"><a class="mega-head" href="/masters-programs.html"><img src="/assets/img/k-masters-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>Master’s Programs</strong></a><span class="avail">Coming Soon</span><ul><li><a href="/master-global-public-health.html">Global Public Health</a></li><li><a href="/msc-genetics-molecular-pathology.html">Genetics and Molecular Pathology</a></li><li><a href="/master-science-microbiology.html">Microbiology</a></li></ul></div><div class="mega-col mega-doctoral"><a class="mega-head" href="/doctoral-programs.html"><img src="/assets/img/k-doctoral-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>Doctoral Programs</strong></a><span class="avail">Coming Soon</span><ul><li><a href="/phd-health-sciences.html">PhD in Health Sciences</a></li></ul></div><div class="mega-col mega-english"><a class="mega-head" href="/english-program.html"><img src="/assets/img/k-english-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>English Language Program</strong></a><span class="avail open">Open for pre-registration</span><ul><li><a href="/english-program.html">Program overview</a></li><li><a href="/english-program.html#register">Pre-register</a></li><li><a href="/english-program.html#fee">Application fee</a></li><li><a href="/advanced-english-2.html">Advanced English 2</a></li><li><a href="/advanced-english-3.html">Advanced English 3</a></li></ul></div></div><div class="mega-foot"><a class="more" href="/programs.html">All academic programs<i></i></a></div></div></div><a href="/english-program.html">English Program</a><a href="/admissions.html">Admissions</a><a href="/contact.html">Contact</a><a class="lang" href="/fr/" hreflang="fr" lang="fr">Français</a><a class="btn small" href="/english-program.html#register">Pre-register</a></nav>
+</div></header>
+<main id="main">
+<header class="pagehead"><div class="wrap"><h1>Building a bridge to <em>global education.</em></h1><p class="lead">AmeriBridge University is a private American online university in its launch phase.</p><span class="tail" aria-hidden="true"></span></div></header><section class="sec"><div class="wrap split">
+<div class="reveal"><h2>Why we exist</h2>
+<p class="lead">Higher education should not be limited by geography.</p>
+<p>Many ambitious students, professionals and researchers want access to structured, high-quality academic programs, but cannot always relocate, pause their careers or join a traditional campus.</p>
+<p>AmeriBridge answers with a flexible online academic model. The name reflects the vision: a bridge between American education and international learners, especially in health sciences, public health, biomedical sciences, research and professional development.</p></div>
+<figure class="photo r32 wipe"><img src="/assets/img/care-800.webp" srcset="/assets/img/care-800.webp 800w, /assets/img/care-1600.webp 1600w" sizes="(max-width: 860px) 92vw, 46vw" width="800" height="533" alt="A nurse talking with an older woman during a home visit" loading="lazy" decoding="async"></figure></div></section>
+<section class="sec navy"><div class="wrap split top-align">
+<div class="reveal"><h2>Mission</h2><p class="statement">To provide accessible, flexible and high-quality online higher education that prepares students and professionals to solve real-world health, research and development challenges.</p></div>
+<div class="reveal"><h2>Vision</h2><p class="statement">To become a trusted online university connecting American-style education with international learners, especially in health sciences, research and professional courses.</p></div>
+</div></section>
+<section class="sec"><div class="wrap"><h2 class="reveal">What we <em>hold to.</em></h2><ul class="pillars reveal"><li><h3>Accessibility</h3><p>Making higher education easier to access from anywhere.</p></li><li><h3>Academic quality</h3><p>Building structured courses, clear objectives and serious evaluation.</p></li><li><h3>International openness</h3><p>Serving students from different countries, cultures and professional backgrounds.</p></li><li><h3>Practical skills</h3><p>Connecting learning to real health, research and professional needs.</p></li><li><h3>Ethics</h3><p>Promoting responsible education, research integrity and student respect.</p></li><li><h3>Innovation</h3><p>Using digital tools to improve learning, support and academic progression.</p></li></ul></div></section>
+<section class="sec mist"><div class="wrap split top-align">
+<div class="reveal"><h2>Academic focus</h2><p class="lead">Health sciences, research and professional development.</p>
+<p>Public health · Health policy · Epidemiology · Biostatistics · Microbiology · Genetics · Molecular pathology · Bioethics · Artificial intelligence · Clinical pharmacology · Implementation science · Scientific and grant writing</p><a class="more" href="/programs.html">See the programs<i></i></a></div>
+<figure class="photo r32 wipe"><img src="/assets/img/research-800.webp" srcset="/assets/img/research-800.webp 800w, /assets/img/research-1600.webp 1600w" sizes="(max-width: 860px) 92vw, 46vw" width="800" height="533" alt="A researcher smiling beside a microscope" loading="lazy" decoding="async"></figure></div></section>
+<section class="sec deep"><div class="wrap split">
+<div><h2>Begin with <em>English.</em></h2></div>
+<div><p class="lead">The English Language Program takes pre-registrations for January 18, 2027.</p>
+<div class="actions"><a class="btn" href="/english-program.html">See the English Program</a><a class="btn ghost" href="https://wa.me/13022937499?text=Hello%2C%20I%20would%20like%20information%20about%20the%20English%20Program%20%28January%2018%2C%202027%29." rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Ask on WhatsApp</a></div></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="cols">
+<div><img src="/assets/img/logo-white.svg" width="200" height="53" alt="AmeriBridge University" loading="lazy">
+<p>A private American online university in its launch phase.</p></div>
+<div><h2>Academics</h2><ul><li><a href="/certificate-programs.html">Certificate Programs</a></li><li><a href="/masters-programs.html">Master’s Programs</a></li><li><a href="/doctoral-programs.html">Doctoral Programs</a></li><li><a href="/english-program.html">English Language Program</a></li>
+<li><a href="/admissions.html">Admissions</a></li></ul></div>
+<div><h2>University</h2><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/english-program.html#register">Pre-register</a></li>
+<li><a href="/contact.html">Contact</a></li>
+<li><a href="/privacy-policy.html">Privacy policy</a></li></ul></div>
+<div><h2>Contact</h2><ul>
+<li><a href="https://wa.me/13022937499?text=Hello%2C%20I%20would%20like%20information%20about%20the%20English%20Program%20%28January%2018%2C%202027%29." rel="noopener">WhatsApp +1 (302) 293-7499</a></li>
+<li><a href="tel:+13022937499">Call +1 (302) 293-7499</a></li>
+<li><a href="mailto:contact@ameribridge-univ.org">contact@ameribridge-univ.org</a></li></ul>
+<address>1201 North Market Street<br>Suite 111<br>Wilmington, DE 19801<br>United States</address></div>
+</div>
+<div class="base"><p>© 2026 AmeriBridge University</p><p>Photographs are for illustration. The people shown are not AmeriBridge students or staff. <a href="/photo-credits.html">Photo credits</a></p></div>
+</div></footer>
+<div class="dock"><a class="btn reg" href="/english-program.html#register">Pre-register</a><a class="float" href="https://wa.me/13022937499?text=Hello%2C%20I%20would%20like%20information%20about%20the%20English%20Program%20%28January%2018%2C%202027%29." rel="noopener" aria-label="Write to us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></div>
 </body>
 </html>

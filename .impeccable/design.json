@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-05T00:00:00Z",
+ "title": "Design System: AmeriBridge University",
+ "extensions": {
+  "colorMeta": {
+   "navy": {
+    "role": "primary",
+    "displayName": "Marine"
+   },
+   "gold": {
+    "role": "secondary",
+    "displayName": "Or"
+   },
+   "teal": {
+    "role": "tertiary",
+    "displayName": "Canard"
+   },
+   "deep": {
+    "role": "tertiary",
+    "displayName": "Canard profond"
+   },
+   "sky": {
+    "role": "neutral",
+    "displayName": "Ciel"
+   },
+   "mist": {
+    "role": "neutral",
+    "displayName": "Brume"
+   },
+   "paper": {
+    "role": "neutral",
+    "displayName": "Papier"
+   },
+   "slate": {
+    "role": "neutral",
+    "displayName": "Ardoise"
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Display",
+    "purpose": "Titres principaux"
+   },
+   "accent": {
+    "displayName": "Accent",
+    "purpose": "Une phrase par titre"
+   },
+   "data": {
+    "displayName": "Données",
+    "purpose": "Dates et faits"
+   }
+  },
+  "shadows": [],
+  "motion": [
+   {
+    "name": "ease",
+    "value": "cubic-bezier(.22,1,.36,1)",
+    "purpose": "Courbe unique"
+   },
+   {
+    "name": "fast",
+    "value": "200ms",
+    "purpose": "Pression"
+   },
+   {
+    "name": "element",
+    "value": "400ms",
+    "purpose": "Survol, menu"
+   },
+   {
+    "name": "title",
+    "value": "800ms",
+    "purpose": "Titres, changement de vue"
+   },
+   {
+    "name": "route",
+    "value": "1600ms",
+    "purpose": "Tracé des voies"
+   },
+   {
+    "name": "settle",
+    "value": "2400ms",
+    "purpose": "Mise en place de la photo des héros académiques"
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "stack",
+    "value": "860px"
+   },
+   {
+    "name": "hero-portrait",
+    "value": "899px"
+   },
+   {
+    "name": "menu",
+    "value": "1060px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Bouton principal",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "Action principale : pré-inscription.",
+   "html": "<a class=\"ds-btn\">Pre-register</a>",
+   "css": ".ds-btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:0 0 28px 0;background:#F2BB26;color:#001F3F;font:700 1.02rem Outfit,sans-serif}"
+  },
+  {
+   "name": "Double Voie",
+   "kind": "custom",
+   "description": "Séparateur et signature.",
+   "html": "<i class=\"ds-lanes\"></i>",
+   "css": ".ds-lanes{display:block;width:160px;height:7px;border-top:4px solid #0089AA;border-bottom:2px solid #F2BB26}"
+  },
+  {
+   "name": "Carte de formation",
+   "kind": "card",
+   "description": "Photo plein cadre, voile marine, titre sur l'image, un angle en quart de cercle.",
+   "html": "<article class=\"ds-pcard\"><h3>Research Methods</h3></article>",
+   "css": ".ds-pcard{display:flex;align-items:flex-end;width:320px;height:380px;padding:28px;border-radius:0 0 72px 0;background:#06294D;color:#FFFFFF;font:800 1.45rem/1.08 Outfit,sans-serif}"
+  },
+  {
+   "name": "Disponibilité",
+   "kind": "chip",
+   "description": "Statut d'un programme, dans un angle ou sur une ligne ; jamais au-dessus d'un titre.",
+   "html": "<span class=\"ds-avail\">Coming Soon</span>",
+   "css": ".ds-avail{display:inline-block;padding:6px 14px;border-radius:0 0 14px 0;background:#001F3F;color:#FFFFFF;font:400 .76rem 'PT Mono',monospace}"
+  }
+ ],
+ "narrative": {
+  "northStar": "La voie d'entrée",
+  "overview": "Les deux voies guident le visiteur de l'offre à l'inscription.",
+  "keyCharacteristics": [
+   "Champs marine",
+   "Personnes devant les voies",
+   "Listes à filets"
+  ],
+  "rules": [
+   {
+    "name": "4:1:2",
+    "body": "Canard 4u, écart 1u, or 2u.",
+    "section": "colors"
+   }
+  ],
+  "dos": [
+   "Personnes devant les voies"
+  ],
+  "donts": [
+   "Texte sur les voies",
+   "Faits non confirmés"
+  ]
+ }
+}

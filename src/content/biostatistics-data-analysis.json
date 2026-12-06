@@ -1,0 +1,96 @@
+{
+ "lead": "A short online course / certificate designed to help learners understand health data, basic statistical reasoning and evidence-based analysis for research and public health.",
+ "sections": [
+  {
+   "title": "Course Snapshot",
+   "blocks": [
+    [
+     "p",
+     "Key information about the Biostatistics & Data Analysis certificate."
+    ]
+   ]
+  },
+  {
+   "title": "What You Will Learn",
+   "blocks": [
+    [
+     "p",
+     "Build practical foundations in statistical thinking, health data interpretation and research-oriented analysis."
+    ],
+    [
+     "h4",
+     "Statistical Thinking"
+    ],
+    [
+     "p",
+     "Understand basic statistical concepts used in health sciences and research."
+    ],
+    [
+     "h4",
+     "Data Interpretation"
+    ],
+    [
+     "p",
+     "Learn how to read, organize and interpret data for academic and professional use."
+    ],
+    [
+     "h4",
+     "Research Analysis"
+    ],
+    [
+     "p",
+     "Explore how data supports evidence-based conclusions in public health and biomedical studies."
+    ],
+    [
+     "h4",
+     "Decision Support"
+    ],
+    [
+     "p",
+     "Use data insights to support clearer decisions, reports and research communication."
+    ]
+   ]
+  },
+  {
+   "title": "Course Structure",
+   "blocks": [
+    [
+     "p",
+     "A clear 12-week online course built around data concepts, applied exercises and progress validation."
+    ],
+    [
+     "h4",
+     "Guided Lessons"
+    ],
+    [
+     "p",
+     "Follow structured lessons introducing core biostatistics and data analysis concepts."
+    ],
+    [
+     "h4",
+     "Applied Exercises"
+    ],
+    [
+     "p",
+     "Practice with examples, datasets, charts, tables and interpretation tasks."
+    ],
+    [
+     "h4",
+     "Quizzes & Assignments"
+    ],
+    [
+     "p",
+     "Measure your understanding through quizzes and short analytical assignments."
+    ],
+    [
+     "h4",
+     "Certificate Validation"
+    ],
+    [
+     "p",
+     "Complete the course requirements to receive your certificate after validation."
+    ]
+   ]
+  }
+ ]
+}

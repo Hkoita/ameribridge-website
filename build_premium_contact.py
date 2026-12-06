@@ -342,7 +342,7 @@ html_content = """<!DOCTYPE html>
                     <h4 data-i18n="footer.contact">Contact</h4>
                     <ul class="footer-links">
                         <li><a href="mailto:contact@ameribridge-univ.org">contact@ameribridge-univ.org</a></li>
-                        <li><a href="tel:+14432572316">+1 (443) 257-2316</a></li>
+                        <li><a href="tel:+13022937499">+1 (302) 293-7499</a></li>
                         <li><a href="#">1201 North Market Street<br>Suite 111, Wilmington, DE 19801</a></li>
                     </ul>
                 </div>

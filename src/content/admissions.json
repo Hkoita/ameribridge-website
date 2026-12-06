@@ -1,0 +1,416 @@
+{
+ "lead": "Start your application online and join a structured academic pathway designed for international learners, health professionals and future researchers.",
+ "sections": [
+  {
+   "title": "General Admission Conditions",
+   "blocks": [
+    [
+     "p",
+     "Applicants must meet the academic, language and documentation requirements defined by AmeriBridge University."
+    ],
+    [
+     "p",
+     "AmeriBridge University reviews each application carefully to ensure that applicants are academically prepared, properly documented and ready to succeed in an online learning environment."
+    ],
+    [
+     "p",
+     "Applicants must be at least 18 years old at the time of registration."
+    ],
+    [
+     "p",
+     "Academic documents must come from officially recognized institutions."
+    ],
+    [
+     "p",
+     "Degree certificates and transcripts must be submitted in English."
+    ],
+    [
+     "p",
+     "Non-English documents must be translated for review by the admissions committee."
+    ],
+    [
+     "p",
+     "Applicants must provide evidence of English language proficiency."
+    ],
+    [
+     "p",
+     "Applicants must complete the online admissions application and interview process."
+    ],
+    [
+     "li",
+     "Two professional or academic recommendation letters"
+    ],
+    [
+     "li",
+     "Online admissions application form"
+    ],
+    [
+     "li",
+     "Financial declaration form"
+    ],
+    [
+     "li",
+     "Motivation letter"
+    ],
+    [
+     "li",
+     "Copy of ID or passport"
+    ],
+    [
+     "li",
+     "Updated resume or CV"
+    ],
+    [
+     "li",
+     "Interview with the Admissions Committee"
+    ]
+   ]
+  },
+  {
+   "title": "Required Application Documents",
+   "blocks": [
+    [
+     "p",
+     "The required documents may vary depending on the program level, but applicants should prepare the following materials before applying."
+    ],
+    [
+     "h3",
+     "General Applicants"
+    ],
+    [
+     "li",
+     "Identity document or passport"
+    ],
+    [
+     "li",
+     "Official transcripts"
+    ],
+    [
+     "li",
+     "Diploma or degree certificates"
+    ],
+    [
+     "li",
+     "English translations if needed"
+    ],
+    [
+     "li",
+     "Updated resume or CV"
+    ],
+    [
+     "li",
+     "Motivation letter"
+    ],
+    [
+     "li",
+     "Two recommendation letters"
+    ],
+    [
+     "li",
+     "Proof of English proficiency"
+    ],
+    [
+     "li",
+     "Financial declaration form"
+    ],
+    [
+     "h3",
+     "Master’s Applicants"
+    ],
+    [
+     "li",
+     "Previous degree certificate"
+    ],
+    [
+     "li",
+     "Official transcripts"
+    ],
+    [
+     "li",
+     "CV or resume"
+    ],
+    [
+     "li",
+     "Motivation letter"
+    ],
+    [
+     "li",
+     "Recommendation letters"
+    ],
+    [
+     "li",
+     "English proficiency evidence"
+    ],
+    [
+     "li",
+     "Interview with the Admissions Committee"
+    ],
+    [
+     "h3",
+     "PhD Applicants"
+    ],
+    [
+     "li",
+     "Master’s degree in a health-related discipline"
+    ],
+    [
+     "li",
+     "Official transcripts from an accredited college or university"
+    ],
+    [
+     "li",
+     "Resume or CV"
+    ],
+    [
+     "li",
+     "Research project proposal approved by the doctoral supervisor"
+    ],
+    [
+     "li",
+     "Two letters of recommendation"
+    ],
+    [
+     "li",
+     "Motivation letter"
+    ],
+    [
+     "li",
+     "English proficiency evidence"
+    ],
+    [
+     "li",
+     "Admissions interview"
+    ]
+   ]
+  },
+  {
+   "title": "PhD Admissions Prerequisites",
+   "blocks": [
+    [
+     "p",
+     "The PhD in Health Sciences is designed for applicants with advanced academic preparation and a research-focused profile."
+    ],
+    [
+     "p",
+     "Applicants entering the PhD program are generally expected to hold one of the following:"
+    ],
+    [
+     "li",
+     "Master’s degree in a health-related discipline"
+    ],
+    [
+     "li",
+     "PharmD"
+    ],
+    [
+     "p",
+     "Exceptional students who have not met all prerequisites may be provisionally accepted and invited to complete required courses before beginning doctoral participation."
+    ],
+    [
+     "h3",
+     "Application Materials for PhD"
+    ],
+    [
+     "li",
+     "Official transcripts from an accredited university"
+    ],
+    [
+     "li",
+     "Resume or CV"
+    ],
+    [
+     "li",
+     "Research project proposal approved by the doctoral supervisor"
+    ],
+    [
+     "li",
+     "Two letters of recommendation"
+    ],
+    [
+     "li",
+     "Motivation letter"
+    ]
+   ]
+  },
+  {
+   "title": "Interview & Decision Process",
+   "blocks": [
+    [
+     "p",
+     "After submitting all required items, selected applicants are invited to meet the Admissions Committee online."
+    ],
+    [
+     "h3",
+     "Interview Process"
+    ],
+    [
+     "li",
+     "After the application form and required documents are submitted, the Director of Admissions sends an email within 5 business days to schedule a Zoom interview."
+    ],
+    [
+     "li",
+     "Interviews usually last 30 to 45 minutes."
+    ],
+    [
+     "li",
+     "The interview committee includes the Director of Admissions and two other faculty or staff members."
+    ],
+    [
+     "h3",
+     "Admission Decision"
+    ],
+    [
+     "li",
+     "After the interview, the Committee reviews the full application."
+    ],
+    [
+     "li",
+     "Decisions may take up to 3 weeks depending on the number of candidates."
+    ],
+    [
+     "li",
+     "Applicants are notified by email."
+    ],
+    [
+     "li",
+     "Admission status may be full admission or denied admission."
+    ],
+    [
+     "h4",
+     "Full Admission"
+    ],
+    [
+     "p",
+     "Full admission is offered when all required documents have been received, no additional demonstration of qualification is needed and the applicant appears ready to benefit from study at AmeriBridge University."
+    ],
+    [
+     "h4",
+     "Denied Admission"
+    ],
+    [
+     "p",
+     "Denied admission means the applicant does not meet the qualifications for admission."
+    ]
+   ]
+  },
+  {
+   "title": "How Applications Are Evaluated",
+   "blocks": [
+    [
+     "p",
+     "Applications are evaluated based on academic and professional criteria. The review method may vary depending on the program."
+    ],
+    [
+     "p",
+     "Applicants must not omit relevant information, make false statements or provide false information at any stage of the application process. AmeriBridge University reserves the right to reject or withdraw an application if false or misleading information is identified."
+    ]
+   ]
+  },
+  {
+   "title": "Technology Requirements for Online Learning",
+   "blocks": [
+    [
+     "p",
+     "Because AmeriBridge University is an online learning environment, students are encouraged to use an updated mid-range laptop and reliable internet access."
+    ],
+    [
+     "h3",
+     "Recommended Hardware"
+    ],
+    [
+     "li",
+     "Mid-range consumer-grade laptop"
+    ],
+    [
+     "li",
+     "Intel Core i5 or equivalent recommended"
+    ],
+    [
+     "li",
+     "8GB memory"
+    ],
+    [
+     "li",
+     "256GB storage"
+    ],
+    [
+     "li",
+     "HD widescreen display"
+    ],
+    [
+     "li",
+     "Wireless network adapter"
+    ],
+    [
+     "li",
+     "Microphone"
+    ],
+    [
+     "li",
+     "Webcam"
+    ],
+    [
+     "h3",
+     "Recommended Software"
+    ],
+    [
+     "li",
+     "Windows or Mac operating system"
+    ],
+    [
+     "li",
+     "Word processor such as Microsoft Word"
+    ],
+    [
+     "li",
+     "Updated web browser"
+    ],
+    [
+     "li",
+     "Stable internet connection"
+    ],
+    [
+     "li",
+     "Video meeting access (Zoom, etc.)"
+    ],
+    [
+     "p",
+     "Some courses may require a more robust computer system depending on software requirements. Specifications may be updated annually or biannually."
+    ]
+   ]
+  },
+  {
+   "title": "Credit Hours & Enrollment Status",
+   "blocks": [
+    [
+     "h3",
+     "Credit Hour Requirements"
+    ],
+    [
+     "li",
+     "Course / Certificate : 12 credit hours"
+    ],
+    [
+     "li",
+     "MSc program : 36 credit hours"
+    ],
+    [
+     "li",
+     "MSc students : 6 credit hours / semester"
+    ],
+    [
+     "li",
+     "Part-time PhD : 3 to 6 credit hours / semester"
+    ],
+    [
+     "li",
+     "Full-time PhD : 6 to 9 credit hours / semester"
+    ],
+    [
+     "p",
+     "Graduation is confirmed once all requirements have been met and verified by the Registrar, the Director of Finance and the Dean."
+    ]
+   ]
+  }
+ ]
+}

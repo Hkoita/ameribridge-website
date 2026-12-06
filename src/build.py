@@ -1,0 +1,54 @@
+"""Génère les pages HTML du site.
+
+    python3 src/build.py
+"""
+from pathlib import Path
+
+import catalog
+import kit
+import pages_academic
+import pages_inner
+import pages_main
+
+ROOT = Path(__file__).resolve().parent.parent
+kit.load_wa(ROOT / "assets/img/whatsapp.svg")
+
+
+def write(path, text):
+    target = ROOT / path
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+
+
+def main():
+    pages = []
+    for lang, folder in (("en", ""), ("fr", "fr/")):
+        kit.set_lang(lang)
+        write(folder + "index.html", pages_main.home())
+        write(folder + "english-program.html", pages_main.english_program())
+        pages += [folder, folder + "english-program.html"]
+    kit.set_lang("en")
+    inner = {"programs.html": pages_academic.programs, **pages_academic.CATEGORY_PAGES, "about.html": pages_inner.about,
+             "admissions.html": pages_inner.admissions, "contact.html": pages_inner.contact,
+             "privacy-policy.html": pages_inner.privacy, "photo-credits.html": pages_inner.credits}
+    for name, make in inner.items():
+        write(name, make())
+        pages.append(name)
+    for slug in catalog.BY_SLUG:
+        write(f"{slug}.html", pages_academic.program_page(slug))
+        pages.append(f"{slug}.html")
+    write("404.html", pages_inner.not_found())
+    # Ancienne adresse du programme : liens déjà partagés.
+    write("english-program-september-2026.html",
+          '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>English Program | AmeriBridge</title>'
+          '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/english-program.html">'
+          f'<link rel="canonical" href="{kit.SITE_URL}/english-program.html"></head>'
+          '<body><p><a href="/english-program.html">The English Program page has moved.</a></p></body></html>\n')
+    urls = "".join(f"<url><loc>{kit.SITE_URL}/{p}</loc></url>\n" for p in pages)
+    write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {kit.SITE_URL}/sitemap.xml\n")
+    print(f"{len(pages) + 2} pages écrites")
+
+
+if __name__ == "__main__":
+    main()

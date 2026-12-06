@@ -141,7 +141,7 @@ en_privacy_content = """
             },
             "s15": {
               "title": "15. CONTACT US",
-              "p1": "<strong>AmeriBridge University</strong><br>1201 North Market Street<br>Suite 111-P25<br>Wilmington, DE 19801<br>United States",
+              "p1": "<strong>AmeriBridge University</strong><br>1201 North Market Street<br>Suite 111<br>Wilmington, DE 19801<br>United States",
               "email": "Email:",
               "phone": "Phone:"
             },
@@ -273,7 +273,7 @@ fr_privacy_content = """
             },
             "s15": {
               "title": "15. NOUS CONTACTER",
-              "p1": "<strong>AmeriBridge University</strong><br>1201 North Market Street<br>Suite 111-P25<br>Wilmington, DE 19801<br>United States",
+              "p1": "<strong>AmeriBridge University</strong><br>1201 North Market Street<br>Suite 111<br>Wilmington, DE 19801<br>United States",
               "email": "E-mail :",
               "phone": "Téléphone :"
             },

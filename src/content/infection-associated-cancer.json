@@ -1,0 +1,366 @@
+{
+ "lead": "Explore how persistent infections contribute to cancer development, prevention and global public-health challenges.",
+ "sections": [
+  {
+   "title": "Course Overview",
+   "blocks": [
+    [
+     "p",
+     "Infection-Associated Cancer introduces learners to the ways in which selected infectious agents can contribute to cancer development through persistent infection, chronic inflammation, immune-system changes and alterations in cellular processes."
+    ],
+    [
+     "p",
+     "The course combines biological mechanisms, epidemiological evidence and public-health strategies to examine prevention, early detection and control of infection-related cancers."
+    ],
+    [
+     "h3",
+     "Why This Topic Matters"
+    ],
+    [
+     "li",
+     "The preventable fraction of infection-related cancers"
+    ],
+    [
+     "li",
+     "The importance of vaccination programs"
+    ],
+    [
+     "li",
+     "The critical role of early screening"
+    ],
+    [
+     "li",
+     "Geographic disparities in cancer burden"
+    ],
+    [
+     "li",
+     "The necessity for public-health prevention policies"
+    ],
+    [
+     "li",
+     "The value of epidemiological research"
+    ],
+    [
+     "h3",
+     "What You Will Develop"
+    ],
+    [
+     "li",
+     "Understanding of infection-related carcinogenesis"
+    ],
+    [
+     "li",
+     "Recognition of major infectious agents associated with cancer"
+    ],
+    [
+     "li",
+     "Interpretation of epidemiological patterns"
+    ],
+    [
+     "li",
+     "Understanding of prevention strategies"
+    ],
+    [
+     "li",
+     "Analysis of global health disparities"
+    ],
+    [
+     "li",
+     "Understanding of public-health interventions"
+    ],
+    [
+     "li",
+     "Communication of prevention messages"
+    ],
+    [
+     "h3",
+     "Key Infectious Agents"
+    ],
+    [
+     "p",
+     "The course explores the epidemiological links between cancer risk and several agents, including:"
+    ],
+    [
+     "h3",
+     "How Infections May Contribute to Cancer"
+    ],
+    [
+     "li",
+     "Persistent infection"
+    ],
+    [
+     "li",
+     "Chronic inflammation"
+    ],
+    [
+     "li",
+     "Immune evasion"
+    ],
+    [
+     "li",
+     "Disruption of cellular regulation"
+    ],
+    [
+     "li",
+     "Genetic and epigenetic changes"
+    ],
+    [
+     "li",
+     "Tissue damage and regeneration"
+    ],
+    [
+     "li",
+     "Interaction with environmental and host factors"
+    ],
+    [
+     "h3",
+     "Epidemiology and Global Burden"
+    ],
+    [
+     "p",
+     "This topic examines the global impact of infection-related cancers by exploring:"
+    ],
+    [
+     "li",
+     "Variation between regions"
+    ],
+    [
+     "li",
+     "Differences according to health systems"
+    ],
+    [
+     "li",
+     "The influence of access to vaccination and screening"
+    ],
+    [
+     "li",
+     "Economic disparities"
+    ],
+    [
+     "li",
+     "Conditions of access to diagnosis"
+    ],
+    [
+     "li",
+     "The importance of surveillance and public-health priorities"
+    ],
+    [
+     "h3",
+     "Prevention and Public Health"
+    ],
+    [
+     "li",
+     "Vaccination where available"
+    ],
+    [
+     "li",
+     "Infection prevention"
+    ],
+    [
+     "li",
+     "Screening and early detection"
+    ],
+    [
+     "li",
+     "Treatment of certain chronic infections where appropriate"
+    ],
+    [
+     "li",
+     "Health education and surveillance"
+    ],
+    [
+     "li",
+     "Access to care, public-health policy and reduction of health inequalities"
+    ],
+    [
+     "p",
+     "This course provides educational information and does not replace professional medical advice, diagnosis or treatment."
+    ],
+    [
+     "h3",
+     "Course Content"
+    ],
+    [
+     "li",
+     "Introduction to Infection-Associated Cancer"
+    ],
+    [
+     "li",
+     "Principles of Carcinogenesis"
+    ],
+    [
+     "li",
+     "Persistent Infection and Chronic Inflammation"
+    ],
+    [
+     "li",
+     "Viral Agents Associated with Cancer"
+    ],
+    [
+     "li",
+     "Bacterial and Parasitic Associations"
+    ],
+    [
+     "li",
+     "Epidemiology and Global Distribution"
+    ],
+    [
+     "li",
+     "Prevention through Vaccination"
+    ],
+    [
+     "li",
+     "Screening and Early Detection"
+    ],
+    [
+     "li",
+     "Public-Health Interventions"
+    ],
+    [
+     "li",
+     "Research, Surveillance and Emerging Challenges"
+    ],
+    [
+     "p",
+     "Course topics may be adjusted according to the final academic plan and instructional requirements."
+    ],
+    [
+     "h3",
+     "Learning Experience"
+    ],
+    [
+     "li",
+     "Guided scientific readings"
+    ],
+    [
+     "li",
+     "Epidemiological case studies"
+    ],
+    [
+     "li",
+     "Analysis of prevention strategies"
+    ],
+    [
+     "li",
+     "Interpretation of research evidence"
+    ],
+    [
+     "li",
+     "Public-health discussions and written assignments"
+    ],
+    [
+     "li",
+     "Individual or collaborative activities with instructor feedback"
+    ],
+    [
+     "h3",
+     "Possible Learning and Assessment Activities"
+    ],
+    [
+     "li",
+     "Analysis of scientific articles"
+    ],
+    [
+     "li",
+     "Case-study reviews"
+    ],
+    [
+     "li",
+     "Epidemiological interpretation"
+    ],
+    [
+     "li",
+     "Prevention-program analysis"
+    ],
+    [
+     "li",
+     "Presentation of a public-health strategy"
+    ],
+    [
+     "li",
+     "Short research or policy brief"
+    ],
+    [
+     "p",
+     "Final modalities will be confirmed in the official syllabus."
+    ],
+    [
+     "h3",
+     "Who Is This Course For?"
+    ],
+    [
+     "li",
+     "Public-health and health-science students"
+    ],
+    [
+     "li",
+     "Medical and biomedical professionals"
+    ],
+    [
+     "li",
+     "Epidemiology students and researchers"
+    ],
+    [
+     "li",
+     "Prevention-program staff"
+    ],
+    [
+     "li",
+     "Health-policy professionals"
+    ],
+    [
+     "h3",
+     "Professional Relevance"
+    ],
+    [
+     "li",
+     "Public-health programs and non-governmental organizations"
+    ],
+    [
+     "li",
+     "Cancer and infectious-disease prevention"
+    ],
+    [
+     "li",
+     "Epidemiology and research"
+    ],
+    [
+     "li",
+     "Health education"
+    ],
+    [
+     "li",
+     "Policy and program planning"
+    ],
+    [
+     "li",
+     "International health initiatives"
+    ],
+    [
+     "h3",
+     "Certificate Information"
+    ],
+    [
+     "h3",
+     "Course FAQ"
+    ],
+    [
+     "p",
+     "The term refers to cancers whose development may be influenced by persistent infection with certain viruses, bacteria or parasites."
+    ],
+    [
+     "p",
+     "No. The course is educational and focuses on biological mechanisms, epidemiology, prevention and public-health strategies."
+    ],
+    [
+     "p",
+     "No. The course does not replace professional medical advice, diagnosis or treatment."
+    ],
+    [
+     "p",
+     "The course may be relevant to learners and professionals interested in public health, epidemiology, infectious diseases, cancer prevention and biomedical research."
+    ]
+   ]
+  }
+ ]
+}

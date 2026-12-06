@@ -153,12 +153,12 @@ main_content = """
                 <h2 style="color: var(--ab-navy); margin: 40px 0 20px; font-size: 1.5rem;" data-i18n="privacy.s15.title">15. CONTACT US</h2>
                 <p data-i18n="privacy.s15.p1"><strong>AmeriBridge University</strong><br>
                 1201 North Market Street<br>
-                Suite 111-P25<br>
+                Suite 111<br>
                 Wilmington, DE 19801<br>
                 United States</p>
                 <p>
                     <strong data-i18n="privacy.s15.email">Email:</strong> <a href="mailto:contact@ameribridge-univ.org" style="color: var(--ab-teal); text-decoration: underline;">contact@ameribridge-univ.org</a><br>
-                    <strong data-i18n="privacy.s15.phone">Phone:</strong> <a href="tel:+13022980019" style="color: var(--ab-teal); text-decoration: underline;">(302) 298-0019</a>
+                    <strong data-i18n="privacy.s15.phone">Phone:</strong> <a href="tel:+13022937499" style="color: var(--ab-teal); text-decoration: underline;">+1 (302) 293-7499</a>
                 </p>
 
                 <div style="margin-top: 60px; text-align: center;">

@@ -1,0 +1,96 @@
+{
+ "lead": "A short online course / certificate designed to introduce learners to artificial intelligence, data-driven thinking and practical digital innovation for health, research and professional environments.",
+ "sections": [
+  {
+   "title": "Course Snapshot",
+   "blocks": [
+    [
+     "p",
+     "Key information about the Artificial Intelligence certificate."
+    ]
+   ]
+  },
+  {
+   "title": "What You Will Learn",
+   "blocks": [
+    [
+     "p",
+     "Build a clear introduction to AI concepts, data logic and practical digital tools for academic and professional use."
+    ],
+    [
+     "h4",
+     "AI Foundations"
+    ],
+    [
+     "p",
+     "Understand the basic concepts behind artificial intelligence and machine learning."
+    ],
+    [
+     "h4",
+     "Data-Driven Thinking"
+    ],
+    [
+     "p",
+     "Learn how data supports models, predictions and digital decision-making."
+    ],
+    [
+     "h4",
+     "AI in Health & Research"
+    ],
+    [
+     "p",
+     "Explore how AI can support health systems, research, diagnostics and academic innovation."
+    ],
+    [
+     "h4",
+     "Responsible AI"
+    ],
+    [
+     "p",
+     "Understand ethical questions, limitations and responsible use of artificial intelligence."
+    ]
+   ]
+  },
+  {
+   "title": "Course Structure",
+   "blocks": [
+    [
+     "p",
+     "A 12-week online course built around AI concepts, applied examples, digital thinking and progress validation."
+    ],
+    [
+     "h4",
+     "Guided Lessons"
+    ],
+    [
+     "p",
+     "Follow structured lessons introducing artificial intelligence concepts and vocabulary."
+    ],
+    [
+     "h4",
+     "Applied Examples"
+    ],
+    [
+     "p",
+     "Explore examples related to data, research, digital health and professional environments."
+    ],
+    [
+     "h4",
+     "Quizzes & Assignments"
+    ],
+    [
+     "p",
+     "Measure your understanding through quizzes and short applied tasks."
+    ],
+    [
+     "h4",
+     "Certificate Validation"
+    ],
+    [
+     "p",
+     "Complete the course requirements to receive your certificate after validation."
+    ]
+   ]
+  }
+ ]
+}

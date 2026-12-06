@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "assets/css/ab.css"
+        ],
+        "createdAt": "2026-12-06T01:59:37.547Z",
+        "reason": "agent decision: the .route track draws the brand Double Voie (teal 4px, gold 2px) asked for in the redesign brief; it is not a card accent"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "assets/css/ab.css"
+        ],
+        "createdAt": "2026-12-06T02:40:05.451Z",
+        "reason": "agent decision: line 530 is a standalone 34x7px two-lane mark (::before, computed border-radius 0) inside a card with no border of its own; not an accent border on a rounded element"
+      }
+    ]
+  }
+}

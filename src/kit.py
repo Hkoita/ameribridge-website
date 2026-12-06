@@ -1,0 +1,349 @@
+"""Briques partagées : faits confirmés, voies, en-tête, pied de page, images, formulaires."""
+import html
+import math
+
+import catalog
+
+SITE_URL = "https://www.ameribridge-univ.org"
+PHONE = "+1 (302) 293-7499"
+TEL = "+13022937499"
+EMAIL = "contact@ameribridge-univ.org"
+ADDRESS = ["1201 North Market Street", "Suite 111", "Wilmington, DE 19801", "United States"]
+FORM_URL = "https://formspree.io/f/xaqgkpjw"
+# Lien de paiement Stripe fourni par AmeriBridge : frais de candidature, 20 $ US.
+PAY_URL = "https://buy.stripe.com/dRm6oJ7882Q52QTcOg8og00"
+
+LANG = "en"
+FR_PAGES = {"index.html", "english-program.html"}
+
+
+def set_lang(code):
+    global LANG
+    LANG = code
+
+
+def t(en, fr=None):
+    """Texte dans la langue de la page en cours."""
+    return fr if (LANG == "fr" and fr is not None) else en
+
+
+def url(page, anchor=""):
+    prefix = "/fr/" if LANG == "fr" and page in FR_PAGES else "/"
+    target = prefix if page == "index.html" else prefix + page
+    return target + (f"#{anchor}" if anchor else "")
+
+
+def register_url():
+    return url("english-program.html", "register")
+
+
+def pay_button(cls="btn"):
+    label = t("Pay the application fee (USD 20)", "Payer les frais de candidature (20 $ US)")
+    return f'<a class="{cls}" href="{PAY_URL}" target="_blank" rel="noopener">{label}</a>'
+
+
+def wa_url(text=None):
+    from urllib.parse import quote
+    text = text or t("Hello, I would like information about the English Program (January 18, 2027).",
+                     "Bonjour, je souhaite des informations sur le programme d’anglais (18 janvier 2027).")
+    return f"https://wa.me/{TEL.lstrip('+')}?text={quote(text)}"
+
+
+WA_GLYPH = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="{}"/></svg>')
+_wa_path = ""
+
+
+def load_wa(path):
+    global _wa_path
+    import re
+    _wa_path = re.search(r' d="([^"]+)"', path.read_text()).group(1)
+
+
+def wa_icon(cls=""):
+    svg = WA_GLYPH.format(_wa_path)
+    return svg.replace("<svg ", f'<svg class="{cls}" ', 1) if cls else svg
+
+
+# ---------------------------------------------------------------- Double Voie
+def lane_paths(start, heading, segments, u, r):
+    """Deux tracés parallèles autour d'un axe fait de droites et de quarts de cercle.
+
+    Rapport canard 4u : écart 1u : or 2u. L'or reste à droite du sens de marche.
+    """
+    assert r >= 8 * u, "rayon inférieur à 8u"
+    out = []
+    for offset, width, cls in ((-1.5 * u, 4 * u, "t"), (2.5 * u, 2 * u, "g")):
+        (x, y), h = start, math.radians(heading)
+        normal = lambda a: (-math.sin(a), math.cos(a))
+        nx, ny = normal(h)
+        d = [f"M{x + nx * offset:.1f} {y + ny * offset:.1f}"]
+        for kind, val in segments:
+            if kind == "L":
+                assert val >= 0, f"segment négatif {val}"
+                x, y = x + math.cos(h) * val, y + math.sin(h) * val
+                nx, ny = normal(h)
+                d.append(f"L{x + nx * offset:.1f} {y + ny * offset:.1f}")
+            else:
+                s = 1 if val > 0 else -1
+                nx, ny = normal(h)
+                cx, cy = x + nx * r * s, y + ny * r * s
+                a = math.atan2(y - cy, x - cx) + s * math.pi / 2
+                x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+                h += math.radians(val)
+                nx, ny = normal(h)
+                radius = r - s * offset
+                d.append(f"A{radius:.1f} {radius:.1f} 0 0 {1 if s > 0 else 0} "
+                         f"{x + nx * offset:.1f} {y + ny * offset:.1f}")
+        out.append(f'<path class="{cls}" pathLength="1" stroke-width="{width:g}" d="{" ".join(d)}"/>')
+    return "".join(out)
+
+
+def lanes(view, route, u, r=None, cls="", fit="xMidYMid slice"):
+    start, heading, segments = route
+    return (f'<svg class="lanes {cls}" viewBox="0 0 {view[0]} {view[1]}" preserveAspectRatio="{fit}" '
+            f'aria-hidden="true" focusable="false">{lane_paths(start, heading, segments, u, r or 12 * u)}</svg>')
+
+
+# ---------------------------------------------------------------- images
+def img(name, widths, sizes, alt="", ratio=None, cls="", lazy=True):
+    from PIL import Image
+    from pathlib import Path
+    first = Path(__file__).resolve().parent.parent / f"assets/img/{name}-{widths[0]}.webp"
+    w, h = Image.open(first).size
+    srcset = ", ".join(f"/assets/img/{name}-{x}.webp {x}w" for x in widths)
+    return (f'<img src="/assets/img/{name}-{widths[0]}.webp" srcset="{srcset}" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{html.escape(alt)}"'
+            f'{" class=%s" % chr(34) + cls + chr(34) if cls else ""}'
+            f'{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async">')
+
+
+def layered(name, alt, route, sizes="(max-width: 860px) 92vw, 44vw", cls="", u=11):
+    """Personne devant les voies : fond, voies, détourage, alignés au pixel près."""
+    return (f'<div class="layered {cls}">{img(name, (640, 1080), sizes, alt)}'
+            f'{lanes((1080, 1350), route, u)}'
+            f'{img(name + "-cut", (640, 1080), sizes, "", cls="cut")}</div>')
+
+
+def photo(name, widths, alt, shape="r32", sizes="(max-width: 860px) 92vw, 46vw"):
+    return f'<figure class="photo {shape} wipe">{img(name, widths, sizes, alt)}</figure>'
+
+
+def illustration_note():
+    return t("Photographs are for illustration.", "Photographies d’illustration.")
+
+
+# ---------------------------------------------------------------- académique
+def avail(open_=False):
+    """Indicateur de disponibilité. Seul le programme d'anglais est ouvert."""
+    if open_:
+        return f'<span class="avail open">{t("Open for pre-registration", "Pré-inscriptions ouvertes")}</span>'
+    return f'<span class="avail">{t("Coming Soon", "Bientôt")}</span>'
+
+
+# Les voies des cartes : derrière la personne détourée, ou dans un coin libre de la photo.
+CARD_ROUTES = {"k-masters": ((-80, 640), 0, [("L", 760), ("A", -90), ("L", 800)]),
+               "k-english": ((1160, 640), 180, [("L", 760), ("A", 90), ("L", 800)])}
+CORNER_ROUTE = ((1680, 150), 180, [("L", 190), ("A", 90), ("L", 260)])
+
+
+def category_card(c):
+    key, wide = c["photo"], c["key"] in ("certificate", "doctoral")
+    name, line, sample, cta, alt = (t(*c[k]) for k in ("name", "line", "sample", "cta", "alt"))
+    sizes = "(max-width: 760px) 100vw, 58vw" if wide else "(max-width: 760px) 100vw, 42vw"
+    if wide:
+        art = (f'<picture><source media="(max-width: 760px)" srcset="/assets/img/{key}-t-640.webp 640w, /assets/img/{key}-t-1080.webp 1080w" sizes="100vw">'
+               f'{img(key + "-w", (800, 1600), sizes, alt)}</picture>'
+               f'{lanes((1600, 1066), CORNER_ROUTE, 11, fit="xMaxYMin slice")}')
+    else:
+        art = (f'{img(key + "-t", (640, 1080), sizes, alt)}{lanes((1080, 1350), CARD_ROUTES[key], 10)}'
+               f'{img(key + "-t-cut", (640, 1080), sizes, "", cls="cut")}')
+    return (f'<article class="acard acard-{c["key"]} reveal"><div class="acard-art">{art}</div>{avail(c["open"])}'
+            f'<div class="acard-body"><h3><a href="{url(c["page"])}">{name}</a></h3><p class="acard-line">{line}</p>'
+            f'<p class="data">{sample}</p><span class="more" aria-hidden="true">{cta}<i></i></span></div></article>')
+
+
+def category_grid():
+    return f'<div class="mosaic">{"".join(category_card(c) for c in catalog.CATEGORIES)}</div>'
+
+
+def program_card(slug, cls="", heading="h3"):
+    p = catalog.BY_SLUG[slug]
+    sizes = "(max-width: 760px) 100vw, 50vw" if "wide" in cls else "(max-width: 760px) 100vw, 32vw"
+    art = img(p["photo"] + "-t", (640, 1080), sizes, p["alt"])
+    if "wide" in cls or "half" in cls:
+        # Carte large sur ordinateur : recadrage paysage ; recadrage portrait sur téléphone.
+        land = ", ".join(f'/assets/img/{p["photo"]}-w-{w}.webp {w}w' for w in (800, 1600))
+        art = f'<picture><source media="(min-width: 761px)" srcset="{land}" sizes="{sizes}">{art}</picture>'
+    return (f'<article class="pcard {cls} reveal">{art}{avail(p.get("open"))}'
+            f'<div class="pcard-body"><{heading}><a href="{url(slug + ".html")}">{html.escape(p["name"], quote=False)}</a></{heading}>'
+            f'<p>{p["hook"]}</p></div></article>')
+
+
+# ---------------------------------------------------------------- gabarit
+NAV = [("about.html", "About", "À propos"),
+       ("academics", "Academics", "Formations"),
+       ("english-program.html", "English Program", "Programme d’anglais"),
+       ("admissions.html", "Admissions", "Admissions"),
+       ("contact.html", "Contact", "Contact")]
+ACADEMIC_PAGES = {"programs.html"} | {c["page"] for c in catalog.CATEGORIES if c["key"] != "english"} | {f"{s}.html" for s in catalog.BY_SLUG}
+
+
+def mega_menu(page):
+    def item(href, label):
+        current = ' aria-current="page"' if href.lstrip("/") == page else ""
+        return f'<li><a href="{href}"{current}>{label}</a></li>'
+
+    columns = []
+    for c in catalog.CATEGORIES:
+        key = c["key"]
+        if key == "certificate":
+            items = "".join(item(url(p["slug"] + ".html"), p["name"]) for p in catalog.CERTIFICATES if p["group"] != "english")
+        elif key == "masters":
+            items = "".join(item(url(p["slug"] + ".html"), p["short"]) for p in catalog.MASTERS)
+        elif key == "doctoral":
+            items = item(url(catalog.PHD["slug"] + ".html"), catalog.PHD["name"])
+        else:
+            items = (item(url("english-program.html"), t("Program overview", "Présentation"))
+                     + item(register_url(), t("Pre-register", "Se pré-inscrire"))
+                     + item(url("english-program.html", "fee"), t("Application fee", "Frais de candidature"))
+                     + "".join(item(url(p["slug"] + ".html"), p["name"]) for p in catalog.CERTIFICATES if p["group"] == "english"))
+        columns.append(
+            f'<div class="mega-col mega-{key}"><a class="mega-head" href="{url(c["page"])}">'
+            f'<img src="/assets/img/{c["photo"]}-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async">'
+            f'<strong>{t(*c["name"])}</strong></a>{avail(c["open"])}<ul>{items}</ul></div>')
+    note = f'<a class="more" href="{url("programs.html")}">{t("All academic programs", "Toutes les formations (en anglais)")}<i></i></a>'
+    return f'<div class="mega" id="mega"><div class="mega-grid">{"".join(columns)}</div><div class="mega-foot">{note}</div></div>'
+
+
+def cta_label(page):
+    """Hors du programme d’anglais, le bouton permanent dit à quoi l’on se pré-inscrit."""
+    course = catalog.BY_SLUG.get(page.removesuffix(".html"), {})
+    if page in ACADEMIC_PAGES and not course.get("open"):
+        return t("Pre-register for English", "Se pré-inscrire en anglais")
+    return t("Pre-register", "Se pré-inscrire")
+
+
+def header(page):
+    items = [f'<a class="home-link" href="{url("index.html")}"{" aria-current=" + chr(34) + "page" + chr(34) if page == "index.html" else ""}>{t("Home", "Accueil")}</a>']
+    for p, en, fr in NAV:
+        if p == "academics":
+            current = " current" if page in ACADEMIC_PAGES else ""
+            items.append(
+                f'<div class="has-mega{current}"><a class="mega-link" href="{url("programs.html")}"'
+                f'{" aria-current=" + chr(34) + "page" + chr(34) if page == "programs.html" else ""}>{t(en, fr)}</a>'
+                f'<button type="button" class="mega-btn" aria-expanded="false" aria-controls="mega" '
+                f'aria-label="{t("Show academic programs", "Afficher les formations")}"><i aria-hidden="true"></i></button>'
+                f'{mega_menu(page)}</div>')
+        else:
+            current = ' aria-current="page"' if p == page else ""
+            items.append(f'<a href="{url(p)}"{current}>{t(en, fr)}</a>')
+    items = "".join(items)
+    other = "fr" if LANG == "en" else "en"
+    if page in FR_PAGES:
+        href = ("/fr/" if other == "fr" else "/") + ("" if page == "index.html" else page)
+    else:
+        href = "/fr/" if other == "fr" else "/"
+    switch = (f'<a class="lang" href="{href}" hreflang="{other}" lang="{other}">'
+              f'{"Français" if other == "fr" else "English"}</a>')
+    return f'''<a class="skip" href="#main">{t("Skip to content", "Aller au contenu")}</a>
+<div class="announce"><a href="{register_url()}"><span class="long">{t("English Program · next session January 18, 2027", "Programme d’anglais · rentrée le 18 janvier 2027")}</span><span class="short">{t("English · January 18, 2027", "Anglais · 18 janvier 2027")}</span> <u>{t("Pre-register", "Se pré-inscrire")}</u></a></div>
+<header class="top"><div class="wrap">
+<a class="brand" href="{url("index.html")}"><img src="/assets/img/logo-white.svg" width="172" height="46" alt="AmeriBridge University — {t("home", "accueil")}"></a>
+<button class="burger" aria-expanded="false" aria-controls="nav" aria-label="{t("Menu", "Menu")}"><span></span><span></span><span></span></button>
+<nav class="nav" id="nav" aria-label="{t("Main", "Principale")}">{items}{switch}<a class="btn small" href="{register_url()}">{cta_label(page)}</a></nav>
+</div></header>'''
+
+
+def footer(page=""):
+    studies = "".join(f'<li><a href="{url(c["page"])}">{t(*c["name"])}</a></li>' for c in catalog.CATEGORIES)
+    return f'''<footer class="foot"><div class="wrap">
+<div class="cols">
+<div><img src="/assets/img/logo-white.svg" width="200" height="53" alt="AmeriBridge University" loading="lazy">
+<p>{t("A private American online university in its launch phase.", "Une université américaine privée, en ligne, en phase de lancement.")}</p></div>
+<div><h2>{t("Academics", "Formations")}</h2><ul>{studies}
+<li><a href="{url("admissions.html")}">Admissions</a></li></ul></div>
+<div><h2>{t("University", "Université")}</h2><ul>
+<li><a href="{url("about.html")}">{t("About", "À propos")}</a></li>
+<li><a href="{register_url()}">{t("Pre-register", "Se pré-inscrire")}</a></li>
+<li><a href="{url("contact.html")}">Contact</a></li>
+<li><a href="{url("privacy-policy.html")}">{t("Privacy policy", "Confidentialité (en anglais)")}</a></li></ul></div>
+<div><h2>Contact</h2><ul>
+<li><a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></li>
+<li><a href="tel:{TEL}">{t("Call", "Appeler")} {PHONE}</a></li>
+<li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul>
+<address>{"<br>".join(ADDRESS)}</address></div>
+</div>
+<div class="base"><p>© 2026 AmeriBridge University</p><p>{illustration_note()} {t("The people shown are not AmeriBridge students or staff.", "Les personnes montrées ne sont ni étudiantes ni employées d’AmeriBridge.")} <a href="/photo-credits.html">{t("Photo credits", "Crédits photo (en anglais)")}</a></p></div>
+</div></footer>
+<div class="dock"><a class="btn reg" href="{register_url()}">{cta_label(page)}</a><a class="float" href="{wa_url()}" rel="noopener" aria-label="{t("Write to us on WhatsApp", "Écrivez-nous sur WhatsApp")}">{wa_icon()}</a></div>'''
+
+
+def page(name, title, description, body, key="", preload=""):
+    path = ("fr/" if LANG == "fr" else "") + ("" if name == "index.html" else name)
+    alternates = ""
+    if name in FR_PAGES:
+        base = "" if name == "index.html" else name
+        alternates = (f'<link rel="alternate" hreflang="en" href="{SITE_URL}/{base}">'
+                      f'<link rel="alternate" hreflang="fr" href="{SITE_URL}/fr/{base}">'
+                      f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}/{base}">')
+    e = html.escape
+    return f'''<!DOCTYPE html>
+<html lang="{LANG}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+<link rel="canonical" href="{SITE_URL}/{path}">{alternates}
+<meta property="og:type" content="website"><meta property="og:site_name" content="AmeriBridge University">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{SITE_URL}/{path}"><meta property="og:image" content="{SITE_URL}/assets/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#001F3F">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>{preload}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=PT+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/css/ab.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="/assets/js/ab.js" defer></script>
+</head>
+<body data-page="{key}">
+{header(name)}
+<main id="main">
+{body}
+</main>
+{footer(name)}
+</body>
+</html>
+'''
+
+
+# ---------------------------------------------------------------- formulaires
+def field(name, label, kind="text", required=True, full=False, extra="", hint="", options=None):
+    req = " required" if required else ""
+    optional = "" if required else f' <small>({t("optional", "facultatif")})</small>'
+    cls = "field full" if full else "field"
+    if kind == "select":
+        opts = f'<option value="" disabled selected>{t("Choose…", "Choisir…")}</option>' + "".join(
+            f'<option value="{html.escape(v)}">{label_}</option>' for v, label_ in options)
+        control = f'<select id="{name}" name="{name}"{req}>{opts}</select>'
+    elif kind == "textarea":
+        control = f'<textarea id="{name}" name="{name}" maxlength="1000"{req} {extra}></textarea>'
+    else:
+        control = f'<input id="{name}" name="{name}" type="{kind}"{req} {extra}>'
+    note = f"<small>{hint}</small>" if hint else ""
+    return f'<div class="{cls}"><label for="{name}">{label}{optional}</label>{control}{note}</div>'
+
+
+def hidden(pairs):
+    return "".join(f'<input type="hidden" name="{k}" value="{html.escape(v)}">' for k, v in pairs)
+
+
+def consent(text):
+    return (f'<div class="consent-wrap full"><label class="consent"><input type="checkbox" id="contact_consent" '
+            f'name="contact_consent" required><span>{text}</span></label></div>')
+
+
+HONEYPOT = '<input type="text" name="_gotcha" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true">'

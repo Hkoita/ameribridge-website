@@ -1,0 +1,10 @@
+# Sources et notes internes : non publiées
+/src
+/css
+/js
+/images
+/locales
+/English.png
+*.py
+*.md
+.impeccable

@@ -1,766 +1,190 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admissions | AmeriBridge University</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- CSS -->
-    <link rel="stylesheet" href="css/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admissions | AmeriBridge University</title>
+<meta name="description" content="Pre-register for the English Program. Planned admission requirements for upcoming degree programs.">
+<link rel="canonical" href="https://www.ameribridge-univ.org/admissions.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AmeriBridge University">
+<meta property="og:title" content="Admissions | AmeriBridge University"><meta property="og:description" content="Pre-register for the English Program. Planned admission requirements for upcoming degree programs.">
+<meta property="og:url" content="https://www.ameribridge-univ.org/admissions.html"><meta property="og:image" content="https://www.ameribridge-univ.org/assets/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#001F3F">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=PT+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/css/ab.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="/assets/js/ab.js" defer></script>
 </head>
-<body>
-
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="container">
-            <a href="index.html" class="logo">
-                <img src="images/Logo Horizontal AmeriBridge University.png" alt="AmeriBridge University">
-            </a>
-            
-            <ul class="nav-links">
-                <li class="nav-item"><a href="index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
-                <li class="nav-item"><a href="about.html" class="nav-link" data-i18n="nav.about">About Us</a></li>
-                <li class="nav-item">
-                    <a href="programs.html" class="nav-link" data-i18n="nav.programs">Programs <i class="fas fa-chevron-down"></i></a>
-                    <div class="dropdown">
-                        <a href="programs.html#graduate" class="dropdown-link">Master Programs</a>
-                        <a href="programs.html#doctoral" class="dropdown-link">PhD in Health Sciences</a>
-                        <a href="certificate-courses.html" class="dropdown-link">Courses / Professional Certificates</a>
-                    </div>
-                </li>
-                <li class="nav-item">
-                    <a href="admissions.html" class="nav-link active" data-i18n="nav.admissions">Admissions <i class="fas fa-chevron-down"></i></a>
-                    <div class="dropdown">
-                        <a href="admissions.html#overview" class="dropdown-link">Admission Process</a>
-                        <a href="admissions.html#requirements" class="dropdown-link">Requirements</a>
-                        <a href="admissions.html#tuition" class="dropdown-link">Tuition & Fees</a>
-                        <a href="english-program-september-2026.html#interest-form" class="dropdown-link">Apply Online</a>
-                        <a href="admissions.html#faq" class="dropdown-link">FAQ</a>
-                    </div>
-                </li>
-                <li class="nav-item"><a href="index.html#student-life" class="nav-link" data-i18n="nav.onlineStudentLife">Online Student Life</a></li>
-                <li class="nav-item"><a href="index.html#lms" class="nav-link" data-i18n="nav.lmsPlatform">LMS Platform</a></li>
-                <li class="nav-item"><a href="index.html#contact" class="nav-link" data-i18n="nav.contact">Contact</a></li>
-                <li class="nav-item mobile-only"><a href="#" class="nav-link" data-i18n="nav.studentLogin">Login</a></li>
-                <li class="nav-item mobile-only" style="padding: 20px 0;">
-                    <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" style="width: 100%;" data-i18n="nav.apply">Apply Now</a>
-                </li>
-            </ul>
-
-            <div class="nav-actions">
-                <a href="#" class="lang-toggle-btn">FR / EN</a>
-                <a href="#" class="nav-link" data-i18n="nav.studentLogin">Login</a>
-                <a href="english-program-september-2026.html#interest-form" class="btn btn-primary" data-i18n="nav.apply">Apply Now</a>
-                <div class="mobile-toggle">
-                    <i class="fas fa-bars"></i>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Section 1 — Hero Admissions -->
-    <section class="about-banner-section admissions-hero">
-        <div class="container">
-            <div class="about-banner" style="background-image: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1600');">
-                <div class="banner-content text-center">
-                    <span class="banner-label">ADMISSIONS</span>
-                    <h1>Apply for Admission to AmeriBridge</h1>
-                    <p>Start your application online and join a structured academic pathway designed for international learners, health professionals and future researchers.</p>
-                </div>
-                <div class="banner-overlay"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 2 — Admissions Overview -->
-    <section id="overview" class="overview-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>A clear admissions process for online learners</h2>
-                <p>AmeriBridge University uses a structured admissions process to review each applicant’s academic background, motivation, English readiness, documents and ability to succeed in an online learning environment.</p>
-            </div>
-
-            <div class="overview-grid">
-                <div class="overview-card">
-                    <div class="card-icon teal"><i class="fas fa-laptop-code"></i></div>
-                    <h3>Online Application</h3>
-                    <p>Applicants complete the admissions form and submit required academic and personal documents online.</p>
-                </div>
-                <div class="overview-card">
-                    <div class="card-icon gold"><i class="fas fa-search-plus"></i></div>
-                    <h3>Academic Review</h3>
-                    <p>The admissions committee reviews transcripts, certificates, recommendations and motivation.</p>
-                </div>
-                <div class="overview-card">
-                    <div class="card-icon teal"><i class="fas fa-user-check"></i></div>
-                    <h3>Interview & Decision</h3>
-                    <p>Eligible applicants are invited to an online interview before a final admissions decision is made.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 3 — How to Apply -->
-    <section id="apply" class="apply-timeline-section dark-atmospheric">
-        <div class="container">
-            <div class="section-title">
-                <span class="section-tag gold">ADMISSIONS JOURNEY</span>
-                <h2 class="text-white">How to Apply</h2>
-                <p class="text-white-muted">Follow a simple step-by-step process from application to LMS access.</p>
-            </div>
-
-            <div class="apply-timeline">
-                <!-- Step 1 -->
-                <div class="timeline-step">
-                    <div class="step-number">1</div>
-                    <div class="step-content">
-                        <i class="fas fa-graduation-cap"></i>
-                        <h4>Choose your program</h4>
-                        <p>Select a Master’s program, PhD pathway or course / certificate.</p>
-                    </div>
-                </div>
-                <!-- Step 2 -->
-                <div class="timeline-step">
-                    <div class="step-number">2</div>
-                    <div class="step-content">
-                        <i class="fas fa-file-signature"></i>
-                        <h4>Complete the online application</h4>
-                        <p>Fill out the admissions application form with accurate personal and academic information.</p>
-                    </div>
-                </div>
-                <!-- Step 3 -->
-                <div class="timeline-step">
-                    <div class="step-number">3</div>
-                    <div class="step-content">
-                        <i class="fas fa-cloud-upload-alt"></i>
-                        <h4>Upload required documents</h4>
-                        <p>Submit transcripts, certificates, ID or passport, CV, recommendation letters and motivation letter.</p>
-                    </div>
-                </div>
-                <!-- Step 4 -->
-                <div class="timeline-step">
-                    <div class="step-number">4</div>
-                    <div class="step-content">
-                        <i class="fas fa-file-invoice-dollar"></i>
-                        <h4>Submit financial declaration</h4>
-                        <p>Complete the required financial declaration forms.</p>
-                    </div>
-                </div>
-                <!-- Step 5 -->
-                <div class="timeline-step">
-                    <div class="step-number">5</div>
-                    <div class="step-content">
-                        <i class="fas fa-credit-card"></i>
-                        <h4>Pay the application fee</h4>
-                        <p>Pay the admission application fee using the approved payment methods.</p>
-                    </div>
-                </div>
-                <!-- Step 6 -->
-                <div class="timeline-step">
-                    <div class="step-number">6</div>
-                    <div class="step-content">
-                        <i class="fas fa-video"></i>
-                        <h4>Attend the admissions interview</h4>
-                        <p>Selected applicants are invited to a Zoom interview with the Admissions Committee.</p>
-                    </div>
-                </div>
-                <!-- Step 7 -->
-                <div class="timeline-step">
-                    <div class="step-number">7</div>
-                    <div class="step-content">
-                        <i class="fas fa-envelope-open-text"></i>
-                        <h4>Receive your decision</h4>
-                        <p>After review and validation, accepted students receive next steps and LMS access instructions.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 4 — General Admission Conditions -->
-    <section id="requirements" class="conditions-section">
-        <div class="container">
-            <div class="conditions-flex">
-                <!-- Left: Content and Essentials -->
-                <div class="conditions-content">
-                    <div class="section-title text-start">
-                        <span class="section-tag gold">ELIGIBILITY</span>
-                        <h2>General Admission Conditions</h2>
-                        <p>Applicants must meet the academic, language and documentation requirements defined by AmeriBridge University.</p>
-                    </div>
-
-                    <p class="conditions-intro">
-                        AmeriBridge University reviews each application carefully to ensure that applicants are academically prepared, properly documented and ready to succeed in an online learning environment.
-                    </p>
-
-                    <div class="conditions-checklist">
-                        <div class="check-item">
-                            <i class="fas fa-check-circle"></i>
-                            <p>Applicants must be at least <span class="highlight-gold">18 years old</span> at the time of registration.</p>
-                        </div>
-                        <div class="check-item">
-                            <i class="fas fa-check-circle"></i>
-                            <p>Academic documents must come from <span class="highlight-gold">officially recognized institutions</span>.</p>
-                        </div>
-                        <div class="check-item">
-                            <i class="fas fa-check-circle"></i>
-                            <p>Degree certificates and transcripts must be submitted in <span class="highlight-gold">English</span>.</p>
-                        </div>
-                        <div class="check-item">
-                            <i class="fas fa-check-circle"></i>
-                            <p>Non-English documents must be translated for review by the admissions committee.</p>
-                        </div>
-                        <div class="check-item">
-                            <i class="fas fa-check-circle"></i>
-                            <p>Applicants must provide evidence of English language proficiency.</p>
-                        </div>
-                        <div class="check-item">
-                            <i class="fas fa-check-circle"></i>
-                            <p>Applicants must complete the online admissions application and <span class="highlight-gold">interview process</span>.</p>
-                        </div>
-                    </div>
-
-                    <div class="view-all-wrapper">
-                        <a class="view-all-toggle" id="toggleRequirements">
-                            <span>View all requirements</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </a>
-                        <div class="additional-requirements" id="additionalReqs">
-                            <ul class="additional-list">
-                                <li>Two professional or academic recommendation letters</li>
-                                <li>Online admissions application form</li>
-                                <li>Financial declaration form</li>
-                                <li>Application fee payment</li>
-                                <li>Motivation letter</li>
-                                <li>Copy of ID or passport</li>
-                                <li>Updated resume or CV</li>
-                                <li>Interview with the Admissions Committee</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right: Premium Visual -->
-                <div class="conditions-visual">
-                    <div class="main-img-wrapper">
-                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1600" alt="AmeriBridge Students">
-                        <div class="cta-overlay" style="background: linear-gradient(to top, rgba(0,31,63,0.4), transparent);"></div>
-                    </div>
-                    
-                    <div class="floating-info-card">
-                        <div class="info-item">
-                            <i class="fas fa-user-check"></i>
-                            <span>18+ Applicants</span>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-language"></i>
-                            <span>English Focus</span>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-laptop-house"></i>
-                            <span>100% Online</span>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-comments"></i>
-                            <span>Live Interview</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 5 — Required Documents -->
-    <section class="docs-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Required Application Documents</h2>
-                <p>The required documents may vary depending on the program level, but applicants should prepare the following materials before applying.</p>
-            </div>
-
-            <div class="docs-grid">
-                <!-- General -->
-                <div class="docs-card">
-                    <div class="card-header">
-                        <i class="fas fa-folder-open"></i>
-                        <h3>General Applicants</h3>
-                    </div>
-                    <ul class="docs-list">
-                        <li>Identity document or passport</li>
-                        <li>Official transcripts</li>
-                        <li>Diploma or degree certificates</li>
-                        <li>English translations if needed</li>
-                        <li>Updated resume or CV</li>
-                        <li>Motivation letter</li>
-                        <li>Two recommendation letters</li>
-                        <li>Proof of English proficiency</li>
-                        <li>Financial declaration form</li>
-                        <li>Application fee confirmation</li>
-                    </ul>
-                </div>
-                <!-- Master -->
-                <div class="docs-card">
-                    <div class="card-header">
-                        <i class="fas fa-user-graduate"></i>
-                        <h3>Master’s Applicants</h3>
-                    </div>
-                    <ul class="docs-list">
-                        <li>Previous degree certificate</li>
-                        <li>Official transcripts</li>
-                        <li>CV or resume</li>
-                        <li>Motivation letter</li>
-                        <li>Recommendation letters</li>
-                        <li>English proficiency evidence</li>
-                        <li>Interview with the Admissions Committee</li>
-                    </ul>
-                </div>
-                <!-- PhD -->
-                <div class="docs-card">
-                    <div class="card-header">
-                        <i class="fas fa-microscope"></i>
-                        <h3>PhD Applicants</h3>
-                    </div>
-                    <ul class="docs-list">
-                        <li>Master’s degree in a health-related discipline</li>
-                        <li>Official transcripts from an accredited college or university</li>
-                        <li>Resume or CV</li>
-                        <li><strong>Research project proposal</strong> approved by the <strong>doctoral supervisor</strong></li>
-                        <li>Two letters of recommendation</li>
-                        <li>Motivation letter</li>
-                        <li>English proficiency evidence</li>
-                        <li>Admissions interview</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 6 — PhD Admissions Prerequisites -->
-    <section class="phd-prereq-section dark-atmospheric">
-        <div class="container">
-            <div class="phd-prereq-grid">
-                <div class="phd-prereq-content">
-                    <span class="section-tag gold">PHD ADMISSIONS</span>
-                    <h2 class="text-white">PhD Admissions Prerequisites</h2>
-                    <p class="text-white-muted">The <span class="highlight-gold">PhD</span> in Health Sciences is designed for applicants with advanced academic preparation and a <span class="highlight-gold">research-focused</span> profile.</p>
-                    
-                    <div class="prereq-box">
-                        <p>Applicants entering the PhD program are generally expected to hold one of the following:</p>
-                        <ul class="prereq-list">
-                            <li><i class="fas fa-check"></i> Master’s degree in a health-related discipline</li>
-                            <li><i class="fas fa-check"></i> MD</li>
-                            <li><i class="fas fa-check"></i> PharmD</li>
-                        </ul>
-                    </div>
-
-                    <div class="phd-note">
-                        <p><i class="fas fa-info-circle"></i> Exceptional students who have not met all prerequisites may be provisionally accepted and invited to complete required courses before beginning doctoral participation.</p>
-                    </div>
-                </div>
-
-                <div class="phd-prereq-card glass-dark">
-                    <h3>Application Materials for PhD</h3>
-                    <ul class="phd-docs-list">
-                        <li>Official transcripts from an accredited university</li>
-                        <li>Resume or CV</li>
-                        <li><span class="highlight-gold">Research project proposal</span> approved by the <span class="highlight-gold">doctoral supervisor</span></li>
-                        <li>Two letters of recommendation</li>
-                        <li>Motivation letter</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 7 — Interview & Decision Process -->
-    <section class="process-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Interview & Decision Process</h2>
-                <p>After submitting all required items, selected applicants are invited to meet the Admissions Committee online.</p>
-            </div>
-
-            <div class="process-grid">
-                <div class="process-block">
-                    <div class="block-icon"><i class="fas fa-video"></i></div>
-                    <h3>Interview Process</h3>
-                    <ul class="process-list">
-                        <li>After the application form and required documents are submitted, the Director of Admissions sends an email within 5 business days to schedule a Zoom interview.</li>
-                        <li>Interviews usually last 30 to 45 minutes.</li>
-                        <li>The interview committee includes the Director of Admissions and two other faculty or staff members.</li>
-                    </ul>
-                </div>
-                <div class="process-block">
-                    <div class="block-icon"><i class="fas fa-envelope-open-text"></i></div>
-                    <h3>Admission Decision</h3>
-                    <ul class="process-list">
-                        <li>After the interview, the Committee reviews the full application.</li>
-                        <li>Decisions may take up to 3 weeks depending on the number of candidates.</li>
-                        <li>Applicants are notified by email.</li>
-                        <li>Admission status may be full admission or denied admission.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="decision-cards">
-                <div class="decision-card">
-                    <h4>Full Admission</h4>
-                    <p>Full admission is offered when all required documents have been received, no additional demonstration of qualification is needed and the applicant appears ready to benefit from study at AmeriBridge University.</p>
-                </div>
-                <div class="decision-card">
-                    <h4>Denied Admission</h4>
-                    <p>Denied admission means the applicant does not meet the qualifications for admission.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 8 — Selection Criteria -->
-    <section class="criteria-section bg-light">
-        <div class="container">
-            <div class="section-title">
-                <h2>How Applications Are Evaluated</h2>
-                <p>Applications are evaluated based on academic and professional criteria. The review method may vary depending on the program.</p>
-            </div>
-
-            <div class="criteria-grid">
-                <div class="criteria-item">
-                    <i class="fas fa-award"></i>
-                    <span>Previous academic records</span>
-                </div>
-                <div class="criteria-item">
-                    <i class="fas fa-users"></i>
-                    <span>References</span>
-                </div>
-                <div class="criteria-item">
-                    <i class="fas fa-file-alt"></i>
-                    <span>Personal statement or motivation letter</span>
-                </div>
-                <div class="criteria-item">
-                    <i class="fas fa-envelope-open"></i>
-                    <span>Letters of recommendation</span>
-                </div>
-                <div class="criteria-item">
-                    <i class="fas fa-headset"></i>
-                    <span>Individual interview</span>
-                </div>
-                <div class="criteria-item">
-                    <i class="fas fa-puzzle-piece"></i>
-                    <span>Program fit</span>
-                </div>
-                <div class="criteria-item">
-                    <i class="fas fa-flask"></i>
-                    <span>Research potential (PhD)</span>
-                </div>
-            </div>
-
-            <div class="warning-box">
-                <i class="fas fa-exclamation-triangle"></i>
-                <p>Applicants must not omit relevant information, make false statements or provide false information at any stage of the application process. AmeriBridge University reserves the right to reject or withdraw an application if false or misleading information is identified.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 9 — Technology Requirements -->
-    <section class="tech-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Technology Requirements for Online Learning</h2>
-                <p>Because AmeriBridge University is an online learning environment, students are encouraged to use an updated mid-range laptop and reliable internet access.</p>
-            </div>
-
-            <div class="tech-grid">
-                <div class="tech-card">
-                    <div class="tech-header">
-                        <i class="fas fa-laptop"></i>
-                        <h3>Recommended Hardware</h3>
-                    </div>
-                    <ul class="tech-list">
-                        <li>Mid-range consumer-grade laptop</li>
-                        <li>Intel Core i5 or equivalent recommended</li>
-                        <li>8GB memory</li>
-                        <li>256GB storage</li>
-                        <li>HD widescreen display</li>
-                        <li>Wireless network adapter</li>
-                        <li>Microphone</li>
-                        <li>Webcam</li>
-                    </ul>
-                </div>
-                <div class="tech-card">
-                    <div class="tech-header">
-                        <i class="fas fa-code"></i>
-                        <h3>Recommended Software</h3>
-                    </div>
-                    <ul class="tech-list">
-                        <li>Windows or Mac operating system</li>
-                        <li>Word processor such as Microsoft Word</li>
-                        <li>Updated web browser</li>
-                        <li>Stable internet connection</li>
-                        <li>Video meeting access (Zoom, etc.)</li>
-                    </ul>
-                </div>
-            </div>
-
-            <p class="tech-note"><em><i class="fas fa-info-circle"></i> Some courses may require a more robust computer system depending on software requirements. Specifications may be updated annually or biannually.</em></p>
-        </div>
-    </section>
-
-    <!-- Section 10 — Credit Hours & Enrollment Status -->
-    <section class="credits-section bg-light">
-        <div class="container">
-            <div class="section-title">
-                <h2>Credit Hours & Enrollment Status</h2>
-                <p>AmeriBridge programs are structured around academic credit hours and clearly defined enrollment status.</p>
-            </div>
-
-            <div class="credits-grid">
-                <div class="credits-card">
-                    <h3>Credit Hour Requirements</h3>
-                    <ul class="credits-list">
-                        <li>Course / Certificate : <span class="highlight-gold">12</span> credit hours</li>
-                        <li>MSc program : <span class="highlight-gold">36</span> credit hours</li>
-                        <li>PhD program : <span class="highlight-gold">60</span> credit hours</li>
-                    </ul>
-                </div>
-                <div class="credits-card">
-                    <h3>Normal Enrollment</h3>
-                    <ul class="credits-list">
-                        <li>MSc students : <span class="highlight-gold">6</span> credit hours / semester</li>
-                        <li>Part-time PhD : <span class="highlight-gold">3 to 6</span> credit hours / semester</li>
-                        <li>Full-time PhD : <span class="highlight-gold">6 to 9</span> credit hours / semester</li>
-                    </ul>
-                </div>
-                <div class="credits-card">
-                    <h3>Enrollment Status</h3>
-                    <div class="status-tags">
-                        <span class="status-tag">Enrolled</span>
-                        <span class="status-tag">On Leave</span>
-                        <span class="status-tag">Withdrawn</span>
-                        <span class="status-tag">Dismissed</span>
-                        <span class="status-tag">Graduated</span>
-                    </div>
-                    <p class="status-note">Graduation is confirmed once all requirements have been met and verified by the Registrar, the Director of Finance and the Dean.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 11 — Support for Students with Disabilities -->
-    <section class="support-section">
-        <div class="container">
-            <div class="support-card">
-                <div class="support-icon"><i class="fas fa-hands-helping"></i></div>
-                <div class="support-text">
-                    <h2>Support for Students with Disabilities</h2>
-                    <p>Students are encouraged to disclose disability status at the time of admission. If a diagnosis is received after enrollment, the student should inform the registrar. Students with documented learning disabilities or other disabilities affecting distance learning may receive additional time for assignments and examinations without penalty.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 12 — Admissions FAQ -->
-    <section id="faq" class="faq-section bg-light">
-        <div class="container">
-            <div class="section-title">
-                <h2>Admissions FAQ</h2>
-            </div>
-
-            <div class="faq-accordion">
-                <!-- FAQ 1 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>Who can apply to AmeriBridge University?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Applicants who meet the academic, documentation, language and age requirements may apply. Applicants must be at least 18 years old at registration.</p>
-                    </div>
-                </div>
-                <!-- FAQ 2 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>Are documents required in English?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Yes. Degree certificates and transcripts must be submitted in English. Non-English documents must be translated for review.</p>
-                    </div>
-                </div>
-                <!-- FAQ 3 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>Is English proficiency required?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Yes. Applicants must provide evidence of English language proficiency accepted by the Admissions Committee.</p>
-                    </div>
-                </div>
-                <!-- FAQ 4 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>Is there an admissions interview?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Yes. Selected applicants are invited to a Zoom interview with the Admissions Committee.</p>
-                    </div>
-                </div>
-                <!-- FAQ 5 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>How long does the interview last?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Interviews usually last 30 to 45 minutes.</p>
-                    </div>
-                </div>
-                <!-- FAQ 6 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>How long does it take to receive a decision?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Decisions may take up to 3 weeks after the application and interview process.</p>
-                    </div>
-                </div>
-                <!-- FAQ 7 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>What are the possible admission decisions?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>The decision may be full admission or denied admission.</p>
-                    </div>
-                </div>
-                <!-- FAQ 8 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>When do admitted students receive LMS access?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Students receive LMS access after admission and payment validation.</p>
-                    </div>
-                </div>
-                <!-- FAQ 9 -->
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <span>Can students with disabilities receive support?</span>
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Yes. Students with documented disabilities affecting distance learning may receive reasonable academic adjustments such as additional time for assignments and exams.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 13 — Final CTA -->
-    <section class="final-cta-section">
-        <div class="container">
-            <div class="cta-banner" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1600');">
-                <div class="cta-content">
-                    <span class="cta-label">READY TO APPLY</span>
-                    <h2>Ready to start your AmeriBridge application?</h2>
-                    <p>Prepare your documents, complete the online application and take the first step toward your academic future.</p>
-                    <div class="cta-btns">
-                        <a href="english-program-september-2026.html#interest-form" class="btn btn-primary">Start Application</a>
-                        <a href="programs.html" class="btn btn-outline-white">Explore Programs</a>
-                    </div>
-                </div>
-                <div class="cta-overlay"></div>
-                <div class="cta-glow"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-col">
-                    <a href="index.html" class="footer-logo">
-                        <img src="images/Logo Blanc AmeriBridge University.png" alt="AmeriBridge University">
-                    </a>
-                    <p>AmeriBridge University is an American online university project focused on flexible, high-quality education in health sciences, research and professional development.</p>
-                    <div class="footer-social">
-                        <a href="#"><i class="fab fa-linkedin"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-                    </div>
-                </div>
-                
-                <div class="footer-col">
-                    <h4>Programs</h4>
-                    <ul class="footer-links">
-                        <li><a href="programs.html#graduate">Master of Global Public Health</a></li>
-                        <li><a href="programs.html#graduate">Genetics & Molecular Pathology</a></li>
-                        <li><a href="programs.html#graduate">Microbiology</a></li>
-                        <li><a href="programs.html#doctoral">PhD in Health Sciences</a></li>
-                        <li><a href="certificate-courses.html">Courses / Professional Certificates</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Admissions</h4>
-                    <ul class="footer-links">
-                        <li><a href="admissions.html#overview">Admission Process</a></li>
-                        <li><a href="admissions.html#requirements">Requirements</a></li>
-                        <li><a href="admissions.html#tuition">Tuition & Fees</a></li>
-                        <li><a href="english-program-september-2026.html#interest-form">Apply Online</a></li>
-                        <li><a href="admissions.html#faq">FAQ</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Platform</h4>
-                    <ul class="footer-links">
-                        <li><a href="#">LMS Access</a></li>
-                        <li><a href="#">Student Dashboard</a></li>
-                        <li><a href="#">Online Courses</a></li>
-                        <li><a href="#">Certificates</a></li>
-                        <li><a href="#">Support</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Contact</h4>
-                    <ul class="footer-links">
-                        <li><a href="mailto:contact@ameribridge-univ.org">contact@ameribridge-univ.org</a></li>
-                        <li><a href="tel:+14432572316">+1 (443) 257-2316</a></li>
-                        <li><a href="#">1201 North Market Street<br>Suite 111, Wilmington, DE 19801</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <p>&copy; 2027 AmeriBridge University. All rights reserved.</p>
-                <div class="footer-legal">
-                    <a href="privacy-policy.html" data-i18n="footer.privacy">Privacy Policy</a>
-                    <a href="#">Terms of Use</a>
-                    <a href="#">Student Support</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="js/main.js"></script>
-
-    <!-- i18next Scripts -->
-    <!-- i18next Scripts -->
-    <script src="js/i18n.js"></script>
+<body data-page="admissions">
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce"><a href="/english-program.html#register"><span class="long">English Program · next session January 18, 2027</span><span class="short">English · January 18, 2027</span> <u>Pre-register</u></a></div>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/img/logo-white.svg" width="172" height="46" alt="AmeriBridge University — home"></a>
+<button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
+<nav class="nav" id="nav" aria-label="Main"><a class="home-link" href="/">Home</a><a href="/about.html">About</a><div class="has-mega"><a class="mega-link" href="/programs.html">Academics</a><button type="button" class="mega-btn" aria-expanded="false" aria-controls="mega" aria-label="Show academic programs"><i aria-hidden="true"></i></button><div class="mega" id="mega"><div class="mega-grid"><div class="mega-col mega-certificate"><a class="mega-head" href="/certificate-programs.html"><img src="/assets/img/k-certificate-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>Certificate Programs</strong></a><span class="avail">Coming Soon</span><ul><li><a href="/research-methods.html">Research Methods</a></li><li><a href="/biostatistics-data-analysis.html">Biostatistics and Data Analysis</a></li><li><a href="/initiation-epidemiology.html">Initiation to Epidemiology</a></li><li><a href="/scientific-grant-writing.html">Scientific and Grant Writing</a></li><li><a href="/leadership-global-health.html">Leadership in Global Health</a></li><li><a href="/global-health-economy.html">Global Health Economy</a></li><li><a href="/global-health-policy.html">Global Health Policy</a></li><li><a href="/applied-implementation-science.html">Applied Implementation Science</a></li><li><a href="/global-bioethics.html">Global Bioethics</a></li><li><a href="/artificial-intelligence.html">Artificial Intelligence</a></li><li><a href="/infection-associated-cancer.html">Infection-Associated Cancer</a></li><li><a href="/clinical-pharmacology.html">Clinical Pharmacology</a></li><li><a href="/initiation-microbiology-research.html">Initiation to Microbiology Research</a></li></ul></div><div class="mega-col mega-masters"><a class="mega-head" href="/masters-programs.html"><img src="/assets/img/k-masters-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>Master’s Programs</strong></a><span class="avail">Coming Soon</span><ul><li><a href="/master-global-public-health.html">Global Public Health</a></li><li><a href="/msc-genetics-molecular-pathology.html">Genetics and Molecular Pathology</a></li><li><a href="/master-science-microbiology.html">Microbiology</a></li></ul></div><div class="mega-col mega-doctoral"><a class="mega-head" href="/doctoral-programs.html"><img src="/assets/img/k-doctoral-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>Doctoral Programs</strong></a><span class="avail">Coming Soon</span><ul><li><a href="/phd-health-sciences.html">PhD in Health Sciences</a></li></ul></div><div class="mega-col mega-english"><a class="mega-head" href="/english-program.html"><img src="/assets/img/k-english-w-800.webp" width="800" height="533" alt="" loading="lazy" decoding="async"><strong>English Language Program</strong></a><span class="avail open">Open for pre-registration</span><ul><li><a href="/english-program.html">Program overview</a></li><li><a href="/english-program.html#register">Pre-register</a></li><li><a href="/english-program.html#fee">Application fee</a></li><li><a href="/advanced-english-2.html">Advanced English 2</a></li><li><a href="/advanced-english-3.html">Advanced English 3</a></li></ul></div></div><div class="mega-foot"><a class="more" href="/programs.html">All academic programs<i></i></a></div></div></div><a href="/english-program.html">English Program</a><a href="/admissions.html" aria-current="page">Admissions</a><a href="/contact.html">Contact</a><a class="lang" href="/fr/" hreflang="fr" lang="fr">Français</a><a class="btn small" href="/english-program.html#register">Pre-register</a></nav>
+</div></header>
+<main id="main">
+<header class="pagehead"><div class="wrap"><h1>Admissions</h1><p class="lead">Where you can register today, and what the degree programs will ask for when they open.</p><span class="tail" aria-hidden="true"></span></div></header><section class="sec" id="overview"><div class="wrap split top-align">
+<div class="reveal"><h2>English Program: <em>pre-register now.</em></h2>
+<p class="lead">Session starts January 18, 2027. All levels.</p>
+<ul class="prose"><li>Pre-registration form: no payment, no documents.</li><li>Our team contacts you; a short placement check may be used.</li><li>Application fee: USD 20, non-refundable, paid online once you have pre-registered.</li><li>Tuition and its payment terms are given to you before you pay any tuition.</li></ul>
+<div class="actions"><a class="btn" href="/english-program.html#register">Pre-register</a><a class="btn dark" href="/english-program.html#fee">Application fee</a><a class="more" href="/english-program.html#steps">All five steps<i></i></a></div></div>
+<figure class="photo r45 turn wipe"><img src="/assets/img/night-640.webp" srcset="/assets/img/night-640.webp 640w, /assets/img/night-1080.webp 1080w" sizes="(max-width: 860px) 92vw, 46vw" width="640" height="800" alt="A man studying on a laptop at night" loading="lazy" decoding="async"></figure></div></section>
+<section class="sec mist" id="requirements"><div class="wrap"><div class="prose">
+<div class="notice"><p>Degree admissions are not open yet. The requirements below describe the planned process for Master’s and PhD applicants.</p></div>
+<span id="tuition"></span><h2>General Admission Conditions</h2>
+<p>Applicants must meet the academic, language and documentation requirements defined by AmeriBridge University.</p>
+<p>AmeriBridge University reviews each application carefully to ensure that applicants are academically prepared, properly documented and ready to succeed in an online learning environment.</p>
+<p>Applicants must be at least 18 years old at the time of registration.</p>
+<p>Academic documents must come from officially recognized institutions.</p>
+<p>Degree certificates and transcripts must be submitted in English.</p>
+<p>Non-English documents must be translated for review by the admissions committee.</p>
+<p>Applicants must provide evidence of English language proficiency.</p>
+<p>Applicants must complete the online admissions application and interview process.</p>
+<ul>
+<li>Two professional or academic recommendation letters</li>
+<li>Online admissions application form</li>
+<li>Financial declaration form</li>
+<li>Motivation letter</li>
+<li>Copy of ID or passport</li>
+<li>Updated resume or CV</li>
+<li>Interview with the Admissions Committee</li>
+</ul>
+<h2>Required Application Documents</h2>
+<p>The required documents may vary depending on the program level, but applicants should prepare the following materials before applying.</p>
+<h3>General Applicants</h3>
+<ul>
+<li>Identity document or passport</li>
+<li>Official transcripts</li>
+<li>Diploma or degree certificates</li>
+<li>English translations if needed</li>
+<li>Updated resume or CV</li>
+<li>Motivation letter</li>
+<li>Two recommendation letters</li>
+<li>Proof of English proficiency</li>
+<li>Financial declaration form</li>
+</ul>
+<h3>Master’s Applicants</h3>
+<ul>
+<li>Previous degree certificate</li>
+<li>Official transcripts</li>
+<li>CV or resume</li>
+<li>Motivation letter</li>
+<li>Recommendation letters</li>
+<li>English proficiency evidence</li>
+<li>Interview with the Admissions Committee</li>
+</ul>
+<h3>PhD Applicants</h3>
+<ul>
+<li>Master’s degree in a health-related discipline</li>
+<li>Official transcripts from an accredited college or university</li>
+<li>Resume or CV</li>
+<li>Research project proposal approved by the doctoral supervisor</li>
+<li>Two letters of recommendation</li>
+<li>Motivation letter</li>
+<li>English proficiency evidence</li>
+<li>Admissions interview</li>
+</ul>
+<h2>PhD Admissions Prerequisites</h2>
+<p>The PhD in Health Sciences is designed for applicants with advanced academic preparation and a research-focused profile.</p>
+<p>Applicants entering the PhD program are generally expected to hold one of the following:</p>
+<ul>
+<li>Master’s degree in a health-related discipline</li>
+<li>PharmD</li>
+</ul>
+<p>Exceptional students who have not met all prerequisites may be provisionally accepted and invited to complete required courses before beginning doctoral participation.</p>
+<h3>Application Materials for PhD</h3>
+<ul>
+<li>Official transcripts from an accredited university</li>
+<li>Resume or CV</li>
+<li>Research project proposal approved by the doctoral supervisor</li>
+<li>Two letters of recommendation</li>
+<li>Motivation letter</li>
+</ul>
+<h2>Interview &amp; Decision Process</h2>
+<p>After submitting all required items, selected applicants are invited to meet the Admissions Committee online.</p>
+<h3>Interview Process</h3>
+<ul>
+<li>After the application form and required documents are submitted, the Director of Admissions sends an email within 5 business days to schedule a Zoom interview.</li>
+<li>Interviews usually last 30 to 45 minutes.</li>
+<li>The interview committee includes the Director of Admissions and two other faculty or staff members.</li>
+</ul>
+<h3>Admission Decision</h3>
+<ul>
+<li>After the interview, the Committee reviews the full application.</li>
+<li>Decisions may take up to 3 weeks depending on the number of candidates.</li>
+<li>Applicants are notified by email.</li>
+<li>Admission status may be full admission or denied admission.</li>
+</ul>
+<h4>Full Admission</h4>
+<p>Full admission is offered when all required documents have been received, no additional demonstration of qualification is needed and the applicant appears ready to benefit from study at AmeriBridge University.</p>
+<h4>Denied Admission</h4>
+<p>Denied admission means the applicant does not meet the qualifications for admission.</p>
+<h2>How Applications Are Evaluated</h2>
+<p>Applications are evaluated based on academic and professional criteria. The review method may vary depending on the program.</p>
+<p>Applicants must not omit relevant information, make false statements or provide false information at any stage of the application process. AmeriBridge University reserves the right to reject or withdraw an application if false or misleading information is identified.</p>
+<h2>Technology Requirements for Online Learning</h2>
+<p>Because AmeriBridge University is an online learning environment, students are encouraged to use an updated mid-range laptop and reliable internet access.</p>
+<h3>Recommended Hardware</h3>
+<ul>
+<li>Mid-range consumer-grade laptop</li>
+<li>Intel Core i5 or equivalent recommended</li>
+<li>8GB memory</li>
+<li>256GB storage</li>
+<li>HD widescreen display</li>
+<li>Wireless network adapter</li>
+<li>Microphone</li>
+<li>Webcam</li>
+</ul>
+<h3>Recommended Software</h3>
+<ul>
+<li>Windows or Mac operating system</li>
+<li>Word processor such as Microsoft Word</li>
+<li>Updated web browser</li>
+<li>Stable internet connection</li>
+<li>Video meeting access (Zoom, etc.)</li>
+</ul>
+<p>Some courses may require a more robust computer system depending on software requirements. Specifications may be updated annually or biannually.</p>
+<h2>Credit Hours &amp; Enrollment Status</h2>
+<h3>Credit Hour Requirements</h3>
+<ul>
+<li>Course / Certificate : 12 credit hours</li>
+<li>MSc program : 36 credit hours</li>
+<li>MSc students : 6 credit hours / semester</li>
+<li>Part-time PhD : 3 to 6 credit hours / semester</li>
+<li>Full-time PhD : 6 to 9 credit hours / semester</li>
+</ul>
+<p>Graduation is confirmed once all requirements have been met and verified by the Registrar, the Director of Finance and the Dean.</p></div></div></section>
+<section class="sec deep"><div class="wrap split">
+<div><h2>Looking for something <em>open now?</em></h2></div>
+<div><p class="lead">The English Language Program takes pre-registrations for January 18, 2027.</p>
+<div class="actions"><a class="btn" href="/english-program.html">See the English Program</a><a class="btn ghost" href="https://wa.me/13022937499?text=Hello%2C%20I%20would%20like%20information%20about%20the%20English%20Program%20%28January%2018%2C%202027%29." rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Ask on WhatsApp</a></div></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="cols">
+<div><img src="/assets/img/logo-white.svg" width="200" height="53" alt="AmeriBridge University" loading="lazy">
+<p>A private American online university in its launch phase.</p></div>
+<div><h2>Academics</h2><ul><li><a href="/certificate-programs.html">Certificate Programs</a></li><li><a href="/masters-programs.html">Master’s Programs</a></li><li><a href="/doctoral-programs.html">Doctoral Programs</a></li><li><a href="/english-program.html">English Language Program</a></li>
+<li><a href="/admissions.html">Admissions</a></li></ul></div>
+<div><h2>University</h2><ul>
+<li><a href="/about.html">About</a></li>
+<li><a href="/english-program.html#register">Pre-register</a></li>
+<li><a href="/contact.html">Contact</a></li>
+<li><a href="/privacy-policy.html">Privacy policy</a></li></ul></div>
+<div><h2>Contact</h2><ul>
+<li><a href="https://wa.me/13022937499?text=Hello%2C%20I%20would%20like%20information%20about%20the%20English%20Program%20%28January%2018%2C%202027%29." rel="noopener">WhatsApp +1 (302) 293-7499</a></li>
+<li><a href="tel:+13022937499">Call +1 (302) 293-7499</a></li>
+<li><a href="mailto:contact@ameribridge-univ.org">contact@ameribridge-univ.org</a></li></ul>
+<address>1201 North Market Street<br>Suite 111<br>Wilmington, DE 19801<br>United States</address></div>
+</div>
+<div class="base"><p>© 2026 AmeriBridge University</p><p>Photographs are for illustration. The people shown are not AmeriBridge students or staff. <a href="/photo-credits.html">Photo credits</a></p></div>
+</div></footer>
+<div class="dock"><a class="btn reg" href="/english-program.html#register">Pre-register</a><a class="float" href="https://wa.me/13022937499?text=Hello%2C%20I%20would%20like%20information%20about%20the%20English%20Program%20%28January%2018%2C%202027%29." rel="noopener" aria-label="Write to us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></div>
 </body>
 </html>
