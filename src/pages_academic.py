@@ -125,7 +125,7 @@ def related(slug):
 
 def program_actions(open_):
     if open_:
-        return (f'<a class="btn" href="{register_url()}">Pre-register</a>'
+        return (f'<a class="btn" href="{register_url()}">Apply now</a>'
                 f'<a class="btn ghost" href="{url("admissions.html", "overview")}">View admission details</a>')
     return ('<a class="btn" href="#interest">Register your interest</a>'
             '<a class="btn ghost" href="#curriculum">Explore curriculum</a>')
@@ -195,16 +195,16 @@ def program_page(slug):
 
     if open_:
         body += f'''<section class="sec deep"><div class="wrap split">
-<div class="reveal"><h2>Open for <em class="nowrap">pre-registration.</em></h2></div>
+<div class="reveal"><h2>Open for <em class="nowrap">applications.</em></h2></div>
 <div class="reveal"><p class="lead">This course belongs to the English Language Program. Next session: January 18, 2027.</p>
-<div class="actions"><a class="btn" href="{register_url()}">Pre-register</a><a class="btn ghost" href="{url("english-program.html", "fee")}">Application fee</a></div></div></div></section>'''
+<div class="actions"><a class="btn" href="{register_url()}">Apply now</a></div></div></div></section>'''
     else:
         body += interest_form([p["name"]], "Coming <em>Soon.</em>",
                               "This program is not open for applications yet. Details may be refined before it opens.")
     body += related(slug)
     if not open_:
         body += english_callout()
-    state = "Open for pre-registration." if open_ else "Coming soon."
+    state = "Open for applications." if open_ else "Coming soon."
     return page(f"{slug}.html", f'{p["name"]} | AmeriBridge University',
                 f'{p["name"]} at AmeriBridge University. {p["hook"]} {state}'[:158], body, "program")
 
@@ -229,7 +229,7 @@ def certificate_page():
     jump = "".join(f'<li><a class="more" href="#{k}">{label}<i></i></a></li>' for k, label, _ in catalog.TOPIC_GROUPS)
     body += f'''<section class="sec" id="courses"><div class="wrap split top-align">
 <div class="reveal"><h2>Learn one thing <em>properly.</em></h2></div>
-<div class="reveal"><p class="lead">The English courses take pre-registrations now. The others are announced and open later.</p>
+<div class="reveal"><p class="lead">The English courses take applications now. The others are announced and open later.</p>
 <ul class="jump">{jump}</ul></div></div></section>'''
     shades = {"english": "mist", "research": "white", "systems": "navy", "biomedical": ""}
     for key, label, _ in catalog.TOPIC_GROUPS:
@@ -313,12 +313,12 @@ def programs():
     courses_ = "".join(row(p, f'{p["weeks"]} weeks · {p["online"]}% online · {p["credits"]} credits')
                        for p in catalog.CERTIFICATES if p["group"] != "english")
     body = pagehead("Academic <em>programs.</em>",
-                    "Certificates, Master’s degrees, a doctorate and an English program. English takes pre-registrations today; the others will open later.")
+                    "Certificates, Master’s degrees, a doctorate and an English program. English takes applications today; the others will open later.")
     body += f'''<section class="sec navy"><div class="wrap"><h2 class="vh">Four academic paths</h2>{category_grid()}</div></section>
 <section class="sec" id="open"><div class="wrap">
 <h2 class="reveal">English Language <em>Program.</em></h2>
 <p class="lead">Online, all levels. Next session January 18, 2027.</p>
-<div class="actions"><a class="btn dark" href="{url("english-program.html")}">Explore the program</a><a class="btn" href="{register_url()}">Pre-register</a></div>
+<div class="actions"><a class="btn dark" href="{url("english-program.html")}">Explore the program</a><a class="btn" href="{register_url()}">Apply now</a></div>
 <ul class="rows">{english}</ul></div></section>
 <section class="sec mist" id="coming"><div class="wrap">
 <h2 id="graduate">Master’s programs.</h2><ul class="rows">{degrees}</ul>

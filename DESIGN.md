@@ -102,7 +102,7 @@ Angles droits, avec un seul angle en quart de cercle (`turn`) qui reprend le vir
 - **Héros académique** : `.ahero.full` (photo plein cadre) ou `.split` (photo à droite fondue dans le marine, pour les sujets proches du centre ou sombres).
 - **Repères** : `.keys` (bande de faits), `.composition` (barres proportionnelles aux crédits ; semestres), `.compare` (tableau défilant), parcours `.route` sur fond clair avec `.on-paper`.
 - **Méga-menu** : `.has-mega` — panneau sur ordinateur (clic, survol, Échap), accordéon dans le menu mobile.
-- Hors programme d'anglais, le bouton permanent dit « Pre-register for English ».
+- Hors programme d'anglais, le bouton permanent dit « Apply for English ».
 - **FAQ** : `details/summary` natif.
 - **Formulaires** : `.form` — libellés visibles, erreurs sous le champ, message d'échec, panneau de confirmation.
 - **Barre d'action** : `.dock` — Pré-inscription + WhatsApp sur mobile, bouton flottant sur ordinateur ; masquée près du formulaire et du pied de page.

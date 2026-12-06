@@ -10,8 +10,6 @@ TEL = "+13022937499"
 EMAIL = "contact@ameribridge-univ.org"
 ADDRESS = ["1201 North Market Street", "Suite 111", "Wilmington, DE 19801", "United States"]
 FORM_URL = "https://formspree.io/f/xaqgkpjw"
-# Lien de paiement Stripe fourni par AmeriBridge : frais de candidature, 20 $ US.
-PAY_URL = "https://buy.stripe.com/dRm6oJ7882Q52QTcOg8og00"
 
 LANG = "en"
 FR_PAGES = {"index.html", "english-program.html"}
@@ -35,11 +33,6 @@ def url(page, anchor=""):
 
 def register_url():
     return url("english-program.html", "register")
-
-
-def pay_button(cls="btn"):
-    label = t("Pay the application fee (USD 20)", "Payer les frais de candidature (20 $ US)")
-    return f'<a class="{cls}" href="{PAY_URL}" target="_blank" rel="noopener">{label}</a>'
 
 
 def wa_url(text=None):
@@ -136,7 +129,7 @@ def illustration_note():
 def avail(open_=False):
     """Indicateur de disponibilité. Seul le programme d'anglais est ouvert."""
     if open_:
-        return f'<span class="avail open">{t("Open for pre-registration", "Pré-inscriptions ouvertes")}</span>'
+        return f'<span class="avail open">{t("Open for applications", "Candidatures ouvertes")}</span>'
     return f'<span class="avail">{t("Coming Soon", "Bientôt")}</span>'
 
 
@@ -204,8 +197,7 @@ def mega_menu(page):
             items = item(url(catalog.PHD["slug"] + ".html"), catalog.PHD["name"])
         else:
             items = (item(url("english-program.html"), t("Program overview", "Présentation"))
-                     + item(register_url(), t("Pre-register", "Se pré-inscrire"))
-                     + item(url("english-program.html", "fee"), t("Application fee", "Frais de candidature"))
+                     + item(register_url(), t("Apply", "Candidater"))
                      + "".join(item(url(p["slug"] + ".html"), p["name"]) for p in catalog.CERTIFICATES if p["group"] == "english"))
         columns.append(
             f'<div class="mega-col mega-{key}"><a class="mega-head" href="{url(c["page"])}">'
@@ -216,11 +208,11 @@ def mega_menu(page):
 
 
 def cta_label(page):
-    """Hors du programme d’anglais, le bouton permanent dit à quoi l’on se pré-inscrit."""
+    """Hors du programme d’anglais, le bouton permanent dit à quoi l’on candidate."""
     course = catalog.BY_SLUG.get(page.removesuffix(".html"), {})
     if page in ACADEMIC_PAGES and not course.get("open"):
-        return t("Pre-register for English", "Se pré-inscrire en anglais")
-    return t("Pre-register", "Se pré-inscrire")
+        return t("Apply for English", "Candidater en anglais")
+    return t("Apply", "Candidater")
 
 
 def header(page):
@@ -246,7 +238,7 @@ def header(page):
     switch = (f'<a class="lang" href="{href}" hreflang="{other}" lang="{other}">'
               f'{"Français" if other == "fr" else "English"}</a>')
     return f'''<a class="skip" href="#main">{t("Skip to content", "Aller au contenu")}</a>
-<div class="announce"><a href="{register_url()}"><span class="long">{t("English Program · next session January 18, 2027", "Programme d’anglais · rentrée le 18 janvier 2027")}</span><span class="short">{t("English · January 18, 2027", "Anglais · 18 janvier 2027")}</span> <u>{t("Pre-register", "Se pré-inscrire")}</u></a></div>
+<div class="announce"><a href="{register_url()}"><span class="long">{t("English Program · next session January 18, 2027", "Programme d’anglais · rentrée le 18 janvier 2027")}</span><span class="short">{t("English · January 18, 2027", "Anglais · 18 janvier 2027")}</span> <u>{t("Apply", "Candidater")}</u></a></div>
 <header class="top"><div class="wrap">
 <a class="brand" href="{url("index.html")}"><img src="/assets/img/logo-white.svg" width="172" height="46" alt="AmeriBridge University — {t("home", "accueil")}"></a>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="{t("Menu", "Menu")}"><span></span><span></span><span></span></button>
@@ -264,7 +256,7 @@ def footer(page=""):
 <li><a href="{url("admissions.html")}">Admissions</a></li></ul></div>
 <div><h2>{t("University", "Université")}</h2><ul>
 <li><a href="{url("about.html")}">{t("About", "À propos")}</a></li>
-<li><a href="{register_url()}">{t("Pre-register", "Se pré-inscrire")}</a></li>
+<li><a href="{register_url()}">{t("Apply", "Candidater")}</a></li>
 <li><a href="{url("contact.html")}">Contact</a></li>
 <li><a href="{url("privacy-policy.html")}">{t("Privacy policy", "Confidentialité (en anglais)")}</a></li></ul></div>
 <div><h2>Contact</h2><ul>
@@ -329,6 +321,8 @@ def field(name, label, kind="text", required=True, full=False, extra="", hint=""
         opts = f'<option value="" disabled selected>{t("Choose…", "Choisir…")}</option>' + "".join(
             f'<option value="{html.escape(v)}">{label_}</option>' for v, label_ in options)
         control = f'<select id="{name}" name="{name}"{req}>{opts}</select>'
+    elif kind == "file":
+        control = f'<input id="{name}" name="{name}" type="file" accept="image/jpeg,image/png,application/pdf"{req} {extra}>'
     elif kind == "textarea":
         control = f'<textarea id="{name}" name="{name}" maxlength="1000"{req} {extra}></textarea>'
     else:
@@ -341,9 +335,9 @@ def hidden(pairs):
     return "".join(f'<input type="hidden" name="{k}" value="{html.escape(v)}">' for k, v in pairs)
 
 
-def consent(text):
-    return (f'<div class="consent-wrap full"><label class="consent"><input type="checkbox" id="contact_consent" '
-            f'name="contact_consent" required><span>{text}</span></label></div>')
+def consent(text, name="contact_consent"):
+    return (f'<div class="consent-wrap full"><label class="consent"><input type="checkbox" id="{name}" '
+            f'name="{name}" required><span>{text}</span></label></div>')
 
 
 HONEYPOT = '<input type="text" name="_gotcha" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true">'

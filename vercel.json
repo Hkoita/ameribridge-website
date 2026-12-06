@@ -1,5 +1,17 @@
 {
   "redirects": [
-    { "source": "/english-program-september-2026.html", "destination": "/english-program.html", "permanent": false }
-  ]
+    {
+      "source": "/english-program-september-2026.html",
+      "destination": "/english-program.html",
+      "permanent": false
+    }
+  ],
+  "functions": {
+    "api/apply.js": {
+      "maxDuration": 30
+    },
+    "api/stripe-webhook.js": {
+      "maxDuration": 30
+    }
+  }
 }

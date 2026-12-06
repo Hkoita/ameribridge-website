@@ -18,20 +18,20 @@ def slide_data():
              text=t("The AmeriBridge English Program welcomes all levels, from beginner to advanced.",
                     "Le programme d’anglais AmeriBridge accueille tous les niveaux, du débutant à l’avancé."),
              data=t("Next session: January 18, 2027", "Rentrée : 18 janvier 2027"),
-             a=(register_url(), t("Pre-register", "Se pré-inscrire")),
+             a=(register_url(), t("Apply", "Candidater")),
              b=(url("english-program.html"), t("See the program", "Voir le programme"))),
         dict(title=t("Speak with <em>confidence.</em>", "Parlez avec <em>assurance.</em>"),
              text=t("English for your studies, your work and the conversations that matter.",
                     "L’anglais pour vos études, votre métier et les échanges qui comptent."),
              data=t("Session starts January 18, 2027", "Début de session le 18 janvier 2027"),
-             a=(register_url(), t("Pre-register", "Se pré-inscrire")),
+             a=(register_url(), t("Apply", "Candidater")),
              b=(wa_url(), t("Ask on WhatsApp", "Écrire sur WhatsApp"))),
         dict(title=t("Study from <em>where you are.</em>", "Étudiez <em>d’où vous êtes.</em>"),
              text=t("An online English program for learners in Africa and around the world.",
                     "Un programme d’anglais en ligne pour les apprenants d’Afrique et d’ailleurs."),
              data=t("Online · January 2027", "En ligne · janvier 2027"),
-             a=(register_url(), t("Pre-register", "Se pré-inscrire")),
-             b=(url("english-program.html", "steps"), t("How registration works", "Comment s’inscrire"))),
+             a=(register_url(), t("Apply", "Candidater")),
+             b=(url("english-program.html", "steps"), t("How applying works", "Comment candidater"))),
         dict(title=t("An American <em>online</em> university.", "Une université américaine <em>en ligne.</em>"),
              text=t("English opens first. Degree programs in health sciences are coming.",
                     "L’anglais ouvre en premier. Les diplômes en sciences de la santé arrivent."),
@@ -83,10 +83,10 @@ def hero():
 
 def steps():
     return [
-        (t("Pre-register", "Pré-inscrivez-vous"), t("Fill in a short form on this website. No payment at this step.", "Remplissez un court formulaire sur ce site. Aucun paiement à cette étape.")),
-        (t("We contact you", "Nous vous contactons"), t("Our team writes or calls you by e-mail, phone or WhatsApp.", "Notre équipe vous écrit ou vous appelle : e-mail, téléphone ou WhatsApp.")),
+        (t("Apply online", "Candidatez en ligne"), t("One form on this website: your details, your ID, your latest diploma if you have one, then the USD 20 application fee on a secure page.", "Un seul formulaire sur ce site : vos informations, votre pièce d’identité, votre dernier diplôme si vous en avez un, puis les frais de candidature (20 $ US) sur une page sécurisée.")),
+        (t("Get your confirmation", "Recevez votre confirmation"), t("Once your documents and payment are in, you receive an automatic e-mail with your reference.", "Dès que vos documents et votre paiement sont reçus, vous recevez un e-mail automatique avec votre référence.")),
+        (t("We contact you", "Nous vous contactons"), t("Our team reviews your application and writes or calls you by e-mail, phone or WhatsApp.", "Notre équipe examine votre candidature et vous écrit ou vous appelle : e-mail, téléphone ou WhatsApp.")),
         (t("Find your level", "Trouvez votre niveau"), t("A short placement check may be used to place you in the right group.", "Un court test de niveau peut servir à vous placer dans le bon groupe.")),
-        (t("Apply", "Déposez votre candidature"), t("Pay the application fee online: USD 20, non-refundable. We tell you what else to send.", "Payez en ligne les frais de candidature : 20 $ US, non remboursables. Nous vous indiquons ce qu’il reste à envoyer.")),
         (t("Get your admission and start", "Admission, puis rentrée"), t("Tuition and its payment terms are given to you before you pay any tuition. The session starts January 18, 2027.", "Le tarif et ses modalités vous sont communiqués avant tout paiement de la formation. La session commence le 18 janvier 2027.")),
     ]
 
@@ -99,8 +99,8 @@ def route():
 def steps_section(anchor="steps"):
     return f'''<section class="sec navy" id="{anchor}"><div class="wrap split top-align">
 <div class="sticky"><h2>{t("Five steps to <em>your first class.</em>", "Cinq étapes jusqu’à <em>votre premier cours.</em>")}</h2>
-<p class="lead">{t("Pre-register here, then pay the application fee online. Our team guides you through each step.", "Pré-inscrivez-vous ici, puis payez en ligne les frais de candidature. Notre équipe vous guide à chaque étape.")}</p>
-<div class="actions"><a class="btn" href="{register_url()}">{t("Pre-register", "Se pré-inscrire")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}{t("Ask a question", "Poser une question")}</a></div></div>
+<p class="lead">{t("Apply here in one go: form, documents and application fee. Our team guides you through the rest.", "Candidatez ici en une fois : formulaire, documents et frais de candidature. Notre équipe vous guide pour la suite.")}</p>
+<div class="actions"><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}{t("Ask a question", "Poser une question")}</a></div></div>
 {route()}
 </div></section>'''
 
@@ -115,10 +115,12 @@ def faq_items():
          t("Yes, this is an online program. The two advanced courses are listed as 80% online: ask us how the remaining part is organized before you apply.", "Oui, c’est un programme en ligne. Les deux cours avancés sont annoncés à 80 % en ligne : demandez-nous comment le reste est organisé avant de candidater.")),
         (t("How much does it cost?", "Combien ça coûte ?"),
          t("The application fee is USD 20 and is non-refundable. Tuition is not published yet: you receive it before you pay it.", "Les frais de candidature sont de 20 $ US, non remboursables. Le tarif de la formation n’est pas encore publié : il vous est communiqué avant que vous le payiez.")),
+        (t("How do I apply?", "Comment candidater ?"),
+         t("Fill in the application form on this page, add a photo or scan of your ID and, if you have one, your latest diploma, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process. You then receive an automatic e-mail confirming your application.", "Remplissez le formulaire de candidature sur cette page, ajoutez une photo ou un scan de votre pièce d’identité et, si vous en avez un, de votre dernier diplôme, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours. Vous recevez ensuite un e-mail automatique qui confirme votre candidature.")),
         (t("Can I pay on this website?", "Puis-je payer sur ce site ?"),
          t("You can pay the application fee only: USD 20, non-refundable, on a secure Stripe page. Tuition is not paid on this website.", "Vous pouvez y payer uniquement les frais de candidature : 20 $ US, non remboursables, sur une page sécurisée Stripe. La formation ne se paie pas sur ce site.")),
-        (t("Is pre-registration the same as admission?", "La pré-inscription vaut-elle admission ?"),
-         t("No. Pre-registration tells us you are interested. Admission comes after your application is reviewed.", "Non. La pré-inscription signale votre intérêt. L’admission vient après l’examen de votre candidature.")),
+        (t("Is applying the same as admission?", "Candidater, est-ce être admis ?"),
+         t("No. Your application is reviewed first. Admission comes after that review.", "Non. Votre candidature est d’abord examinée. L’admission vient après cet examen.")),
         (t("Are the degree programs open?", "Les diplômes sont-ils ouverts ?"),
          t("Not yet. Master’s programs, the PhD and the other courses are announced but closed to enrollment.", "Pas encore. Les masters, le doctorat et les autres cours sont annoncés mais fermés aux inscriptions.")),
     ]
@@ -137,8 +139,8 @@ def final_cta():
                      ((170, -60), 90, [("L", 700), ("A", -90), ("L", 900)]), "(max-width: 860px) 80vw, 40vw")
     return f'''<section class="final"><div class="wrap split">
 <div class="text"><h2>{t("Start English on <em>January 18.</em>", "Commencez l’anglais le <em>18 janvier.</em>")}</h2>
-<p class="lead">{t("Pre-register now. Our team will contact you with the next steps.", "Pré-inscrivez-vous. Notre équipe vous contacte pour la suite.")}</p>
-<div class="actions"><a class="btn" href="{register_url()}">{t("Pre-register", "Se pré-inscrire")}</a><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a></div></div>
+<p class="lead">{t("Apply now. Our team reviews your application and contacts you.", "Candidatez maintenant. Notre équipe examine votre candidature et vous contacte.")}</p>
+<div class="actions"><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a></div></div>
 {person}</div></section>'''
 
 
@@ -147,7 +149,7 @@ def courses():
     facts = t("12 weeks · 80% online · 3 credits · general and medical vocabulary",
               "12 semaines · 80 % en ligne · 3 crédits · vocabulaire général et médical")
     return f'''<ul class="rows">
-<li><h3>{t("Beginner and intermediate", "Débutant et intermédiaire")}</h3><p>{t("Groups are formed by level. Our team shares the format and schedule after you pre-register.", "Les groupes sont formés par niveau. Notre équipe vous communique le format et les horaires après votre pré-inscription.")}</p><a class="more" href="{register_url()}">{t("Pre-register", "Se pré-inscrire")}<i></i></a></li>
+<li><h3>{t("Beginner and intermediate", "Débutant et intermédiaire")}</h3><p>{t("Groups are formed by level. Our team shares the format and schedule after you apply.", "Les groupes sont formés par niveau. Notre équipe vous communique le format et les horaires après votre candidature.")}</p><a class="more" href="{register_url()}">{t("Apply", "Candidater")}<i></i></a></li>
 <li><h3>Advanced English 2</h3><p>{t("Fluency, accuracy and confidence for study and work.", "Aisance, précision et assurance pour les études et le travail.")}<br><span class="data">{facts}</span></p><a class="more" href="/advanced-english-2.html">{detail}<i></i></a></li>
 <li><h3>Advanced English 3</h3><p>{t("Argument, academic writing and professional communication.", "Argumentation, écriture académique et communication professionnelle.")}<br><span class="data">{facts}</span></p><a class="more" href="/advanced-english-3.html">{detail}<i></i></a></li>
 </ul>'''
@@ -164,7 +166,7 @@ def home():
 </div></section>
 
 <section class="sec" id="english"><div class="wrap split">
-<div class="reveal"><h2>{t("The English Program is <em>open for pre-registration.</em>", "Le programme d’anglais est <em>ouvert aux pré-inscriptions.</em>")}</h2>
+<div class="reveal"><h2>{t("The English Program is <em>open for applications.</em>", "Le programme d’anglais est <em>ouvert aux candidatures.</em>")}</h2>
 <p class="lead">{t("Build the English you need to study, work and speak with the world, whatever your starting point.", "Construisez l’anglais dont vous avez besoin pour étudier, travailler et parler au monde, quel que soit votre point de départ.")}</p>
 <dl class="facts">
 <div><dt>{t("Next session", "Rentrée")}</dt><dd>{t("January 18, 2027", "18 janvier 2027")}</dd></div>
@@ -173,7 +175,7 @@ def home():
 <div><dt>{t("Application fee", "Candidature")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
 <div><dt>{t("Tuition", "Tarif")}</dt><dd>{t("Given to you before you pay it", "Communiqué avant que vous le payiez")}</dd></div>
 </dl>
-<div class="actions"><a class="btn dark" href="{url("english-program.html")}">{t("See the program", "Voir le programme")}</a><a class="btn" href="{register_url()}">{t("Pre-register", "Se pré-inscrire")}</a></div></div>
+<div class="actions"><a class="btn dark" href="{url("english-program.html")}">{t("See the program", "Voir le programme")}</a><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a></div></div>
 {learner}
 </div></section>
 
@@ -210,8 +212,8 @@ def home():
 {final_cta()}'''
     return page("index.html",
                 t("AmeriBridge University | Learn English online — January 18, 2027", "AmeriBridge University | Apprendre l’anglais en ligne — 18 janvier 2027"),
-                t("AmeriBridge English Program: online, all levels, next session January 18, 2027. Pre-register or write to us on WhatsApp.",
-                  "Programme d’anglais AmeriBridge : en ligne, tous niveaux, rentrée le 18 janvier 2027. Pré-inscrivez-vous ou écrivez-nous sur WhatsApp."),
+                t("AmeriBridge English Program: online, all levels, next session January 18, 2027. Apply online or write to us on WhatsApp.",
+                  "Programme d’anglais AmeriBridge : en ligne, tous niveaux, rentrée le 18 janvier 2027. Candidatez en ligne ou écrivez-nous sur WhatsApp."),
                 body, "home",
                 '\n<link rel="preload" as="image" imagesrcset="/assets/img/hero-1-d-1600.webp 1600w, /assets/img/hero-1-d-2400.webp 2400w" imagesizes="100vw" media="(min-width: 900px) and (min-aspect-ratio: 1/1)" fetchpriority="high">'
                 '\n<link rel="preload" as="image" imagesrcset="/assets/img/hero-1-m-720.webp 720w, /assets/img/hero-1-m-1080.webp 1080w" imagesizes="100vw" media="(max-width: 899px), (max-aspect-ratio: 1/1)" fetchpriority="high">')
@@ -225,27 +227,45 @@ def register_form():
              ("Professional English", t("Professional English", "Anglais professionnel")),
              ("Improve speaking confidence", t("Speak with more confidence", "Parler avec plus d’assurance")),
              ("Prepare for university studies", t("Prepare for university", "Préparer des études universitaires")), ("Other", t("Other", "Autre"))]
+    send_label = t("<span>Send my application and pay <span class='nowrap'>(USD 20)</span></span>", "<span>Envoyer mon dossier et payer <span class='nowrap'>(20 $ US)</span></span>")
+    docs_hint = t("A clear photo or scan. JPG, PNG or PDF, up to 3 MB.", "Une photo ou un scan lisible. JPG, PNG ou PDF, 3 Mo maximum.")
     return f'''<div class="formbox">
-<form class="form" action="{FORM_URL}" method="POST" data-form="register" data-done="register-done">
-{hidden([("program", "English Program"), ("session", "January 2027"), ("application_type", "Pre-registration"), ("_subject", "Pre-registration — English Program January 2027"), ("language", kit.LANG), ("source", "")])}
+<form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
+{hidden([("language", kit.LANG), ("source", "")])}
 {HONEYPOT}
+<div class="status top" role="alert" aria-live="assertive"></div>
+<div class="part full" role="group" aria-labelledby="part-1">
+<h3 class="part-title" id="part-1"><span class="n" aria-hidden="true">1</span>{t("About you", "Vous")}</h3>
 {field("full_name", t("Full name", "Nom complet"), extra='autocomplete="name"')}
-{field("email", t("E-mail address", "Adresse e-mail"), "email", extra='autocomplete="email" inputmode="email"')}
+{field("email", t("E-mail address", "Adresse e-mail"), "email", extra='autocomplete="email" inputmode="email"', hint=t("Your confirmation is sent here.", "Votre confirmation est envoyée à cette adresse."))}
 {field("phone", t("WhatsApp number", "Numéro WhatsApp"), "tel", extra='autocomplete="tel" inputmode="tel"', hint=t("With your country code.", "Avec l’indicatif du pays."))}
 {field("country", t("Country of residence", "Pays de résidence"), extra='autocomplete="country-name"')}
 {field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels)}
 {field("learning_goal", t("Main goal", "Objectif principal"), "select", required=False, options=goals)}
 {field("motivation", t("Anything you want to tell us", "Un mot pour nous"), "textarea", required=False, full=True)}
-{consent(t("I agree that AmeriBridge University may contact me about the English Program.", "J’accepte qu’AmeriBridge University me contacte au sujet du programme d’anglais."))}
+</div>
+<div class="part full" role="group" aria-labelledby="part-2">
+<h3 class="part-title" id="part-2"><span class="n" aria-hidden="true">2</span>{t("Your documents", "Vos documents")}</h3>
+{field("id_document", t("Your ID document", "Votre pièce d’identité"), "file", full=True, hint=docs_hint)}
+{field("diploma", t("Your latest diploma", "Votre dernier diplôme"), "file", required=False, full=True, hint=docs_hint + " " + t("Leave empty if you do not have one yet.", "Laissez vide si vous n’en avez pas encore."))}
+</div>
+<div class="part full" role="group" aria-labelledby="part-3">
+<h3 class="part-title" id="part-3"><span class="n" aria-hidden="true">3</span>{t("Application fee", "Frais de candidature")}</h3>
+<dl class="facts full" style="margin-top:0">
+<div><dt>{t("Amount", "Montant")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
+<div><dt>{t("How", "Comment")}</dt><dd>{t("When you send this form, your documents reach our team and you go to a secure Stripe page to pay. Card details are entered there, not on this website.", "Quand vous envoyez ce formulaire, vos documents parviennent à notre équipe et vous passez sur une page sécurisée Stripe pour payer. Les données de carte y sont saisies, pas sur ce site.")}</dd></div>
+<div><dt>{t("Then", "Ensuite")}</dt><dd>{t("Once the payment goes through, you receive an automatic e-mail confirming your application, with your reference.", "Dès que le paiement est effectué, vous recevez un e-mail automatique qui confirme votre candidature, avec votre référence.")}</dd></div>
+</dl>
+{consent(t("The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is non-refundable and is not an admission.", "Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US sont non remboursables et ne valent pas admission."), "application_consent")}
+</div>
 <div class="status" role="alert" aria-live="assertive"></div>
-<div class="full"><button class="btn" type="submit">{t("Send my pre-registration", "Envoyer ma pré-inscription")}</button></div>
-<p class="full data">{t("Your information is only used to answer you about the program.", "Vos informations servent uniquement à vous répondre au sujet du programme.")} <a href="/privacy-policy.html">{t("Privacy policy", "Politique de confidentialité (en anglais)")}</a></p>
+<div class="full"><button class="btn" type="submit">{send_label}</button></div>
+<p class="full data">{t("Your documents are used only for your application.", "Vos documents servent uniquement à votre candidature.")} <a href="/privacy-policy.html">{t("Privacy policy", "Politique de confidentialité (en anglais)")}</a></p>
 </form>
-<div class="done" id="register-done" tabindex="-1" hidden role="status">
-<h3>{t("We have your pre-registration.", "Nous avons bien reçu votre pré-inscription.")}</h3>
-<p>{t("Our team will contact you by e-mail, phone or WhatsApp with the next steps. No payment has been taken yet.", "Notre équipe vous contactera par e-mail, téléphone ou WhatsApp pour la suite. Aucun paiement n’a encore été effectué.")}</p>
-<p>{t("Ready to apply? Pay the non-refundable application fee, using the same e-mail address as above. Paying it is not an admission.", "Prêt à candidater ? Payez les frais de candidature, non remboursables, avec la même adresse e-mail. Ce paiement ne vaut pas admission.")}</p>
-<div class="actions">{pay_button()}<a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Write to us now", "Nous écrire maintenant")}</a></div></div>
+<div class="done" id="apply-fallback" tabindex="-1" hidden role="status">
+<h3>{t("We have your details.", "Nous avons bien reçu vos informations.")}</h3>
+<p>{t("Sending documents and paying online is not available right now. Our team will contact you by e-mail, phone or WhatsApp to complete your application with you. No payment has been taken.", "L’envoi des documents et le paiement en ligne ne sont pas disponibles pour le moment. Notre équipe vous contactera par e-mail, téléphone ou WhatsApp pour compléter votre candidature avec vous. Aucun paiement n’a été effectué.")}</p>
+<div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Write to us now", "Nous écrire maintenant")}</a></div></div>
 </div>'''
 
 
@@ -261,8 +281,8 @@ def english_program():
     pillars = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in goals)
     body = f'''<header class="pagehead with-photo"><div class="wrap split">
 <div class="text"><h1>{t("Learn English online. <em>Start January 18.</em>", "Apprenez l’anglais en ligne. <em>Rentrée le 18 janvier.</em>")}</h1>
-<p class="lead">{t("The AmeriBridge English Language Program welcomes all levels. Pre-register now: our team contacts you with the next steps.", "Le programme de langue anglaise AmeriBridge accueille tous les niveaux. Pré-inscrivez-vous : notre équipe vous contacte pour la suite.")}</p>
-<div class="actions"><a class="btn" href="#register">{t("Pre-register", "Se pré-inscrire")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
+<p class="lead">{t("The AmeriBridge English Language Program welcomes all levels. Apply now: you send your documents and pay the application fee in one go.", "Le programme de langue anglaise AmeriBridge accueille tous les niveaux. Candidatez maintenant : vous envoyez vos documents et réglez les frais de candidature en une fois.")}</p>
+<div class="actions"><a class="btn" href="#register">{t("Apply", "Candidater")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
 {head_photo}</div></header>
 
 <section class="sec"><div class="wrap split top-align">
@@ -290,28 +310,33 @@ def english_program():
 {steps_section()}
 
 <section class="sec mist" id="register"><div class="wrap split top-align">
-<div><h2>{t("Pre-register <em>for January.</em>", "Pré-inscription <em>pour janvier.</em>")}</h2>
-<p class="lead">{t("A short form. No payment or documents at this step.", "Un court formulaire. Aucun paiement ni document à cette étape.")}</p>
+<div><h2>{t("Apply <em>for January.</em>", "Candidatez <em>pour janvier.</em>")}</h2>
+<p class="lead">{t("One form, your ID, one payment. No separate steps.", "Un formulaire, votre pièce d’identité, un paiement. Sans étapes séparées.")}</p>
+<ul class="marks"><li>{t("Your details", "Vos informations")}</li><li>{t("Your ID document, and your latest diploma if you have one", "Votre pièce d’identité, et votre dernier diplôme si vous en avez un")}</li><li>{t("The USD 20 application fee, on a secure Stripe page", "Les frais de candidature de 20 $ US, sur une page sécurisée Stripe")}</li><li>{t("An automatic e-mail confirming your application", "Un e-mail automatique qui confirme votre candidature")}</li></ul>
 <p>{t("Prefer to talk first?", "Vous préférez d’abord échanger ?")} <a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></p></div>
 {register_form()}
-</div></section>
-
-<section class="sec" id="fee"><div class="wrap split top-align">
-<div class="reveal"><h2>{t("Application fee: <em>pay online.</em>", "Frais de candidature : <em>paiement en ligne.</em>")}</h2>
-<p class="lead">{t("Once you have pre-registered, you can pay it here.", "Une fois pré-inscrit, vous pouvez les régler ici.")}</p>
-<p>{t("Use the same e-mail address as in your pre-registration, so we can match your payment. Paying the fee is not an admission.", "Utilisez la même adresse e-mail que pour votre pré-inscription, afin que nous retrouvions votre paiement. Ce paiement ne vaut pas admission.")}</p></div>
-<div class="formbox reveal"><dl class="facts" style="margin-top:0">
-<div><dt>{t("Amount", "Montant")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
-<div><dt>{t("For", "Pour")}</dt><dd>{t("English Program, January 2027", "Programme d’anglais, janvier 2027")}</dd></div>
-<div><dt>{t("Payment", "Paiement")}</dt><dd>{t("Secure Stripe page, opens in a new tab", "Page sécurisée Stripe, dans un nouvel onglet")}</dd></div>
-</dl>
-<div class="actions">{pay_button()}</div>
-<p class="data">{t("Your bank may apply its own exchange rate and fees.", "Votre banque peut appliquer son taux de change et ses frais.")}</p></div>
 </div></section>
 
 {faq_section()}'''
     return page("english-program.html",
                 t("English Language Program — online, all levels, January 18, 2027 | AmeriBridge", "Programme d’anglais en ligne, tous niveaux — 18 janvier 2027 | AmeriBridge"),
-                t("Learn English online with AmeriBridge University. All levels. Session starts January 18, 2027. Pre-register now.",
-                  "Apprenez l’anglais en ligne avec AmeriBridge University. Tous niveaux. Rentrée le 18 janvier 2027. Pré-inscrivez-vous."),
+                t("Learn English online with AmeriBridge University. All levels. Session starts January 18, 2027. Apply now.",
+                  "Apprenez l’anglais en ligne avec AmeriBridge University. Tous niveaux. Rentrée le 18 janvier 2027. Candidatez maintenant."),
                 body, "english-program")
+
+
+def application_received():
+    """Page où Stripe ramène le candidat une fois le paiement effectué."""
+    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>received.</em>", "Dossier <em>reçu.</em>")}</h1>
+<p class="lead">{t("Thank you for applying to the AmeriBridge English Program.", "Merci d’avoir candidaté au programme d’anglais AmeriBridge.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+<section class="sec"><div class="wrap split top-align">
+<div class="reveal"><h2>{t("Your <em>confirmation.</em>", "Votre <em>confirmation.</em>")}</h2>
+<p class="lead" id="ref-line" hidden>{t("Your reference:", "Votre référence :")} <strong id="ref"></strong></p>
+<p>{t("You receive an automatic e-mail confirming your application. If you do not see it, check your spam folder, then write to us with your reference.", "Vous recevez un e-mail automatique qui confirme votre candidature. Si vous ne le voyez pas, regardez dans vos courriers indésirables, puis écrivez-nous en indiquant votre référence.")}</p></div>
+<div class="reveal"><h2>{t("What happens <em>next.</em>", "La <em>suite.</em>")}</h2>
+<p>{t("Our team reviews your application and contacts you by e-mail, phone or WhatsApp. Tuition and its payment terms are given to you before you pay any tuition. The application fee is non-refundable and is not an admission.", "Notre équipe examine votre candidature et vous contacte par e-mail, téléphone ou WhatsApp. Le tarif de la formation et ses modalités vous sont communiqués avant tout paiement de la formation. Les frais de candidature sont non remboursables et ne valent pas admission.")}</p>
+<div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a><a class="btn dark" href="{url("index.html")}">{t("Back to the home page", "Retour à l’accueil")}</a></div></div>
+</div></section>'''
+    return page("application-received.html", t("Application received | AmeriBridge University", "Dossier reçu | AmeriBridge University"),
+                t("Your application to the AmeriBridge English Program has been received.", "Votre candidature au programme d’anglais AmeriBridge a été reçue."),
+                body, "application", preload='<meta name="robots" content="noindex">')

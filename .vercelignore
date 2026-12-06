@@ -8,3 +8,4 @@
 *.py
 *.md
 .impeccable
+/tests

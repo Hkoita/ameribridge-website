@@ -20,6 +20,16 @@
         ],
         "createdAt": "2026-12-06T02:40:05.451Z",
         "reason": "agent decision: line 530 is a standalone 34x7px two-lane mark (::before, computed border-radius 0) inside a card with no border of its own; not an accent border on a rounded element"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "createdAt": "2026-12-06T08:53:59.167Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-06T09:01:30.144Z"
       }
     ]
   }

@@ -14,20 +14,38 @@ python3 src/art.py       # images (lit ../_STUDIO en lecture seule ; Pillow requ
 - Coordonnées et adresse du formulaire : `src/kit.py`.
 
 ## Ce qui fonctionne
-- Pré-inscription et contact : Formspree (intégration existante). Anti-spam par champ piège.
+- Contact : Formspree (intégration existante). Anti-spam par champ piège.
 - « Register your interest » sur les formations non ouvertes : même adresse Formspree, champ `application_type = Register interest`, nom de la formation dans `program`. Ce n'est pas une candidature et rien n'est envoyé automatiquement à la personne.
 - Liens WhatsApp, téléphone, e-mail.
-- Paiement des frais de candidature (20 $ US, non remboursables) : lien de paiement Stripe fourni par AmeriBridge (`PAY_URL` dans `src/kit.py`), pour le programme d'anglais uniquement. Boutons sur la page anglais (`#fee`) et après l'envoi de la pré-inscription.
-  - Le site ne sait pas si un paiement a eu lieu : rapprocher à la main, par l'adresse e-mail, le tableau de bord Stripe et les pré-inscriptions Formspree.
-  - La page de confirmation et le reçu e-mail se règlent dans le tableau de bord Stripe.
+- **Candidature en ligne (programme d'anglais) : un seul parcours.** Formulaire, pièce d'identité (obligatoire), dernier diplôme (facultatif), puis paiement des frais (20 $ US, non remboursables) sur la page Stripe, puis e-mail automatique de confirmation. Le code est dans `api/` et `server/` (voir « Candidature en ligne » ci-dessous). **Il ne fonctionne qu'une fois les réglages ci-dessous faits** ; sans eux `/api/apply` répond « indisponible » et le formulaire le dit au candidat.
+- Anglais complet ; français sur l'accueil et le programme d'anglais.
+
+## Candidature en ligne
+Fonctionnement :
+1. `POST /api/apply` (`server/handlers.js`) contrôle le dossier (type réel des fichiers lu dans les premiers octets, 3 Mo par document, 4 Mo en tout), crée la session de paiement Stripe (20 $ US fixé côté serveur, référence `AB-XXXXXXXX`), puis envoie à l'équipe un e-mail avec les documents en pièces jointes (« en attente de paiement »). Si Stripe ou l'e-mail échoue, le candidat n'est pas envoyé payer.
+2. Le candidat paie sur la page Stripe, puis revient sur `/application-received.html`.
+3. `POST /api/stripe-webhook` reçoit l'événement `checkout.session.completed` (signature vérifiée), envoie l'e-mail automatique au candidat (en français s'il a candidaté depuis la page française) et un avis « PAID » à l'équipe. Les autres paiements du compte Stripe sont ignorés (il faut `metadata.kind = application`).
+- Aucune base de données : les informations du dossier sont dans les métadonnées de la session Stripe, les documents dans l'e-mail de l'équipe. Les documents ne sont stockés ni sur le site ni dans le dépôt.
+- Les photos sont réduites dans le navigateur avant l'envoi (2200 px, JPEG) ; un PDF de plus de 3 Mo est refusé avec un message.
+
+Réglages à faire dans Vercel (Project Settings, Environment Variables), jamais dans le dépôt :
+- `STRIPE_SECRET_KEY` : clé secrète Stripe (clé `sk_test_` pour un essai, `sk_live_` en production).
+- `STRIPE_WEBHOOK_SECRET` : secret de signature du point de terminaison Stripe `https://www.ameribridge-univ.org/api/stripe-webhook`, événement `checkout.session.completed`.
+- `RESEND_API_KEY` : clé Resend ; le domaine `ameribridge-univ.org` doit être vérifié chez Resend (enregistrements DNS).
+- `MAIL_FROM` : expéditeur, par exemple `AmeriBridge University <adresse@ameribridge-univ.org>` (domaine vérifié).
+- `ADMISSIONS_EMAIL` : adresse qui reçoit les dossiers et les documents.
+- `SITE_URL` (facultatif) : adresse de retour après paiement, `https://www.ameribridge-univ.org` par défaut.
+
+Contrôles : `npm test` (14 essais, Stripe et Resend simulés) ; `node tests/dev-server.mjs` lance le site en local avec Stripe et Resend simulés pour essayer le parcours complet sans rien envoyer ni payer.
+Une fois le parcours en service, désactiver l'ancien lien de paiement Stripe (il permettrait de payer sans déposer de documents).
+
 - Anglais complet ; français sur l'accueil et le programme d'anglais.
 
 ## Événements prêts à mesurer (`window.dataLayer`)
-`view_program`, `whatsapp_click`, `register_click`, `register_start`, `register_submit`, `contact_start`, `contact_submit`, `interest_start`, `interest_submit`, `payment_click` (clic vers Stripe, pas un paiement confirmé).
+`view_program`, `whatsapp_click`, `register_click`, `apply_start`, `apply_submit` (envoi du dossier, avant le paiement), `apply_received` (retour de la page de paiement), `contact_start`, `contact_submit`, `interest_start`, `interest_submit`.
 Aucun outil de mesure ni cookie n'est installé. Le paramètre `utm_source` (ou équivalent lu par `ab.js`) est transmis dans le champ `source` des formulaires.
 
 ## À intégrer avant d'être annoncé
-- Candidature en ligne complète (dépôt des pièces) et confirmation automatique des paiements.
 - Outil de mesure (GA4, Meta Pixel…) avec consentement.
 - Espace étudiant / LMS, lettre d'information, réseaux sociaux.
 - Conditions d'utilisation.

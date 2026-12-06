@@ -62,7 +62,7 @@ def credits():
 def english_callout():
     return f'''<section class="sec deep"><div class="wrap split">
 <div><h2>Looking for something <em>open now?</em></h2></div>
-<div><p class="lead">The English Language Program takes pre-registrations for January 18, 2027.</p>
+<div><p class="lead">The English Language Program takes applications for January 18, 2027.</p>
 <div class="actions"><a class="btn" href="{url("english-program.html")}">See the English Program</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}Ask on WhatsApp</a></div></div>
 </div></section>'''
 
@@ -104,17 +104,17 @@ def admissions():
     data = load("admissions")
     body = pagehead("Admissions", "Where you can register today, and what the degree programs will ask for when they open.")
     body += f'''<section class="sec" id="overview"><div class="wrap split top-align">
-<div class="reveal"><h2>English Program: <em>pre-register now.</em></h2>
+<div class="reveal"><h2>English Program: <em>apply now.</em></h2>
 <p class="lead">Session starts January 18, 2027. All levels.</p>
-<ul class="prose"><li>Pre-registration form: no payment, no documents.</li><li>Our team contacts you; a short placement check may be used.</li><li>Application fee: USD 20, non-refundable, paid online once you have pre-registered.</li><li>Tuition and its payment terms are given to you before you pay any tuition.</li></ul>
-<div class="actions"><a class="btn" href="{register_url()}">Pre-register</a><a class="btn dark" href="{url("english-program.html", "fee")}">Application fee</a><a class="more" href="{url("english-program.html", "steps")}">All five steps<i></i></a></div></div>
+<ul class="marks"><li>One online application: your details, your ID document and, if you have one, your latest diploma.</li><li>Application fee: USD 20, non-refundable, paid on a secure Stripe page as the last part of the same application.</li><li>You receive an automatic e-mail confirming your application; our team reviews it and contacts you. A short placement check may be used.</li><li>Tuition and its payment terms are given to you before you pay any tuition.</li></ul>
+<div class="actions"><a class="btn" href="{register_url()}">Apply now</a><a class="more" href="{url("english-program.html", "steps")}">All five steps<i></i></a></div></div>
 {photo("night", (640, 1080), "A man studying on a laptop at night", "r45 turn")}</div></section>
 <section class="sec mist" id="requirements"><div class="wrap"><div class="prose">
 <div class="notice"><p>Degree admissions are not open yet. The requirements below describe the planned process for Master’s and PhD applicants.</p></div>
 <span id="tuition"></span>{prose(data["sections"])}</div></div></section>
 {english_callout()}'''
     return page("admissions.html", "Admissions | AmeriBridge University",
-                "Pre-register for the English Program. Planned admission requirements for upcoming degree programs.", body, "admissions")
+                "Apply to the English Program. Planned admission requirements for upcoming degree programs.", body, "admissions")
 
 
 def contact():

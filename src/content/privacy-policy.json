@@ -6,7 +6,7 @@
    "blocks": [
     [
      "p",
-     "Effective Date: July 2026 Last Updated: July 2026"
+     "Effective Date: July 2026 Last Updated: December 2026"
     ]
    ]
   },
@@ -19,7 +19,7 @@
     ],
     [
      "p",
-     "We may collect information you voluntarily provide through our online forms, such as our English Program pre-registration form and our contact form. This may include:"
+     "We may collect information you voluntarily provide through our online forms, such as our English Program application form and our contact form. This may include:"
     ],
     [
      "li",
@@ -59,11 +59,15 @@
     ],
     [
      "li",
+     "Your identity document (a photo or scan) and, if you choose to add it, your latest diploma, when you apply to the English Program"
+    ],
+    [
+     "li",
      "Any other information voluntarily provided in free-text fields"
     ],
     [
      "p",
-     "Please note that the current form is a pre-registration and does not constitute a final admission application."
+     "Submitting the English Program application form does not guarantee admission."
     ],
     [
      "h3",
@@ -153,15 +157,19 @@
    ]
   },
   {
-   "title": "3. PRE-REGISTRATION FORM",
+   "title": "3. APPLICATION FORM",
    "blocks": [
     [
      "p",
-     "When you submit the pre-registration form for the January 2027 English Program:"
+     "When you submit the English Program application form for the January 2027 session:"
     ],
     [
      "li",
-     "The information is used to evaluate your request and respond appropriately."
+     "The form asks for your details, an identity document (a photo or scan) and, optionally, your latest diploma."
+    ],
+    [
+     "li",
+     "These details and documents are sent by e-mail to the AmeriBridge team, who use them to review your application."
     ],
     [
      "li",
@@ -173,15 +181,11 @@
     ],
     [
      "li",
-     "This form requests no banking or payment information."
+     "The form requests no banking or card information and no passwords."
     ],
     [
      "li",
-     "No passwords are requested."
-    ],
-    [
-     "li",
-     "No identity documents are required at this stage."
+     "You receive an automatic e-mail confirming your application once the application fee payment is received."
     ],
     [
      "li",
@@ -189,7 +193,7 @@
     ],
     [
      "p",
-     "Application fee payments are made on a separate page hosted by Stripe. Card details are entered on that page, not on this website. AmeriBridge University receives the contact details you enter there and the record of the payment. Stripe processes your information under its own privacy policy."
+     "The USD 20 application fee is paid on a secure page hosted by Stripe, as the last part of the same application. Card details are entered on that page, not on this website. AmeriBridge University receives the contact details you enter there and the record of the payment. Stripe processes your information under its own privacy policy."
     ],
     [
      "p",
@@ -210,7 +214,15 @@
     ],
     [
      "li",
-     "Formspree to securely transmit and process form submissions."
+     "Formspree to securely transmit and process the contact and program interest form submissions."
+    ],
+    [
+     "li",
+     "Stripe to process the application fee payment."
+    ],
+    [
+     "li",
+     "Resend to deliver e-mails: your application and documents to the AmeriBridge team, and the automatic confirmation e-mail to you."
     ],
     [
      "li",

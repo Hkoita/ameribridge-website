@@ -26,6 +26,7 @@ def main():
         kit.set_lang(lang)
         write(folder + "index.html", pages_main.home())
         write(folder + "english-program.html", pages_main.english_program())
+        write(folder + "application-received.html", pages_main.application_received())
         pages += [folder, folder + "english-program.html"]
     kit.set_lang("en")
     inner = {"programs.html": pages_academic.programs, **pages_academic.CATEGORY_PAGES, "about.html": pages_inner.about,
