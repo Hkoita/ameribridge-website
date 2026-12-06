@@ -60,10 +60,11 @@ def credits():
 
 
 def english_callout():
+    """Appel commun : les deux programmes ouverts et le début du parcours."""
     return f'''<section class="sec deep"><div class="wrap split">
-<div><h2>Looking for something <em>open now?</em></h2></div>
-<div><p class="lead">The English Language Program takes applications for January 18, 2027.</p>
-<div class="actions"><a class="btn" href="{url("english-program.html")}">See the English Program</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}Ask on WhatsApp</a></div></div>
+<div><h2>Applications <em>open.</em></h2></div>
+<div><p class="lead">Master of Global Public Health and PhD in Health Sciences. Your path begins with English preparation on January 18, 2027.</p>
+<div class="actions"><a class="btn" href="{register_url()}">Apply now</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}Ask on WhatsApp</a></div></div>
 </div></section>'''
 
 
@@ -95,31 +96,75 @@ def about():
 <div class="reveal"><h2>Academic focus</h2><p class="lead">Health sciences, research and professional development.</p>
 <p>{" · ".join(fields)}</p><a class="more" href="{url("programs.html")}">See the programs<i></i></a></div>
 {photo("research", (800, 1600), "A researcher smiling beside a microscope")}</div></section>
-{english_callout().replace("Looking for something <em>open now?</em>", "Begin with <em>English.</em>")}'''
+{english_callout()}'''
     return page("about.html", "About | AmeriBridge University",
                 "AmeriBridge University: a private American online university in its launch phase. Mission, vision and values.", body, "about")
 
 
+TUITION = [("Master’s programs", "USD 250"), ("PhD program", "USD 250"), ("Certificate programs", "USD 300")]
+FEES = [("Application fee", "USD 20", "Charged when you submit your online application. Non-refundable."),
+        ("Technology fee", "USD 150 per year", "Learning management system, student information system and student e-mail, for Master’s and PhD students. Due at the beginning of each year; refundable according to the refund schedule."),
+        ("Library fee", "USD 50 per year", "All library services, including the electronic library, for Master’s and PhD students. Due at the beginning of each year. Non-refundable."),
+        ("Graduation fee", "USD 200", "Processing of diplomas and transcripts, charged only once all graduation requirements are met. Non-refundable.")]
+REFUNDS = [("Within 7 days of the course start date", "Full refund of tuition and related fees paid, excluding the non-refundable enrolment fee."),
+           ("Between 8 and 14 days after the course start date", "Refund of tuition and fees paid, less the enrolment fee and any applicable library fees."),
+           ("More than 14 days after the course start date", "No refund of tuition or fees.")]
+TERMS = [("Fall Term", "September 1 to December 18"), ("Spring Term", "January 18 to May 1"), ("Summer Term", "June 18 to July 18")]
+KEY_DATES = [("Now", "Applications open: Master of Global Public Health and PhD in Health Sciences"),
+             ("January 18, 2027", "English preparation begins (Spring Term)"),
+             ("January to June 2027", "English preparation"),
+             ("June 18, 2027", "Master of Global Public Health and PhD in Health Sciences begin (Summer Term)")]
+HOLIDAYS = ["New Year’s Day", "Martin Luther King, Jr. Day", "Memorial Day", "Juneteenth National Independence Day", "Independence Day",
+            "Labor Day", "Thanksgiving Day", "Day After Thanksgiving", "Christmas Eve", "Christmas Day", "New Year’s Eve"]
+
+
 def admissions():
+    from pages_main import route
     data = load("admissions")
-    body = pagehead("Admissions", "Where you can register today, and what the degree programs will ask for when they open.")
-    body += f'''<section class="sec" id="overview"><div class="wrap split top-align">
-<div class="reveal"><h2>English Program: <em>apply now.</em></h2>
-<p class="lead">Session starts January 18, 2027. All levels.</p>
-<ul class="marks"><li>One online application: your details, your ID document and, if you have one, your latest diploma.</li><li>Application fee: USD 20, non-refundable, paid on a secure Stripe page as the last part of the same application.</li><li>You receive an automatic e-mail confirming your application; our team reviews it and contacts you. A short placement check may be used.</li><li>Tuition and its payment terms are given to you before you pay any tuition.</li></ul>
-<div class="actions"><a class="btn" href="{register_url()}">Apply now</a><a class="more" href="{url("english-program.html", "steps")}">All five steps<i></i></a></div></div>
-{photo("night", (640, 1080), "A man studying on a laptop at night", "r45 turn")}</div></section>
+    rows = lambda pairs: "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in pairs)
+    tuition = "".join(f'<tr><th scope="row">{k}</th><td>{v} per credit hour</td></tr>' for k, v in TUITION)
+    fees = "".join(f'<tr><th scope="row">{k}</th><td>{v}</td><td>{d}</td></tr>' for k, v, d in FEES)
+    refunds = "".join(f"<li><strong>{k}.</strong> {v}</li>" for k, v in REFUNDS)
+    body = pagehead("Admissions", "Applications are open for the Master of Global Public Health and the PhD in Health Sciences. Your path begins with English preparation on January 18, 2027.",
+                    f'<div class="actions"><a class="btn" href="{register_url()}">Apply now</a><a class="btn ghost" href="#tuition">Tuition and fees</a><a class="btn ghost" href="#calendar">Academic calendar</a></div>')
+    body += f'''<section class="sec navy" id="process"><div class="wrap split top-align">
+<div class="sticky"><h2>Seven steps to <em>your program.</em></h2>
+<p class="lead">The admission process, from your choice of program to your first login.</p>
+<div class="actions"><a class="btn" href="{register_url()}">Apply now</a></div></div>
+{route()}
+</div></section>
 <section class="sec mist" id="requirements"><div class="wrap"><div class="prose">
-<div class="notice"><p>Degree admissions are not open yet. The requirements below describe the planned process for Master’s and PhD applicants.</p></div>
-<span id="tuition"></span>{prose(data["sections"])}</div></div></section>
+{prose(data["sections"])}</div></div></section>
+<section class="sec" id="tuition"><div class="wrap">
+<h2 class="reveal">Tuition and <em>fees.</em></h2>
+<p class="lead">Tuition covers course content, educational services and teaching materials. It is charged 15 days before the start of classes.</p>
+<div class="split top-align">
+<div class="compare reveal" tabindex="0" role="region" aria-label="Tuition per credit hour"><table>
+<thead><tr><th scope="col">Program</th><th scope="col">Tuition</th></tr></thead><tbody>{tuition}</tbody></table></div>
+<div class="reveal"><h3>Payment</h3><p>Tuition and university fees are paid online by credit card, in US dollars. Invoices are sent 14 days before the start of a course and must be paid 7 days before it starts. For other payment methods, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<p>A reduced tuition rate (not university fees) applies to organizations and companies that have signed a partnership agreement with the University.</p></div></div>
+<h3 style="margin-top:var(--s5)">University fees</h3>
+<div class="compare reveal" tabindex="0" role="region" aria-label="University fees"><table>
+<thead><tr><th scope="col">Fee</th><th scope="col">Amount</th><th scope="col">Details</th></tr></thead><tbody>{fees}</tbody></table></div>
+<h3 style="margin-top:var(--s5)">Cancellation and refunds</h3>
+<p>Cancellation or withdrawal requests are sent in writing to the Registrar at <a href="mailto:{EMAIL}">{EMAIL}</a>. Refunds use the original payment method, within 30 days of the request. Tuition and fees cannot be carried over to a later semester. If the University cancels a course, all tuition and applicable fees are refunded in full.</p>
+<ul class="marks">{refunds}</ul>
+</div></section>
+<section class="sec white" id="calendar"><div class="wrap">
+<h2 class="reveal">Academic <em>calendar.</em></h2>
+<div class="split top-align">
+<div class="reveal"><h3>Key dates 2027</h3><dl class="facts">{rows(KEY_DATES)}</dl></div>
+<div class="reveal"><h3>Terms</h3><dl class="facts">{rows(TERMS)}</dl>
+<h3 style="margin-top:var(--s4)">The University closes on</h3><p>{" · ".join(HOLIDAYS)}.</p></div>
+</div></div></section>
 {english_callout()}'''
-    return page("admissions.html", "Admissions | AmeriBridge University",
-                "Apply to the English Program. Planned admission requirements for upcoming degree programs.", body, "admissions")
+    return page("admissions.html", "Admissions, Tuition and Academic Calendar | AmeriBridge University",
+                "Apply to the Master of Global Public Health or the PhD in Health Sciences: the seven admission steps, requirements, tuition, fees and academic calendar.", body, "admissions")
 
 
 def contact():
-    topics = [(v, v) for v in ["English Program", "Admissions", "Master’s programs", "PhD program", "Professional courses", "Partnership", "Other"]]
-    body = pagehead("Talk to <em>us.</em>", "Questions about the English Program or AmeriBridge: write to us the way that suits you.")
+    topics = [(v, v) for v in ["Master of Global Public Health", "PhD in Health Sciences", "English preparation", "Admissions", "Other Master’s programs", "Professional courses", "Partnership", "Other"]]
+    body = pagehead("Talk to <em>us.</em>", "Questions about the Master’s, the PhD, your path or AmeriBridge: write to us the way that suits you.")
     body += f'''<section class="sec"><div class="wrap split top-align">
 <div><h2>Fastest: <em>WhatsApp.</em></h2>
 <div class="actions" style="margin-bottom:var(--s5)"><a class="btn dark" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a></div>
@@ -159,6 +204,6 @@ def privacy():
 
 
 def not_found():
-    body = pagehead("This page is not here.", "The address may have changed. The English Program is one click away.",
-                    f'<div class="actions"><a class="btn" href="{url("english-program.html")}">English Program</a><a class="btn ghost" href="/">Home</a></div>')
+    body = pagehead("This page is not here.", "The address may have changed. Our open programs are one click away.",
+                    f'<div class="actions"><a class="btn" href="{url("programs.html")}">Academic programs</a><a class="btn ghost" href="/">Home</a></div>')
     return page("404.html", "Page not found | AmeriBridge University", "Page not found.", body, "404")

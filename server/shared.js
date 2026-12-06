@@ -4,10 +4,25 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const FEE_CENTS = 2000; // 20 $ US, frais de candidature non remboursables
 export const FILE_MAX = 3 * 1024 * 1024; // par document
-export const TOTAL_MAX = 4 * 1024 * 1024; // les deux documents (la plateforme refuse 4,5 Mo par requête)
+export const TOTAL_MAX = 4 * 1024 * 1024; // tous les documents (la plateforme refuse 4,5 Mo par requête)
+
+/** Programmes ouverts à la candidature. La préparation en anglais du 18 janvier 2027 fait partie du parcours. */
+export const PROGRAMS = {
+  mgph: { name: "Master of Global Public Health", fr: "Master of Global Public Health (santé publique mondiale)", start: "June 18, 2027", startFr: "18 juin 2027" },
+  phd: { name: "PhD in Health Sciences", fr: "PhD in Health Sciences (doctorat en sciences de la santé)", start: "June 18, 2027", startFr: "18 juin 2027" },
+};
+export const PREP_START = { en: "January 18, 2027", fr: "18 janvier 2027" };
 
 export const LEVELS = ["Beginner", "Elementary", "Intermediate", "Upper Intermediate", "Advanced", "Not sure"];
-export const GOALS = ["General English", "Academic English", "Professional English", "Improve speaking confidence", "Prepare for university studies", "Other"];
+export const DEGREES = ["Bachelor's degree", "Master's degree", "Doctor of Medicine (MD)", "Doctor of Pharmacy (PharmD)", "Other doctorate", "Other"];
+
+/** Pièces demandées au dépôt : [champ, obligatoire, nom du fichier envoyé à l'équipe]. */
+export const DOCUMENTS = [
+  ["cv", true, "cv"],
+  ["diplomas", true, "diplomas"],
+  ["transcripts", true, "transcripts"],
+  ["other_documents", false, "other-documents"],
+];
 
 export const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -55,9 +70,12 @@ export function validate(form) {
     email: clean(form.get("email"), 160).toLowerCase(),
     phone: clean(form.get("phone"), 30),
     country: clean(form.get("country"), 80),
+    program: clean(form.get("program"), 10),
+    highest_degree: clean(form.get("highest_degree"), 40),
+    profession: clean(form.get("profession"), 120),
     english_level: clean(form.get("english_level"), 40),
-    learning_goal: clean(form.get("learning_goal"), 60),
-    motivation: clean(form.get("motivation"), 1000),
+    motivation: clean(form.get("motivation"), 3000),
+    research_summary: clean(form.get("research_summary"), 3000),
     language: form.get("language") === "fr" ? "fr" : "en",
     source: clean(form.get("source"), 120),
   };
@@ -66,18 +84,23 @@ export function validate(form) {
   const digits = data.phone.replace(/\D/g, "");
   if (digits.length < 7 || digits.length > 20) errors.phone = "phone";
   if (data.country.length < 2) errors.country = "required";
+  if (!PROGRAMS[data.program]) errors.program = "required";
+  if (!DEGREES.includes(data.highest_degree)) errors.highest_degree = "required";
+  if (data.profession.length < 2) errors.profession = "required";
   if (!LEVELS.includes(data.english_level)) errors.english_level = "required";
-  if (data.learning_goal && !GOALS.includes(data.learning_goal)) errors.learning_goal = "required";
+  if (data.motivation.length < 50) errors.motivation = data.motivation ? "too_short" : "required";
+  if (data.program === "phd" && data.research_summary.length < 50) errors.research_summary = data.research_summary ? "too_short" : "required";
+  if (data.program !== "phd") data.research_summary = "";
   if (form.get("application_consent") !== "on") errors.application_consent = "consent";
   return { errors, data };
 }
 
-/** Lit les documents : la pièce d'identité est obligatoire, le dernier diplôme est facultatif. */
+/** Lit les documents demandés au dépôt (voir DOCUMENTS). */
 export async function readDocuments(form) {
   const errors = {};
   const files = [];
   let total = 0;
-  for (const [field, required] of [["id_document", true], ["diploma", false]]) {
+  for (const [field, required, label] of DOCUMENTS) {
     const file = form.get(field);
     const present = file && typeof file === "object" && file.size > 0;
     if (!present) {
@@ -89,29 +112,30 @@ export async function readDocuments(form) {
     const kind = sniff(bytes);
     if (!kind) { errors[field] = "type"; continue; }
     total += bytes.length;
-    files.push({ field, bytes, ...kind });
+    files.push({ field, label, bytes, ...kind });
   }
-  if (!Object.keys(errors).length && total > TOTAL_MAX) errors.id_document = "total_too_large";
+  if (!Object.keys(errors).length && total > TOTAL_MAX) errors.cv = "total_too_large";
   return { errors, files };
 }
 
 // ---------------------------------------------------------------- Stripe
 const formEncode = (pairs) => pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
 
-export async function createCheckoutSession({ cfg, fetchImpl, ref, data, hasDiploma }) {
+export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
   const lang = data.language;
+  const program = PROGRAMS[data.program];
   const pairs = [
     ["mode", "payment"],
     ["locale", lang],
     ["customer_email", data.email],
     ["client_reference_id", ref],
     ["success_url", `${cfg.siteUrl}${lang === "fr" ? "/fr" : ""}/application-received.html?ref=${ref}`],
-    ["cancel_url", `${cfg.siteUrl}${lang === "fr" ? "/fr" : ""}/english-program.html?payment=cancelled#register`],
+    ["cancel_url", `${cfg.siteUrl}${lang === "fr" ? "/fr" : ""}/apply.html?program=${data.program}&payment=cancelled`],
     ["line_items[0][quantity]", "1"],
     ["line_items[0][price_data][currency]", "usd"],
     ["line_items[0][price_data][unit_amount]", String(FEE_CENTS)],
     ["line_items[0][price_data][product_data][name]", "AmeriBridge University: application fee"],
-    ["line_items[0][price_data][product_data][description]", "English Program, session starting January 18, 2027. Non-refundable."],
+    ["line_items[0][price_data][product_data][description]", `${program.name}. Path starting with English preparation on January 18, 2027. Non-refundable.`],
     ["payment_intent_data[receipt_email]", data.email],
     ["payment_intent_data[description]", `Application fee ${ref}`],
     ["payment_intent_data[metadata][ref]", ref],
@@ -122,10 +146,11 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data, hasDipl
     ["metadata[email]", data.email],
     ["metadata[phone]", data.phone],
     ["metadata[country]", data.country],
+    ["metadata[program]", data.program],
+    ["metadata[highest_degree]", data.highest_degree],
+    ["metadata[profession]", data.profession],
     ["metadata[english_level]", data.english_level],
-    ["metadata[learning_goal]", data.learning_goal],
     ["metadata[source]", data.source],
-    ["metadata[diploma]", hasDiploma ? "yes" : "no"],
   ];
   const res = await fetchImpl("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",

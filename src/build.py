@@ -26,8 +26,9 @@ def main():
         kit.set_lang(lang)
         write(folder + "index.html", pages_main.home())
         write(folder + "english-program.html", pages_main.english_program())
+        write(folder + "apply.html", pages_main.apply_page())
         write(folder + "application-received.html", pages_main.application_received())
-        pages += [folder, folder + "english-program.html"]
+        pages += [folder, folder + "english-program.html", folder + "apply.html"]
     kit.set_lang("en")
     inner = {"programs.html": pages_academic.programs, **pages_academic.CATEGORY_PAGES, "about.html": pages_inner.about,
              "admissions.html": pages_inner.admissions, "contact.html": pages_inner.contact,
@@ -44,7 +45,7 @@ def main():
           '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>English Program | AmeriBridge</title>'
           '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/english-program.html">'
           f'<link rel="canonical" href="{kit.SITE_URL}/english-program.html"></head>'
-          '<body><p><a href="/english-program.html">The English Program page has moved.</a></p></body></html>\n')
+          '<body><p><a href="/english-program.html">This page has moved: see the English preparation.</a></p></body></html>\n')
     urls = "".join(f"<url><loc>{kit.SITE_URL}/{p}</loc></url>\n" for p in pages)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {kit.SITE_URL}/sitemap.xml\n")

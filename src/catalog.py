@@ -11,6 +11,11 @@ Décisions d'AmeriBridge (2026-12-05) :
 - PhD : aucun total de crédits affiché ;
 - ouvert aux pré-inscriptions : programme d'anglais seulement.
 
+Réorientation (2026-12-06) :
+- candidatures ouvertes : Master of Global Public Health et PhD in Health Sciences
+  (« Enrollment currently opened: Yes » dans le document programmes) ;
+- l'anglais (Advanced English 2 et 3) devient la préparation, étape 1 du parcours : open="prep".
+
 photo = nom d'image (voir src/art.py) ; alt = ce que montre la photo, sans jamais
 présenter la personne comme un étudiant ou un enseignant d'AmeriBridge.
 """
@@ -24,7 +29,7 @@ TOPIC_GROUPS = [
 ]
 
 CERTIFICATES = [
-    dict(slug="advanced-english-2", code="AB-001-ME", name="Advanced English 2", group="english", open=True,
+    dict(slug="advanced-english-2", code="AB-001-ME", name="Advanced English 2", group="english", open="prep",
          photo="c-english-2", alt="A man listening through headphones while reading his phone",
          weeks=12, online=80, credits=3,
          hook="Speak and write English for work and study.",
@@ -37,7 +42,7 @@ CERTIFICATES = [
                  ("Writing", "E-mails, short reports and simple proposals."),
                  ("Vocabulary", "Common general and medical words.")],
          audience="Medical staff, researchers and administrators who want to improve their English for work and communication."),
-    dict(slug="advanced-english-3", code="AB-002-ME", name="Advanced English 3", group="english", open=True,
+    dict(slug="advanced-english-3", code="AB-002-ME", name="Advanced English 3", group="english", open="prep",
          photo="c-english-3", alt="A smiling man in a gold jacket holding his phone in a city",
          weeks=12, online=80, credits=3,
          hook="Clearer, more confident English for professional and academic use.",
@@ -283,11 +288,12 @@ GW = ("Scientific and Grant Writing", "scientific-grant-writing")
 BE = ("Global Bioethics", "global-bioethics")
 
 MASTERS = [
-    dict(slug="master-global-public-health", name="Master of Global Public Health", short="Global Public Health",
+    dict(slug="master-global-public-health", name="Master of Global Public Health", short="Global Public Health", open=True, code="mgph",
+         start="June 18, 2027",
          photo="m-public-health", alt="A health worker talking with a woman during a home visit",
          hook="Understand and act on health challenges in an interconnected world.",
          overview="An interdisciplinary online program that brings together epidemiology, biostatistics, health systems, environmental health and social sciences with leadership and applied research, with a strong emphasis on health equity, evidence and ethical leadership.",
-         facts=[("Degree", "Master’s"), ("Credits", "36"), ("Format", "Online")],
+         facts=[("Degree", "Master’s"), ("Credits", "36"), ("Format", "Online"), ("Path", "English preparation from January 18, 2027"), ("Program starts", "June 18, 2027")],
          outcomes=["Analyze global health challenges through epidemiological, social, economic, environmental and political frameworks.",
                    "Apply public health theory and methods to design, implement and evaluate interventions.",
                    "Strengthen health systems and policy to improve access, quality and sustainability.",
@@ -346,11 +352,11 @@ MASTERS = [
 
 # ------------------------------------------------------------------ doctorat
 PHD = dict(
-    slug="phd-health-sciences", name="PhD in Health Sciences", short="Health Sciences",
+    slug="phd-health-sciences", name="PhD in Health Sciences", short="Health Sciences", open=True, code="phd", start="June 18, 2027",
     photo="d-phd", alt="A person working on a laptop beside a tall window",
     hook="Become an independent researcher and leader in health.",
     overview="A post-master’s doctorate built on coursework and research, training independent researchers and leaders to generate new knowledge, address complex health problems and promote evidence-based practice and innovation.",
-    facts=[("Degree", "Doctorate (PhD)"), ("Duration", "Three years minimum"), ("Entry", "Master’s degree in a relevant health science field")],
+    facts=[("Degree", "Doctorate (PhD)"), ("Duration", "Three years minimum"), ("Entry", "Master’s in a health science field, MD or PharmD"), ("Path", "English preparation from January 18, 2027"), ("Program starts", "June 18, 2027")],
     fields=["Public health", "Biomedical science", "Clinical research", "Health policy"],
     outcomes=["Master research design, statistics, data interpretation and methodology.",
               "Produce original research culminating in a dissertation.",
@@ -389,24 +395,24 @@ CATEGORIES = [
          line=("Focused courses to build one skill at a time.", "Des cours ciblés pour acquérir une compétence à la fois."),
          sample=("Research methods · Biostatistics · Health policy · AI", "Méthodes de recherche · Biostatistique · Politique de santé · IA"),
          cta=("Discover the courses", "Découvrir les cours")),
-    dict(key="masters", page="masters-programs.html", open=False,
+    dict(key="masters", page="masters-programs.html", open="partial",
          name=("Master’s Programs", "Masters"), photo="k-masters",
          alt=("A woman in profile against a deep navy background", "Une femme de profil sur fond bleu nuit"),
          line=("Expertise and specialization in health sciences.", "Expertise et spécialisation en sciences de la santé."),
          sample=("Global Public Health · Genetics and Molecular Pathology · Microbiology", "Santé publique mondiale · Génétique et pathologie moléculaire · Microbiologie"),
          cta=("Discover the programs", "Découvrir les programmes")),
-    dict(key="doctoral", page="doctoral-programs.html", open=False,
+    dict(key="doctoral", page="doctoral-programs.html", open=True,
          name=("Doctoral Programs", "Doctorat"), photo="k-doctoral",
          alt=("A researcher studying a blue test tube", "Un chercheur observe un tube à essai bleu"),
          line=("Original research that adds to what is known.", "Une recherche originale qui fait avancer les connaissances."),
          sample=("PhD in Health Sciences", "PhD in Health Sciences"),
          cta=("Discover the PhD", "Découvrir le doctorat")),
-    dict(key="english", page="english-program.html", open=True,
-         name=("English Language Program", "Programme de langue anglaise"), photo="k-english",
+    dict(key="english", page="english-program.html", open="prep",
+         name=("English Preparation", "Préparation en anglais"), photo="k-english",
          alt=("A woman with earphones studying with a notebook", "Une femme avec des écouteurs étudie avec son cahier"),
-         line=("All levels. The language of study and research.", "Tous niveaux. La langue des études et de la recherche."),
-         sample=("Next session: January 18, 2027", "Rentrée : 18 janvier 2027"),
-         cta=("Explore the program", "Voir le programme")),
+         line=("The first step toward your Master’s or PhD.", "La première étape vers votre Master ou votre PhD."),
+         sample=("Academic and medical English · January to June 2027", "Anglais académique et médical · janvier à juin 2027"),
+         cta=("See the preparation", "Voir la préparation")),
 ]
 
 BY_SLUG = {p["slug"]: p for p in CERTIFICATES + MASTERS + [PHD]}

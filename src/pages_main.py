@@ -1,6 +1,7 @@
 """Accueil et programme d'anglais (anglais et français)."""
 from kit import *  # noqa: F401,F403
 import kit
+from about_home import about_section
 
 # Voies de chaque diapositive, dans le repère de l'image (jamais sur un visage ni sous un texte).
 HERO_ROUTES = [
@@ -14,30 +15,30 @@ HERO_ROUTES = [
 
 def slide_data():
     return [
-        dict(title=t("Learn English <em>online.</em>", "Apprenez l’anglais <em>en ligne.</em>"),
-             text=t("The AmeriBridge English Program welcomes all levels, from beginner to advanced.",
-                    "Le programme d’anglais AmeriBridge accueille tous les niveaux, du débutant à l’avancé."),
-             data=t("Next session: January 18, 2027", "Rentrée : 18 janvier 2027"),
+        dict(title=t("Your public health Master’s <em>starts with English.</em>", "Votre Master en santé publique <em>commence par l’anglais.</em>"),
+             text=t("Master of Global Public Health, online. English preparation from January 18, 2027, then the Master from June 18, 2027.",
+                    "Master of Global Public Health, en ligne. Préparation en anglais dès le 18 janvier 2027, puis le Master dès le 18 juin 2027."),
+             data=t("Applications open", "Candidatures ouvertes"),
+             a=(register_url("mgph"), t("Apply", "Candidater")),
+             b=(url("master-global-public-health.html"), t("Discover the Master’s", "Découvrir le Master"))),
+        dict(title=t("A doctorate in <em>health sciences.</em>", "Un doctorat en <em>sciences de la santé.</em>"),
+             text=t("PhD in Health Sciences, for holders of a health science master’s, doctors (MD) and pharmacists (PharmD). Starts June 18, 2027.",
+                    "PhD in Health Sciences, pour les titulaires d’un master en santé, les médecins (MD) et les pharmaciens (PharmD). Début le 18 juin 2027."),
+             data=t("Applications open", "Candidatures ouvertes"),
+             a=(register_url("phd"), t("Apply", "Candidater")),
+             b=(url("phd-health-sciences.html"), t("Discover the PhD", "Découvrir le PhD"))),
+        dict(title=t("January: English. <em>June: your program.</em>", "Janvier : l’anglais. <em>Juin : votre programme.</em>"),
+             text=t("From January to June 2027, you prepare the academic and medical English your program is taught in.",
+                    "De janvier à juin 2027, vous préparez l’anglais académique et médical dans lequel votre programme est enseigné."),
+             data=t("January 18 → June 18, 2027", "18 janvier → 18 juin 2027"),
              a=(register_url(), t("Apply", "Candidater")),
-             b=(url("english-program.html"), t("See the program", "Voir le programme"))),
-        dict(title=t("Speak with <em>confidence.</em>", "Parlez avec <em>assurance.</em>"),
-             text=t("English for your studies, your work and the conversations that matter.",
-                    "L’anglais pour vos études, votre métier et les échanges qui comptent."),
-             data=t("Session starts January 18, 2027", "Début de session le 18 janvier 2027"),
-             a=(register_url(), t("Apply", "Candidater")),
-             b=(wa_url(), t("Ask on WhatsApp", "Écrire sur WhatsApp"))),
-        dict(title=t("Study from <em>where you are.</em>", "Étudiez <em>d’où vous êtes.</em>"),
-             text=t("An online English program for learners in Africa and around the world.",
-                    "Un programme d’anglais en ligne pour les apprenants d’Afrique et d’ailleurs."),
-             data=t("Online · January 2027", "En ligne · janvier 2027"),
-             a=(register_url(), t("Apply", "Candidater")),
-             b=(url("english-program.html", "steps"), t("How applying works", "Comment candidater"))),
+             b=(url("index.html", "path"), t("See your path", "Voir le parcours"))),
         dict(title=t("An American <em>online</em> university.", "Une université américaine <em>en ligne.</em>"),
-             text=t("English opens first. Degree programs in health sciences are coming.",
-                    "L’anglais ouvre en premier. Les diplômes en sciences de la santé arrivent."),
+             text=t("Health sciences, public health and research, studied from where you are.",
+                    "Sciences de la santé, santé publique et recherche, étudiées d’où vous êtes."),
              data="Wilmington, Delaware",
              a=(url("about.html"), t("Discover AmeriBridge", "Découvrir AmeriBridge")),
-             b=(url("programs.html", "coming"), t("Upcoming programs", "Programmes à venir"))),
+             b=(url("programs.html"), t("All programs", "Toutes les formations"))),
     ]
 
 
@@ -82,12 +83,26 @@ def hero():
 
 
 def steps():
+    """Le processus officiel d'admission, en sept étapes (donné par la direction le 6 décembre 2026)."""
     return [
-        (t("Apply online", "Candidatez en ligne"), t("One form on this website: your details, your ID, your latest diploma if you have one, then the USD 20 application fee on a secure page.", "Un seul formulaire sur ce site : vos informations, votre pièce d’identité, votre dernier diplôme si vous en avez un, puis les frais de candidature (20 $ US) sur une page sécurisée.")),
-        (t("Get your confirmation", "Recevez votre confirmation"), t("Once your documents and payment are in, you receive an automatic e-mail with your reference.", "Dès que vos documents et votre paiement sont reçus, vous recevez un e-mail automatique avec votre référence.")),
-        (t("We contact you", "Nous vous contactons"), t("Our team reviews your application and writes or calls you by e-mail, phone or WhatsApp.", "Notre équipe examine votre candidature et vous écrit ou vous appelle : e-mail, téléphone ou WhatsApp.")),
-        (t("Find your level", "Trouvez votre niveau"), t("A short placement check may be used to place you in the right group.", "Un court test de niveau peut servir à vous placer dans le bon groupe.")),
-        (t("Get your admission and start", "Admission, puis rentrée"), t("Tuition and its payment terms are given to you before you pay any tuition. The session starts January 18, 2027.", "Le tarif et ses modalités vous sont communiqués avant tout paiement de la formation. La session commence le 18 janvier 2027.")),
+        (t("Selection of the academic program", "Choix du programme"),
+         t("Master of Global Public Health or PhD in Health Sciences. Your path begins with English preparation on January 18, 2027.",
+           "Master of Global Public Health ou PhD in Health Sciences. Votre parcours commence par la préparation en anglais le 18 janvier 2027.")),
+        (t("Online application and document submission", "Candidature en ligne et envoi des documents"),
+         t("One form on this website: your details and documents, then the USD 20 application fee on a secure Stripe page. An automatic e-mail confirms it.",
+           "Un seul formulaire sur ce site : vos informations et vos documents, puis les frais de candidature (20 $ US) sur une page sécurisée Stripe. Un e-mail automatique le confirme.")),
+        (t("Evaluation by the Admissions Committee", "Évaluation par le comité d’admission"),
+         t("The Admissions Committee evaluates your application.", "La commission d’admission évalue votre dossier de candidature.")),
+        (t("Interview or additional documents, if required", "Entretien ou documents complémentaires, si nécessaire"),
+         t("If necessary, the committee may invite you to an evaluation interview and/or ask for additional documents before deciding on your final admission.",
+           "Si nécessaire, la commission peut solliciter un entretien d’évaluation avec vous et/ou demander des documents complémentaires avant de se prononcer sur votre admission définitive.")),
+        (t("Official admission letter", "Lettre officielle d’admission"),
+         t("You receive the committee’s decision in an official letter.", "Vous recevez la décision du comité par lettre officielle.")),
+        (t("Tuition payment and official receipt", "Paiement des frais de scolarité et reçu officiel"),
+         t("You pay your tuition and receive an official receipt.", "Vous réglez vos frais de scolarité et recevez un reçu officiel.")),
+        (t("Student registration and LMS access", "Inscription et accès à la plateforme"),
+         t("You are registered as a student and receive your access to the learning platform (LMS).",
+           "Vous êtes inscrit comme étudiant et recevez votre accès à la plateforme d’apprentissage (LMS).")),
     ]
 
 
@@ -98,8 +113,8 @@ def route():
 
 def steps_section(anchor="steps"):
     return f'''<section class="sec navy" id="{anchor}"><div class="wrap split top-align">
-<div class="sticky"><h2>{t("Five steps to <em>your first class.</em>", "Cinq étapes jusqu’à <em>votre premier cours.</em>")}</h2>
-<p class="lead">{t("Apply here in one go: form, documents and application fee. Our team guides you through the rest.", "Candidatez ici en une fois : formulaire, documents et frais de candidature. Notre équipe vous guide pour la suite.")}</p>
+<div class="sticky"><h2>{t("Seven steps to <em>your program.</em>", "Sept étapes jusqu’à <em>votre programme.</em>")}</h2>
+<p class="lead">{t("The admission process, from your choice of program to your first login.", "La procédure d’admission, du choix du programme à votre première connexion.")}</p>
 <div class="actions"><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}{t("Ask a question", "Poser une question")}</a></div></div>
 {route()}
 </div></section>'''
@@ -107,22 +122,30 @@ def steps_section(anchor="steps"):
 
 def faq_items():
     return [
-        (t("When does the English Program start?", "Quand commence le programme d’anglais ?"),
-         t("The next session starts January 18, 2027.", "La prochaine session commence le 18 janvier 2027.")),
-        (t("What level do I need?", "Quel niveau faut-il ?"),
-         t("All levels are welcome, from beginner to advanced. A short placement check may be used to choose your group.", "Tous les niveaux sont accueillis, du débutant à l’avancé. Un court test peut servir à choisir votre groupe.")),
-        (t("Is it online?", "La formation est-elle en ligne ?"),
-         t("Yes, this is an online program. The two advanced courses are listed as 80% online: ask us how the remaining part is organized before you apply.", "Oui, c’est un programme en ligne. Les deux cours avancés sont annoncés à 80 % en ligne : demandez-nous comment le reste est organisé avant de candidater.")),
+        (t("Which programs can I apply to?", "À quels programmes puis-je candidater ?"),
+         t("The Master of Global Public Health and the PhD in Health Sciences. Applications are open for both.",
+           "Au Master of Global Public Health et au PhD in Health Sciences. Les candidatures sont ouvertes pour les deux.")),
+        (t("Why does my path start with English?", "Pourquoi mon parcours commence-t-il par l’anglais ?"),
+         t("Both programs are taught in English. From January 18, 2027, the preparation builds the academic and medical English you will study in. For the PhD, Advanced English 2 and 3 are core courses for non-native speakers without a graduate degree in English.",
+           "Les deux programmes sont enseignés en anglais. Dès le 18 janvier 2027, la préparation développe l’anglais académique et médical dans lequel vous étudierez. Pour le PhD, Advanced English 2 et 3 font partie des cours obligatoires pour les non-anglophones sans diplôme de troisième cycle en anglais.")),
+        (t("Does the preparation guarantee my admission?", "La préparation garantit-elle mon admission ?"),
+         t("No. Admission to the Master’s or the PhD is decided by the Admissions Committee, on the basis of your full application.",
+           "Non. L’admission au Master ou au PhD est décidée par le comité d’admission, sur la base de votre dossier complet.")),
+        (t("When do the programs start?", "Quand commencent les programmes ?"),
+         t("The English preparation starts January 18, 2027. The Master of Global Public Health starts June 18, 2027. The PhD in Health Sciences also starts June 18, 2027.",
+           "La préparation en anglais commence le 18 janvier 2027. Le Master of Global Public Health commence le 18 juin 2027. Le PhD in Health Sciences commence aussi le 18 juin 2027.")),
+        (t("Who can apply to the PhD?", "Qui peut candidater au PhD ?"),
+         t("Holders of a master’s degree in a health science field, doctors (MD) and pharmacists (PharmD), with a research project.",
+           "Les titulaires d’un master dans une discipline de santé, les médecins (MD) et les pharmaciens (PharmD), avec un projet de recherche.")),
         (t("How much does it cost?", "Combien ça coûte ?"),
-         t("The application fee is USD 20 and is non-refundable. Tuition is not published yet: you receive it before you pay it.", "Les frais de candidature sont de 20 $ US, non remboursables. Le tarif de la formation n’est pas encore publié : il vous est communiqué avant que vous le payiez.")),
+         t("The application fee is USD 20, non-refundable. Tuition for the Master’s and the PhD is USD 250 per credit. University fees and the payment terms are on the Admissions page.",
+           "Les frais de candidature sont de 20 $ US, non remboursables. La scolarité du Master et du PhD est de 250 $ US par crédit. Les frais universitaires et les modalités de paiement sont sur la page Admissions.")),
         (t("How do I apply?", "Comment candidater ?"),
-         t("Fill in the application form on this page, add a photo or scan of your ID and, if you have one, your latest diploma, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process. You then receive an automatic e-mail confirming your application.", "Remplissez le formulaire de candidature sur cette page, ajoutez une photo ou un scan de votre pièce d’identité et, si vous en avez un, de votre dernier diplôme, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours. Vous recevez ensuite un e-mail automatique qui confirme votre candidature.")),
-        (t("Can I pay on this website?", "Puis-je payer sur ce site ?"),
-         t("You can pay the application fee only: USD 20, non-refundable, on a secure Stripe page. Tuition is not paid on this website.", "Vous pouvez y payer uniquement les frais de candidature : 20 $ US, non remboursables, sur une page sécurisée Stripe. La formation ne se paie pas sur ce site.")),
+         t("Choose your program, fill in the online form, add your CV, your diplomas, your transcripts and any other relevant document, write your motivation letter, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process, confirmed by an automatic e-mail.",
+           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV, vos diplômes, vos relevés de notes et tout autre document pertinent, rédigez votre lettre de motivation, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours, confirmé par un e-mail automatique.")),
         (t("Is applying the same as admission?", "Candidater, est-ce être admis ?"),
-         t("No. Your application is reviewed first. Admission comes after that review.", "Non. Votre candidature est d’abord examinée. L’admission vient après cet examen.")),
-        (t("Are the degree programs open?", "Les diplômes sont-ils ouverts ?"),
-         t("Not yet. Master’s programs, the PhD and the other courses are announced but closed to enrollment.", "Pas encore. Les masters, le doctorat et les autres cours sont annoncés mais fermés aux inscriptions.")),
+         t("No. Your application is evaluated by the Admissions Committee first. Admission is confirmed by an official letter.",
+           "Non. Votre dossier est d’abord évalué par le comité d’admission. L’admission est confirmée par une lettre officielle.")),
     ]
 
 
@@ -138,119 +161,169 @@ def final_cta():
     person = layered("closing", t("A smiling young woman looking back over her shoulder", "Une jeune femme souriante qui se retourne"),
                      ((170, -60), 90, [("L", 700), ("A", -90), ("L", 900)]), "(max-width: 860px) 80vw, 40vw")
     return f'''<section class="final"><div class="wrap split">
-<div class="text"><h2>{t("Start English on <em>January 18.</em>", "Commencez l’anglais le <em>18 janvier.</em>")}</h2>
-<p class="lead">{t("Apply now. Our team reviews your application and contacts you.", "Candidatez maintenant. Notre équipe examine votre candidature et vous contacte.")}</p>
+<div class="text"><h2>{t("Your path starts <em>January 18.</em>", "Votre parcours commence <em>le 18 janvier.</em>")}</h2>
+<p class="lead">{t("Apply now to the Master of Global Public Health or the PhD in Health Sciences.", "Candidatez dès maintenant au Master of Global Public Health ou au PhD in Health Sciences.")}</p>
 <div class="actions"><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a></div></div>
 {person}</div></section>'''
 
 
-def courses():
+def prep_courses():
     detail = t("Course details", "Détail du cours (en anglais)")
     facts = t("12 weeks · 80% online · 3 credits · general and medical vocabulary",
               "12 semaines · 80 % en ligne · 3 crédits · vocabulaire général et médical")
     return f'''<ul class="rows">
-<li><h3>{t("Beginner and intermediate", "Débutant et intermédiaire")}</h3><p>{t("Groups are formed by level. Our team shares the format and schedule after you apply.", "Les groupes sont formés par niveau. Notre équipe vous communique le format et les horaires après votre candidature.")}</p><a class="more" href="{register_url()}">{t("Apply", "Candidater")}<i></i></a></li>
-<li><h3>Advanced English 2</h3><p>{t("Fluency, accuracy and confidence for study and work.", "Aisance, précision et assurance pour les études et le travail.")}<br><span class="data">{facts}</span></p><a class="more" href="/advanced-english-2.html">{detail}<i></i></a></li>
-<li><h3>Advanced English 3</h3><p>{t("Argument, academic writing and professional communication.", "Argumentation, écriture académique et communication professionnelle.")}<br><span class="data">{facts}</span></p><a class="more" href="/advanced-english-3.html">{detail}<i></i></a></li>
+<li><h3>Advanced English 2</h3><p>{t("Speaking and writing for work and study: meetings, presentations, e-mails, short reports.", "Parler et écrire pour le travail et les études : réunions, présentations, e-mails, rapports courts.")}<br><span class="data">{facts}</span></p><a class="more" href="/advanced-english-2.html">{detail}<i></i></a></li>
+<li><h3>Advanced English 3</h3><p>{t("Clearer, more confident English for academic and professional use: reports, proposals, presentations.", "Un anglais plus clair et plus assuré pour l’usage académique et professionnel : rapports, propositions, présentations.")}<br><span class="data">{facts}</span></p><a class="more" href="/advanced-english-3.html">{detail}<i></i></a></li>
 </ul>'''
+
+
+# ---------------------------------------------------------------- les deux programmes ouverts
+OFFERS = [
+    dict(code="mgph", slug="master-global-public-health", photo="m-public-health",
+         level=("Master’s degree", "Master"),
+         line=("Understand and act on health challenges in an interconnected world.", "Comprendre et agir sur les défis de santé d’un monde interconnecté."),
+         facts=[(("Format", "Format"), ("Online · 36 credits", "En ligne · 36 crédits")),
+                (("English preparation", "Préparation en anglais"), ("From January 18, 2027", "Dès le 18 janvier 2027")),
+                (("Program starts", "Début du Master"), ("June 18, 2027", "18 juin 2027"))]),
+    dict(code="phd", slug="phd-health-sciences", photo="d-phd",
+         level=("Doctorate", "Doctorat"),
+         line=("Become an independent researcher and leader in health.", "Devenir un chercheur indépendant et un leader en santé."),
+         facts=[(("For", "Pour"), ("Health science master’s, MD or PharmD", "Master en santé, MD ou PharmD")),
+                (("English preparation", "Préparation en anglais"), ("From January 18, 2027", "Dès le 18 janvier 2027")),
+                (("Program starts", "Début du PhD"), ("June 18, 2027", "18 juin 2027"))]),
+]
+
+
+def offer_card(o):
+    name = catalog.BY_SLUG[o["slug"]]["name"]
+    alt = catalog.BY_SLUG[o["slug"]]["alt"]
+    picture = (f'<picture><source media="(max-width: 760px)" srcset="/assets/img/{o["photo"]}-t-640.webp 640w, /assets/img/{o["photo"]}-t-1080.webp 1080w" sizes="100vw">'
+               f'{img(o["photo"] + "-w", (800, 1600), "(max-width: 760px) 100vw, 50vw", alt)}</picture>')
+    facts = "".join(f"<div><dt>{t(*k)}</dt><dd>{t(*v)}</dd></div>" for k, v in o["facts"])
+    return (f'<article class="offer reveal"><div class="offer-art">{picture}{lanes((1600, 1066), CORNER_ROUTE, 11, fit="xMaxYMin slice")}</div>{avail(True)}'
+            f'<div class="offer-body"><p class="data">{t(*o["level"])}</p><h3><a href="{url(o["slug"] + ".html")}">{name}</a></h3>'
+            f'<p class="offer-line">{t(*o["line"])}</p><dl class="offer-facts">{facts}</dl>'
+            f'<div class="actions"><a class="btn" href="{register_url(o["code"])}">{t("Apply", "Candidater")}</a>'
+            f'<a class="more" href="{url(o["slug"] + ".html")}">{t("Discover the program", "Découvrir le programme (en anglais)")}<i></i></a></div></div></article>')
+
+
+def offers_section():
+    return f'''<section class="sec" id="programs"><div class="wrap">
+<div class="offers-head reveal"><h2>{t("Two programs. <em>Open for applications.</em>", "Deux programmes. <em>Candidatures ouvertes.</em>")}</h2>
+<p class="lead">{t("Choose your program first. Your path begins with English preparation on January 18, 2027.", "Choisissez d’abord votre programme. Votre parcours commence par la préparation en anglais le 18 janvier 2027.")}</p></div>
+<div class="offers">{"".join(offer_card(o) for o in OFFERS)}</div></div></section>'''
+
+
+def prep_facts():
+    return f'''<dl class="facts">
+<div><dt>{t("What", "Quoi")}</dt><dd>{t("Academic and medical English", "Anglais académique et médical")}</dd></div>
+<div><dt>{t("For", "Pour qui")}</dt><dd>{t("Applicants to the Master’s and the PhD", "Les candidats au Master et au PhD")}</dd></div>
+<div><dt>{t("Starts", "Début")}</dt><dd>{t("January 18, 2027", "18 janvier 2027")}</dd></div>
+<div><dt>{t("Period", "Période")}</dt><dd>{t("January to June 2027", "De janvier à juin 2027")}</dd></div>
+<div><dt>{t("Format", "Format")}</dt><dd>{t("Online", "En ligne")}</dd></div>
+</dl>'''
 
 
 def home():
     learner = layered("learner", t("A smiling learner holding a phone and notebooks", "Une apprenante souriante avec son téléphone et ses cahiers"),
                       ((-60, 700), 0, [("L", 900), ("A", -90), ("L", 760)]))
-    body = hero() + f'''
-<section class="sec academics navy" id="programs"><div class="wrap">
-<div class="academics-head reveal"><h2>{t("Four academic <em>paths.</em>", "Quatre voies <em>académiques.</em>")}</h2>
-<p class="lead">{t("AmeriBridge is a private American online university with an international vocation, focused on health sciences, research and professional development. English opens first; the academic programs follow.", "AmeriBridge est une université américaine privée, en ligne, à vocation internationale, tournée vers les sciences de la santé, la recherche et le développement professionnel. L’anglais ouvre en premier ; les programmes académiques suivent.")}</p></div>
-{category_grid()}
-</div></section>
-
-<section class="sec" id="english"><div class="wrap split">
-<div class="reveal"><h2>{t("The English Program is <em>open for applications.</em>", "Le programme d’anglais est <em>ouvert aux candidatures.</em>")}</h2>
-<p class="lead">{t("Build the English you need to study, work and speak with the world, whatever your starting point.", "Construisez l’anglais dont vous avez besoin pour étudier, travailler et parler au monde, quel que soit votre point de départ.")}</p>
-<dl class="facts">
-<div><dt>{t("Next session", "Rentrée")}</dt><dd>{t("January 18, 2027", "18 janvier 2027")}</dd></div>
-<div><dt>{t("Levels", "Niveaux")}</dt><dd>{t("All levels, beginner to advanced", "Tous niveaux, du débutant à l’avancé")}</dd></div>
-<div><dt>{t("Format", "Format")}</dt><dd>{t("Online program", "Programme en ligne")}</dd></div>
-<div><dt>{t("Application fee", "Candidature")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
-<div><dt>{t("Tuition", "Tarif")}</dt><dd>{t("Given to you before you pay it", "Communiqué avant que vous le payiez")}</dd></div>
-</dl>
-<div class="actions"><a class="btn dark" href="{url("english-program.html")}">{t("See the program", "Voir le programme")}</a><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a></div></div>
+    body = hero() + offers_section() + about_section() + path_section() + f'''
+<section class="sec mist" id="english"><div class="wrap split">
+<div class="reveal"><h2>{t("English, <em>the first step.</em>", "L’anglais, <em>la première étape.</em>")}</h2>
+<p class="lead">{t("Your program is taught in English. The preparation gives you the language of your studies before your program begins.", "Votre programme est enseigné en anglais. La préparation vous donne la langue de vos études avant le début de votre programme.")}</p>
+{prep_facts()}
+<div class="actions"><a class="btn dark" href="{url("english-program.html")}">{t("See the preparation", "Voir la préparation")}</a><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a></div></div>
 {learner}
 </div></section>
 
-<section class="sec mist"><div class="wrap">
-<h2 class="reveal">{t("Find <em>your level.</em>", "Trouvez <em>votre niveau.</em>")}</h2>
-<div class="reveal">{courses()}</div></div></section>
-
 {steps_section()}
-
-<section class="sec white"><div class="wrap split">
-{photo("night", (640, 1080), t("A man studying on a laptop at night with headphones", "Un homme qui étudie la nuit, casque sur les oreilles, devant son ordinateur"), "r45 turn")}
-<div class="reveal"><h2>{t("A university built <em>online</em> from the start.", "Une université pensée <em>en ligne</em> dès le départ.")}</h2>
-<p class="lead">{t("AmeriBridge is a private American online university in its launch phase. It was created with a simple idea: higher education should not be limited by geography.", "AmeriBridge est une université américaine privée, en ligne, en phase de lancement. Elle est née d’une idée simple : l’enseignement supérieur ne doit pas être limité par la géographie.")}</p>
-<p>{t("The name says it: a bridge between American education and international learners, with a focus on health sciences, research and professional development.", "Son nom le dit : un pont entre l’enseignement américain et les apprenants internationaux, tourné vers les sciences de la santé, la recherche et l’évolution professionnelle.")}</p>
-<a class="more" href="{url("about.html")}">{t("About AmeriBridge", "À propos d’AmeriBridge")}<i></i></a></div>
-</div>
-<div class="wrap"><ul class="pillars reveal">
-<li><h3>{t("Keep your life", "Gardez votre vie")}</h3><p>{t("Study online without relocating or pausing your career.", "Étudiez en ligne sans déménager ni interrompre votre carrière.")}</p></li>
-<li><h3>{t("English first", "L’anglais d’abord")}</h3><p>{t("The language that opens study and research is where we begin.", "La langue qui ouvre les études et la recherche : c’est par elle que nous commençons.")}</p></li>
-<li><h3>{t("People answer you", "Des personnes vous répondent")}</h3><p>{t("A question? Our team replies by WhatsApp, phone or e-mail.", "Une question ? Notre équipe répond sur WhatsApp, par téléphone ou par e-mail.")}</p></li>
-</ul></div></section>
 
 <section class="band">{img("bridge", (800, 1600, 2400), "100vw", t("A long bridge crossing deep blue water, seen from above", "Un long pont franchissant une eau bleu profond, vu du ciel"))}
 <div class="wrap"><h2>{t("One bridge between <em>where you are</em> and where you want to go.", "Un pont entre <em>là où vous êtes</em> et là où vous voulez aller.")}</h2></div></section>
 
-<section class="sec mist"><div class="wrap split top-align">
-<div class="reveal"><h2>{t("Why we are <em>building it.</em>", "Pourquoi nous <em>la construisons.</em>")}</h2></div>
-<div class="reveal"><p class="statement">{t("To provide accessible, flexible and high-quality online higher education that prepares students and professionals to solve real-world health, research and development challenges.", "Offrir un enseignement supérieur en ligne accessible, flexible et de qualité, qui prépare étudiants et professionnels à relever des défis réels de santé, de recherche et de développement.")}</p>
-<p class="data">{t("Our mission", "Notre mission")}</p>
-<p>{t("Our vision: to become a trusted online university connecting American-style education with international learners.", "Notre vision : devenir une université en ligne de confiance, qui relie un enseignement à l’américaine aux apprenants du monde entier.")}</p></div>
+<section class="sec navy academics" id="academics"><div class="wrap">
+<div class="academics-head reveal"><h2>{t("All our academic <em>paths.</em>", "Toutes nos voies <em>académiques.</em>")}</h2>
+<p class="lead">{t("AmeriBridge is a private American online university with an international vocation, focused on health sciences, research and professional development.", "AmeriBridge est une université américaine privée, en ligne, à vocation internationale, tournée vers les sciences de la santé, la recherche et le développement professionnel.")}</p></div>
+{category_grid()}
+<p class="data calendar-link"><a href="/admissions.html#calendar">{t("Academic calendar", "Calendrier académique (en anglais)")}</a> · <a href="/admissions.html#tuition">{t("Tuition and fees", "Frais de scolarité (en anglais)")}</a></p>
 </div></section>
 
 {faq_section()}
 {final_cta()}'''
     return page("index.html",
-                t("AmeriBridge University | Learn English online — January 18, 2027", "AmeriBridge University | Apprendre l’anglais en ligne — 18 janvier 2027"),
-                t("AmeriBridge English Program: online, all levels, next session January 18, 2027. Apply online or write to us on WhatsApp.",
-                  "Programme d’anglais AmeriBridge : en ligne, tous niveaux, rentrée le 18 janvier 2027. Candidatez en ligne ou écrivez-nous sur WhatsApp."),
+                t("AmeriBridge University | Master of Global Public Health and PhD in Health Sciences online", "AmeriBridge University | Master en santé publique et PhD en sciences de la santé en ligne"),
+                t("Apply to the Master of Global Public Health or the PhD in Health Sciences, online. Your path begins with English preparation on January 18, 2027.",
+                  "Candidatez au Master of Global Public Health ou au PhD in Health Sciences, en ligne. Votre parcours commence par une préparation en anglais le 18 janvier 2027."),
                 body, "home",
                 '\n<link rel="preload" as="image" imagesrcset="/assets/img/hero-1-d-1600.webp 1600w, /assets/img/hero-1-d-2400.webp 2400w" imagesizes="100vw" media="(min-width: 900px) and (min-aspect-ratio: 1/1)" fetchpriority="high">'
                 '\n<link rel="preload" as="image" imagesrcset="/assets/img/hero-1-m-720.webp 720w, /assets/img/hero-1-m-1080.webp 1080w" imagesizes="100vw" media="(max-width: 899px), (max-aspect-ratio: 1/1)" fetchpriority="high">')
+
+
+# ---------------------------------------------------------------- candidature
+def program_choice():
+    cards = []
+    for o in OFFERS:
+        name = catalog.BY_SLUG[o["slug"]]["name"]
+        start = t(*o["facts"][2][1])
+        cards.append(
+            f'<label class="choice"><input type="radio" name="program" value="{o["code"]}" required>'
+            f'<span class="choice-box"><span class="data">{t(*o["level"])}</span><strong>{name}</strong>'
+            f'<span>{t("Program starts:", "Début du programme :")} {start}</span></span></label>')
+    return (f'<fieldset class="field full choices" id="program-field"><legend class="vh">{t("Your program", "Votre programme")}</legend>'
+            f'<div class="choice-row">{"".join(cards)}</div></fieldset>'
+            f'<div class="prep-note full" role="note"><span class="n" aria-hidden="true">1</span>'
+            f'<p><strong>{t("Your path begins with English preparation on January 18, 2027.", "Votre parcours commence par la préparation en anglais le 18 janvier 2027.")}</strong> '
+            f'{t("It is part of your path to the program you choose: academic and medical English, online, from January to June 2027.", "Elle fait partie de votre parcours vers le programme choisi : anglais académique et médical, en ligne, de janvier à juin 2027.")}</p></div>')
+
+
+def committee_note():
+    return t("Please note: the Admissions Committee evaluates your application. If necessary, it may invite you to an evaluation interview and/or ask for additional documents before deciding on your final admission.",
+             "NB : la commission d’admission procédera à l’évaluation de votre dossier de candidature. Elle pourra, si nécessaire, solliciter un entretien d’évaluation avec vous et/ou demander des documents complémentaires avant de se prononcer sur votre admission définitive.")
 
 
 def register_form():
     levels = [("Beginner", t("Beginner", "Débutant")), ("Elementary", t("Elementary", "Élémentaire")),
               ("Intermediate", t("Intermediate", "Intermédiaire")), ("Upper Intermediate", t("Upper intermediate", "Intermédiaire avancé")),
               ("Advanced", t("Advanced", "Avancé")), ("Not sure", t("I am not sure", "Je ne sais pas"))]
-    goals = [("General English", t("General English", "Anglais général")), ("Academic English", t("Academic English", "Anglais académique")),
-             ("Professional English", t("Professional English", "Anglais professionnel")),
-             ("Improve speaking confidence", t("Speak with more confidence", "Parler avec plus d’assurance")),
-             ("Prepare for university studies", t("Prepare for university", "Préparer des études universitaires")), ("Other", t("Other", "Autre"))]
-    send_label = t("<span>Send my application and pay <span class='nowrap'>(USD 20)</span></span>", "<span>Envoyer mon dossier et payer <span class='nowrap'>(20 $ US)</span></span>")
+    degrees = [("Bachelor's degree", t("Bachelor’s degree", "Licence (bachelor)")), ("Master's degree", t("Master’s degree", "Master")),
+               ("Doctor of Medicine (MD)", t("Doctor of Medicine (MD)", "Doctorat en médecine (MD)")),
+               ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
+               ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
+    send_label = t("<span>Send my application and pay <span class='nowrap'>(USD 20)</span></span>", "<span>Envoyer ma candidature et payer <span class='nowrap'>(20 $ US)</span></span>")
     docs_hint = t("A clear photo or scan. JPG, PNG or PDF, up to 3 MB.", "Une photo ou un scan lisible. JPG, PNG ou PDF, 3 Mo maximum.")
+    multi_hint = t("Several pages? Put them together in one PDF. JPG, PNG or PDF, up to 3 MB.", "Plusieurs pages ? Réunissez-les dans un seul PDF. JPG, PNG ou PDF, 3 Mo maximum.")
     return f'''<div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
 {hidden([("language", kit.LANG), ("source", "")])}
 {HONEYPOT}
 <div class="status top" role="alert" aria-live="assertive"></div>
 <div class="part full" role="group" aria-labelledby="part-1">
-<h3 class="part-title" id="part-1"><span class="n" aria-hidden="true">1</span>{t("About you", "Vous")}</h3>
+<h3 class="part-title" id="part-1"><span class="n" aria-hidden="true">1</span>{t("Your program", "Votre programme")}</h3>
+{program_choice()}
+</div>
+<div class="part full" role="group" aria-labelledby="part-2">
+<h3 class="part-title" id="part-2"><span class="n" aria-hidden="true">2</span>{t("About you", "Vous")}</h3>
 {field("full_name", t("Full name", "Nom complet"), extra='autocomplete="name"')}
 {field("email", t("E-mail address", "Adresse e-mail"), "email", extra='autocomplete="email" inputmode="email"', hint=t("Your confirmation is sent here.", "Votre confirmation est envoyée à cette adresse."))}
 {field("phone", t("WhatsApp number", "Numéro WhatsApp"), "tel", extra='autocomplete="tel" inputmode="tel"', hint=t("With your country code.", "Avec l’indicatif du pays."))}
 {field("country", t("Country of residence", "Pays de résidence"), extra='autocomplete="country-name"')}
+{field("highest_degree", t("Your highest degree", "Votre diplôme le plus élevé"), "select", options=degrees)}
+{field("profession", t("Your profession", "Votre profession"), extra='autocomplete="organization-title"', hint=t("For example: nurse, pharmacist, physician, researcher.", "Par exemple : infirmier, pharmacien, médecin, chercheur."))}
 {field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels)}
-{field("learning_goal", t("Main goal", "Objectif principal"), "select", required=False, options=goals)}
-{field("motivation", t("Anything you want to tell us", "Un mot pour nous"), "textarea", required=False, full=True)}
-</div>
-<div class="part full" role="group" aria-labelledby="part-2">
-<h3 class="part-title" id="part-2"><span class="n" aria-hidden="true">2</span>{t("Your documents", "Vos documents")}</h3>
-{field("id_document", t("Your ID document", "Votre pièce d’identité"), "file", full=True, hint=docs_hint)}
-{field("diploma", t("Your latest diploma", "Votre dernier diplôme"), "file", required=False, full=True, hint=docs_hint + " " + t("Leave empty if you do not have one yet.", "Laissez vide si vous n’en avez pas encore."))}
+{field("motivation", t("Motivation letter", "Lettre de motivation"), "textarea", full=True, maxlength=3000, hint=t("Why this program, and what you want to do with it. 50 to 3,000 characters.", "Pourquoi ce programme, et ce que vous voulez en faire. De 50 à 3 000 caractères."))}
+<div class="field full" data-for="phd"><label for="research_summary">{t("Your research project, in brief", "Votre projet de recherche, en bref")} <small>({t("PhD only", "PhD uniquement")})</small></label><textarea id="research_summary" name="research_summary" maxlength="3000"></textarea><small>{t("The question you want to study and why it matters. 50 to 3,000 characters.", "La question que vous voulez étudier et pourquoi elle compte. De 50 à 3 000 caractères.")}</small></div>
 </div>
 <div class="part full" role="group" aria-labelledby="part-3">
-<h3 class="part-title" id="part-3"><span class="n" aria-hidden="true">3</span>{t("Application fee", "Frais de candidature")}</h3>
+<h3 class="part-title" id="part-3"><span class="n" aria-hidden="true">3</span>{t("Your documents", "Vos documents")}</h3>
+{field("cv", t("Your up-to-date CV", "Votre curriculum vitae (CV) à jour"), "file", full=True, hint=docs_hint)}
+{field("diplomas", t("Copies of your diplomas", "Copies de vos diplômes"), "file", full=True, hint=multi_hint)}
+{field("transcripts", t("Copies of your transcripts", "Copies de vos relevés de notes"), "file", full=True, hint=multi_hint)}
+{field("other_documents", t("Any other relevant document", "Tout autre document pertinent"), "file", full=True, required=False, hint=t("Certificates, training certificates, professional certificates, or anything else related to the program you apply to. One file, JPG, PNG or PDF, up to 3 MB.", "Certificats, attestations de formation, attestations professionnelles ou tout autre document en rapport avec la formation demandée. Un seul fichier, JPG, PNG ou PDF, 3 Mo maximum."))}
+<p class="full data">{t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.")}</p>
+<p class="full prep-note">{committee_note()}</p>
+</div>
+<div class="part full" role="group" aria-labelledby="part-4">
+<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>{t("Application fee", "Frais de candidature")}</h3>
 <dl class="facts full" style="margin-top:0">
 <div><dt>{t("Amount", "Montant")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
 <div><dt>{t("How", "Comment")}</dt><dd>{t("When you send this form, your documents reach our team and you go to a secure Stripe page to pay. Card details are entered there, not on this website.", "Quand vous envoyez ce formulaire, vos documents parviennent à notre équipe et vous passez sur une page sécurisée Stripe pour payer. Les données de carte y sont saisies, pas sur ce site.")}</dd></div>
@@ -269,74 +342,89 @@ def register_form():
 </div>'''
 
 
+def apply_page():
+    need = [t("Your up-to-date curriculum vitae (CV)", "Votre curriculum vitae (CV) à jour"),
+            t("Copies of your diplomas", "Les copies de vos diplômes"),
+            t("Copies of your transcripts", "Les copies de vos relevés de notes"),
+            t("Any other relevant document related to the program (certificates, training certificates, professional certificates, etc.)", "Tout autre document pertinent en rapport avec la formation demandée (certificats, attestations de formation, attestations professionnelles, etc.)"),
+            t("A motivation letter, written in the form", "Une lettre de motivation, rédigée dans le formulaire"),
+            t("For the PhD: a short summary of your research project", "Pour le PhD : un court résumé de votre projet de recherche"),
+            t("The USD 20 application fee, on a secure Stripe page", "Les frais de candidature de 20 $ US, sur une page sécurisée Stripe")]
+    items = "".join(f"<li>{x}</li>" for x in need)
+    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Apply to <em>your program.</em>", "Candidatez à <em>votre programme.</em>")}</h1>
+<p class="lead">{t("Master of Global Public Health or PhD in Health Sciences. One application: your program, your documents, the application fee.", "Master of Global Public Health ou PhD in Health Sciences. Une seule candidature : votre programme, vos documents, les frais de candidature.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+<section class="sec mist" id="register"><div class="wrap split top-align apply-split">
+<div><h2>{t("What you <em>need.</em>", "Ce qu’il vous <em>faut.</em>")}</h2>
+<ul class="marks">{items}</ul>
+<p class="prep-note">{committee_note()}</p>
+<p><a class="more" href="/admissions.html#process">{t("The seven steps of admission", "Les sept étapes de l’admission (en anglais)")}<i></i></a></p>
+<p>{t("Prefer to talk first?", "Vous préférez d’abord échanger ?")} <a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></p></div>
+{register_form()}
+</div></section>'''
+    return page("apply.html",
+                t("Apply: Master of Global Public Health or PhD in Health Sciences | AmeriBridge", "Candidater au Master of Global Public Health ou au PhD in Health Sciences | AmeriBridge"),
+                t("Apply online to the Master of Global Public Health or the PhD in Health Sciences: your documents and the USD 20 application fee in one process.",
+                  "Candidatez en ligne au Master of Global Public Health ou au PhD in Health Sciences : vos documents et les frais de candidature de 20 $ US en un seul parcours."),
+                body, "apply")
+
+
 def english_program():
+    """La préparation en anglais : étape 1 du parcours vers le Master ou le PhD, jamais une offre à part."""
     head_photo = layered("smile", t("A smiling woman with glasses using her phone", "Une femme à lunettes souriante, son téléphone en main"),
                          ((-60, 790), 0, [("L", 760), ("A", -90), ("L", 800)]))
     head_photo = head_photo.replace(' loading="lazy"', '')
     goals = [
-        (t("Speak", "Parler"), t("Take part in conversations and present your ideas with more confidence.", "Participer aux échanges et présenter vos idées avec plus d’assurance.")),
-        (t("Understand", "Comprendre"), t("Follow spoken English in classes, meetings and media.", "Suivre l’anglais parlé en cours, en réunion et dans les médias.")),
-        (t("Read and write", "Lire et écrire"), t("Work with texts and write clearly for study and work.", "Travailler des textes et écrire clairement pour les études et le travail.")),
+        (t("Speak", "Parler"), t("Take part in academic discussions and present your work with more confidence.", "Participer aux échanges académiques et présenter vos travaux avec plus d’assurance.")),
+        (t("Understand", "Comprendre"), t("Follow spoken English in classes, meetings and scientific talks.", "Suivre l’anglais parlé en cours, en réunion et dans les présentations scientifiques.")),
+        (t("Read and write", "Lire et écrire"), t("Work with academic texts and write reports and proposals clearly.", "Travailler des textes académiques et rédiger clairement rapports et propositions.")),
     ]
     pillars = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in goals)
     body = f'''<header class="pagehead with-photo"><div class="wrap split">
-<div class="text"><h1>{t("Learn English online. <em>Start January 18.</em>", "Apprenez l’anglais en ligne. <em>Rentrée le 18 janvier.</em>")}</h1>
-<p class="lead">{t("The AmeriBridge English Language Program welcomes all levels. Apply now: you send your documents and pay the application fee in one go.", "Le programme de langue anglaise AmeriBridge accueille tous les niveaux. Candidatez maintenant : vous envoyez vos documents et réglez les frais de candidature en une fois.")}</p>
-<div class="actions"><a class="btn" href="#register">{t("Apply", "Candidater")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
+<div class="text"><h1>{t("English preparation. <em>Step 1 of your path.</em>", "Préparation en anglais. <em>Étape 1 de votre parcours.</em>")}</h1>
+<p class="lead">{t("Your Master’s or PhD is taught in English. From January 18, 2027, you prepare the academic and medical English you will study in.", "Votre Master ou votre PhD est enseigné en anglais. Dès le 18 janvier 2027, vous préparez l’anglais académique et médical dans lequel vous étudierez.")}</p>
+<div class="actions"><a class="btn" href="{register_url()}">{t("Apply to a program", "Candidater à un programme")}</a><a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
 {head_photo}</div></header>
 
 <section class="sec"><div class="wrap split top-align">
 <div class="reveal"><h2>{t("The essentials", "L’essentiel")}</h2>
-<p class="lead">{t("For students, graduates and working people who want English that serves their plans.", "Pour les étudiants, diplômés et actifs qui veulent un anglais au service de leurs projets.")}</p>
-<p>{t("The two advanced courses also build medical vocabulary, for health staff, researchers and administrators.", "Les deux cours avancés développent aussi le vocabulaire médical, pour les soignants, chercheurs et administrateurs.")}</p></div>
-<dl class="facts reveal" style="margin-top:0">
-<div><dt>{t("What", "Formation")}</dt><dd>{t("English Language Program", "Programme de langue anglaise")}</dd></div>
-<div><dt>{t("Starts", "Rentrée")}</dt><dd>{t("January 18, 2027", "18 janvier 2027")}</dd></div>
-<div><dt>{t("Levels", "Niveaux")}</dt><dd>{t("All levels, beginner to advanced", "Tous niveaux, du débutant à l’avancé")}</dd></div>
-<div><dt>{t("Format", "Format")}</dt><dd>{t("Online program", "Programme en ligne")}</dd></div>
-<div><dt>{t("Application fee", "Candidature")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
-<div><dt>{t("Tuition", "Tarif")}</dt><dd>{t("Not published yet; given to you before you pay it", "Pas encore publié ; communiqué avant que vous le payiez")}</dd></div>
-</dl></div></section>
+<p class="lead">{t("The preparation is part of your path to a program. You apply to the Master of Global Public Health or the PhD in Health Sciences, not to the preparation alone.", "La préparation fait partie de votre parcours vers un programme. Vous candidatez au Master of Global Public Health ou au PhD in Health Sciences, pas à la préparation seule.")}</p>
+<p>{t("For the PhD, Advanced English 2 and 3 are core courses for non-native English speakers without a graduate degree in English.", "Pour le PhD, Advanced English 2 et 3 font partie des cours obligatoires pour les non-anglophones sans diplôme de troisième cycle en anglais.")}</p></div>
+<div class="reveal">{prep_facts()}</div></div></section>
 
 <section class="sec mist"><div class="wrap">
 <div class="split"><div class="reveal"><h2>{t("What you will <em>work on.</em>", "Ce que vous allez <em>travailler.</em>")}</h2>
-<p class="lead">{t("Practice built around real situations: guided activities, speaking exercises, reading and writing, with instructor feedback.", "Une pratique tournée vers des situations réelles : activités guidées, expression orale, lecture et écriture, avec les retours de l’enseignant.")}</p></div>
+<p class="lead">{t("General and medical vocabulary, speaking and writing for study and research, with instructor feedback.", "Vocabulaire général et médical, expression orale et écrite pour les études et la recherche, avec les retours de l’enseignant.")}</p></div>
 {photo("speaker", (800, 1600), t("A woman presenting with confidence in front of a whiteboard", "Une femme qui présente avec assurance devant un tableau"))}</div>
 <ul class="pillars reveal">{pillars}</ul></div></section>
 
-<section class="sec"><div class="wrap"><h2 class="reveal">{t("Choose your <em>level.</em>", "Choisissez votre <em>niveau.</em>")}</h2>
-<div class="reveal">{courses()}</div></div></section>
+<section class="sec"><div class="wrap"><h2 class="reveal">{t("The <em>courses.</em>", "Les <em>cours.</em>")}</h2>
+<div class="reveal">{prep_courses()}</div></div></section>
+
+{path_section()}
 
 {steps_section()}
 
-<section class="sec mist" id="register"><div class="wrap split top-align">
-<div><h2>{t("Apply <em>for January.</em>", "Candidatez <em>pour janvier.</em>")}</h2>
-<p class="lead">{t("One form, your ID, one payment. No separate steps.", "Un formulaire, votre pièce d’identité, un paiement. Sans étapes séparées.")}</p>
-<ul class="marks"><li>{t("Your details", "Vos informations")}</li><li>{t("Your ID document, and your latest diploma if you have one", "Votre pièce d’identité, et votre dernier diplôme si vous en avez un")}</li><li>{t("The USD 20 application fee, on a secure Stripe page", "Les frais de candidature de 20 $ US, sur une page sécurisée Stripe")}</li><li>{t("An automatic e-mail confirming your application", "Un e-mail automatique qui confirme votre candidature")}</li></ul>
-<p>{t("Prefer to talk first?", "Vous préférez d’abord échanger ?")} <a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></p></div>
-{register_form()}
-</div></section>
-
-{faq_section()}'''
+{faq_section()}
+{final_cta()}'''
     return page("english-program.html",
-                t("English Language Program — online, all levels, January 18, 2027 | AmeriBridge", "Programme d’anglais en ligne, tous niveaux — 18 janvier 2027 | AmeriBridge"),
-                t("Learn English online with AmeriBridge University. All levels. Session starts January 18, 2027. Apply now.",
-                  "Apprenez l’anglais en ligne avec AmeriBridge University. Tous niveaux. Rentrée le 18 janvier 2027. Candidatez maintenant."),
+                t("English preparation for the Master’s and PhD, from January 18, 2027 | AmeriBridge", "Préparation en anglais pour le Master et le PhD, dès le 18 janvier 2027 | AmeriBridge"),
+                t("The first step of your path to the Master of Global Public Health or the PhD in Health Sciences: academic and medical English, online, from January 18, 2027.",
+                  "La première étape de votre parcours vers le Master of Global Public Health ou le PhD in Health Sciences : anglais académique et médical, en ligne, dès le 18 janvier 2027."),
                 body, "english-program")
 
 
 def application_received():
     """Page où Stripe ramène le candidat une fois le paiement effectué."""
-    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>received.</em>", "Dossier <em>reçu.</em>")}</h1>
-<p class="lead">{t("Thank you for applying to the AmeriBridge English Program.", "Merci d’avoir candidaté au programme d’anglais AmeriBridge.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>received.</em>", "Candidature <em>reçue.</em>")}</h1>
+<p class="lead">{t("Thank you for applying to AmeriBridge University.", "Merci d’avoir candidaté à AmeriBridge University.")}</p><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec"><div class="wrap split top-align">
 <div class="reveal"><h2>{t("Your <em>confirmation.</em>", "Votre <em>confirmation.</em>")}</h2>
 <p class="lead" id="ref-line" hidden>{t("Your reference:", "Votre référence :")} <strong id="ref"></strong></p>
 <p>{t("You receive an automatic e-mail confirming your application. If you do not see it, check your spam folder, then write to us with your reference.", "Vous recevez un e-mail automatique qui confirme votre candidature. Si vous ne le voyez pas, regardez dans vos courriers indésirables, puis écrivez-nous en indiquant votre référence.")}</p></div>
 <div class="reveal"><h2>{t("What happens <em>next.</em>", "La <em>suite.</em>")}</h2>
-<p>{t("Our team reviews your application and contacts you by e-mail, phone or WhatsApp. Tuition and its payment terms are given to you before you pay any tuition. The application fee is non-refundable and is not an admission.", "Notre équipe examine votre candidature et vous contacte par e-mail, téléphone ou WhatsApp. Le tarif de la formation et ses modalités vous sont communiqués avant tout paiement de la formation. Les frais de candidature sont non remboursables et ne valent pas admission.")}</p>
+<p>{t("The Admissions Committee evaluates your application. It may invite you to an interview or ask for other documents. Admission is confirmed by an official letter. The application fee is non-refundable and is not an admission.", "Le comité d’admission évalue votre dossier. Il peut vous inviter à un entretien ou vous demander d’autres documents. L’admission est confirmée par une lettre officielle. Les frais de candidature sont non remboursables et ne valent pas admission.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a><a class="btn dark" href="{url("index.html")}">{t("Back to the home page", "Retour à l’accueil")}</a></div></div>
 </div></section>'''
-    return page("application-received.html", t("Application received | AmeriBridge University", "Dossier reçu | AmeriBridge University"),
-                t("Your application to the AmeriBridge English Program has been received.", "Votre candidature au programme d’anglais AmeriBridge a été reçue."),
+    return page("application-received.html", t("Application received | AmeriBridge University", "Candidature reçue | AmeriBridge University"),
+                t("Your application to AmeriBridge University has been received.", "Votre candidature à AmeriBridge University a été reçue."),
                 body, "application", preload='<meta name="robots" content="noindex">')

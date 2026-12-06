@@ -12,7 +12,7 @@ const wantsPage = (request) => (request.headers.get("accept") || "").includes("t
 export function createHandlers({ env = process.env, fetchImpl = fetch, now = () => Date.now() } = {}) {
   const fail = (request, cfg, status, code, fields) => {
     if (wantsPage(request)) {
-      return new Response(null, { status: 303, headers: { location: `${cfg.siteUrl}/english-program.html?apply=${code}#register` } });
+      return new Response(null, { status: 303, headers: { location: `${cfg.siteUrl}/apply.html?apply=${code}` } });
     }
     return json(status, { error: code, ...(fields ? { fields } : {}) });
   };
@@ -34,16 +34,15 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     if (Object.keys(errors).length) return fail(request, cfg, 422, "invalid_fields", errors);
 
     const ref = newReference();
-    const hasDiploma = docs.files.some((f) => f.field === "diploma");
     let session;
     try {
-      session = await createCheckoutSession({ cfg, fetchImpl, ref, data, hasDiploma });
+      session = await createCheckoutSession({ cfg, fetchImpl, ref, data });
     } catch (err) {
       console.error("apply: Stripe", ref, err.message);
       return fail(request, cfg, 502, "payment_unavailable");
     }
     const attachments = docs.files.map((f) => {
-      const name = `${ref}-${f.field === "id_document" ? "id-document" : "diploma"}.${f.ext}`;
+      const name = `${ref}-${f.label}.${f.ext}`;
       return { filename: name, content: Buffer.from(f.bytes).toString("base64"), name };
     });
     try {
@@ -81,7 +80,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     const ref = meta.ref;
     const email = session.customer_details?.email || session.customer_email || meta.email;
     try {
-      const student = studentConfirmation({ ref, name: meta.full_name, language: meta.language, diploma: meta.diploma === "yes" });
+      const student = studentConfirmation({ ref, name: meta.full_name, language: meta.language, program: meta.program });
       await sendMail({ cfg, fetchImpl, key: `confirm-${ref}`, to: email, replyTo: cfg.admissionsEmail, ...student });
       const team = adminPaid({ ref, meta, amount: session.amount_total, sessionId: session.id, mode: event.livemode ? "live" : "test" });
       await sendMail({ cfg, fetchImpl, key: `paid-${ref}`, to: cfg.admissionsEmail, replyTo: email, ...team });

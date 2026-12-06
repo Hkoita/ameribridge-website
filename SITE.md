@@ -17,8 +17,8 @@ python3 src/art.py       # images (lit ../_STUDIO en lecture seule ; Pillow requ
 - Contact : Formspree (intégration existante). Anti-spam par champ piège.
 - « Register your interest » sur les formations non ouvertes : même adresse Formspree, champ `application_type = Register interest`, nom de la formation dans `program`. Ce n'est pas une candidature et rien n'est envoyé automatiquement à la personne.
 - Liens WhatsApp, téléphone, e-mail.
-- **Candidature en ligne (programme d'anglais) : un seul parcours.** Formulaire, pièce d'identité (obligatoire), dernier diplôme (facultatif), puis paiement des frais (20 $ US, non remboursables) sur la page Stripe, puis e-mail automatique de confirmation. Le code est dans `api/` et `server/` (voir « Candidature en ligne » ci-dessous). **Il ne fonctionne qu'une fois les réglages ci-dessous faits** ; sans eux `/api/apply` répond « indisponible » et le formulaire le dit au candidat.
-- Anglais complet ; français sur l'accueil et le programme d'anglais.
+- **Candidature en ligne (`/apply.html`, EN et FR) : un seul parcours.** Choix du programme (`?program=mgph` ou `?program=phd` le présélectionne), informations, diplôme le plus élevé, profession, lettre de motivation, résumé du projet de recherche (PhD seulement), CV à jour, copies des diplômes et des relevés de notes (obligatoires), tout autre document pertinent (facultatif), 4 Mo au total, puis paiement des frais (20 $ US, non remboursables) sur la page Stripe, puis e-mail automatique de confirmation qui nomme le programme. Processus d'admission affiché : les 7 étapes officielles (page Admissions, `#process`). Frais (`#tuition`) et calendrier académique (`#calendar`) tirés de `Tuition_Final.docx` et du document programmes. Le code est dans `api/` et `server/` (voir « Candidature en ligne » ci-dessous). **Il ne fonctionne qu'une fois les réglages ci-dessous faits** ; sans eux `/api/apply` répond « indisponible » et le formulaire le dit au candidat.
+- Anglais complet ; français sur l'accueil, la préparation en anglais, la candidature et la page de confirmation.
 
 ## Candidature en ligne
 Fonctionnement :
@@ -39,7 +39,7 @@ Réglages à faire dans Vercel (Project Settings, Environment Variables), jamais
 Contrôles : `npm test` (14 essais, Stripe et Resend simulés) ; `node tests/dev-server.mjs` lance le site en local avec Stripe et Resend simulés pour essayer le parcours complet sans rien envoyer ni payer.
 Une fois le parcours en service, désactiver l'ancien lien de paiement Stripe (il permettrait de payer sans déposer de documents).
 
-- Anglais complet ; français sur l'accueil et le programme d'anglais.
+- Anglais complet ; français sur l'accueil, la préparation en anglais, la candidature et la page de confirmation.
 
 ## Événements prêts à mesurer (`window.dataLayer`)
 `view_program`, `whatsapp_click`, `register_click`, `apply_start`, `apply_submit` (envoi du dossier, avant le paiement), `apply_received` (retour de la page de paiement), `contact_start`, `contact_submit`, `interest_start`, `interest_submit`.

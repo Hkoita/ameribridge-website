@@ -8,11 +8,14 @@ SITE_URL = "https://www.ameribridge-univ.org"
 PHONE = "+1 (302) 293-7499"
 TEL = "+13022937499"
 EMAIL = "contact@ameribridge-univ.org"
-ADDRESS = ["1201 North Market Street", "Suite 111", "Wilmington, DE 19801", "United States"]
+ADDRESS = ["1201 North Market Street", "Suite 111-P25", "Wilmington, DE 19801", "United States"]
 FORM_URL = "https://formspree.io/f/xaqgkpjw"
 
 LANG = "en"
-FR_PAGES = {"index.html", "english-program.html"}
+FR_PAGES = {"index.html", "english-program.html", "apply.html"}
+
+# Programmes ouverts à la candidature (code envoyé au serveur, page du programme).
+PROGRAM_CODES = {"mgph": "master-global-public-health", "phd": "phd-health-sciences"}
 
 
 def set_lang(code):
@@ -31,14 +34,15 @@ def url(page, anchor=""):
     return target + (f"#{anchor}" if anchor else "")
 
 
-def register_url():
-    return url("english-program.html", "register")
+def register_url(program=""):
+    """Page de candidature ; le programme peut y être déjà choisi."""
+    return url("apply.html") + (f"?program={program}" if program else "")
 
 
 def wa_url(text=None):
     from urllib.parse import quote
-    text = text or t("Hello, I would like information about the English Program (January 18, 2027).",
-                     "Bonjour, je souhaite des informations sur le programme d’anglais (18 janvier 2027).")
+    text = text or t("Hello, I would like information about the Master of Global Public Health or the PhD in Health Sciences.",
+                     "Bonjour, je souhaite des informations sur le Master of Global Public Health ou le PhD in Health Sciences.")
     return f"https://wa.me/{TEL.lstrip('+')}?text={quote(text)}"
 
 
@@ -126,10 +130,20 @@ def illustration_note():
 
 
 # ---------------------------------------------------------------- académique
-def avail(open_=False):
-    """Indicateur de disponibilité. Seul le programme d'anglais est ouvert."""
-    if open_:
+def avail(state=False):
+    """Indicateur de disponibilité.
+
+    True : candidatures ouvertes (Master of Global Public Health, PhD) ;
+    "prep" : cours de la préparation en anglais, étape 1 du parcours ;
+    "partial" : catégorie dont un seul programme est ouvert ;
+    False : Coming Soon.
+    """
+    if state is True:
         return f'<span class="avail open">{t("Open for applications", "Candidatures ouvertes")}</span>'
+    if state == "prep":
+        return f'<span class="avail prep">{t("Step 1 · from January 18, 2027", "Étape 1 · dès le 18 janvier 2027")}</span>'
+    if state == "partial":
+        return f'<span class="avail open">{t("Global Public Health: open", "Santé publique mondiale : ouvert")}</span>'
     return f'<span class="avail">{t("Coming Soon", "Bientôt")}</span>'
 
 
@@ -172,10 +186,46 @@ def program_card(slug, cls="", heading="h3"):
             f'<p>{p["hook"]}</p></div></article>')
 
 
+# ---------------------------------------------------------------- parcours
+# Le virage final de la voie : SVG à taille fixe (160 × 160), aligné sur la bande CSS (u = 2 px).
+PATH_TURN = ((0, 150), 0, [("L", 40), ("A", -90), ("L", 24)])
+
+
+def path_steps(program=None):
+    """Les quatre étapes du parcours. program : None (les deux), "mgph" ou "phd"."""
+    join = {None: t("Master’s and PhD: June 18, 2027", "Master et PhD : 18 juin 2027"),
+            "mgph": t("June 18, 2027", "18 juin 2027"),
+            "phd": t("June 18, 2027", "18 juin 2027")}[program]
+    which = {None: t("Master of Global Public Health or PhD in Health Sciences.", "Master of Global Public Health ou PhD in Health Sciences."),
+             "mgph": t("The Master of Global Public Health. You apply online.", "Le Master of Global Public Health. Vous candidatez en ligne."),
+             "phd": t("The PhD in Health Sciences. You apply online.", "Le PhD in Health Sciences. Vous candidatez en ligne.")}[program]
+    return [
+        (t("Now", "Dès maintenant"), t("Choose your program", "Choisir son programme"), which),
+        (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("Prepare your English", "Préparer son anglais"),
+         t("Academic and medical English, online, as the first step of your path.", "Anglais académique et médical, en ligne : la première étape de votre parcours.")),
+        (t("January to June 2027", "De janvier à juin 2027"), t("Build your skills", "Développer ses compétences"),
+         t("Speaking, academic writing, reports and presentations, in the language of your program.", "Prise de parole, écriture académique, rapports et présentations, dans la langue de votre programme.")),
+        (join, t("Join your university program", "Intégrer son programme universitaire"),
+         t("You join your program once its admission requirements are met.", "Vous intégrez votre programme une fois ses conditions d’admission remplies.")),
+    ]
+
+
+def path_section(program=None, anchor="path", shade="navy"):
+    """Le parcours en quatre étapes sur la Double Voie : une bande horizontale qui se relève à la fin."""
+    items = "".join(f'<li><p class="when">{when}</p><h3>{title}</h3><p>{text}</p></li>' for when, title, text in path_steps(program))
+    turn = lanes((160, 160), PATH_TURN, 2, 48, "path-turn", "xMinYMin meet")
+    return f'''<section class="sec {shade} path-sec" id="{anchor}"><div class="wrap">
+<div class="path-head reveal"><h2>{t("Your path, <em>step by step.</em>", "Votre parcours, <em>étape par étape.</em>")}</h2>
+<p class="lead">{t("English is the starting point. Your university program is the destination.", "L’anglais est le point de départ. Votre programme universitaire est la destination.")}</p></div>
+<div class="path reveal"><span class="path-track" aria-hidden="true">{turn}</span><ol>{items}</ol></div>
+<p class="path-note">{t("Admission to the Master’s or the PhD is decided by the admissions committee. The preparation does not guarantee admission.", "L’admission au Master ou au PhD est décidée par le comité d’admission. La préparation ne garantit pas l’admission.")}</p>
+</div></section>'''
+
+
 # ---------------------------------------------------------------- gabarit
 NAV = [("about.html", "About", "À propos"),
        ("academics", "Academics", "Formations"),
-       ("english-program.html", "English Program", "Programme d’anglais"),
+       ("english-program.html", "English Preparation", "Préparation en anglais"),
        ("admissions.html", "Admissions", "Admissions"),
        ("contact.html", "Contact", "Contact")]
 ACADEMIC_PAGES = {"programs.html"} | {c["page"] for c in catalog.CATEGORIES if c["key"] != "english"} | {f"{s}.html" for s in catalog.BY_SLUG}
@@ -196,8 +246,7 @@ def mega_menu(page):
         elif key == "doctoral":
             items = item(url(catalog.PHD["slug"] + ".html"), catalog.PHD["name"])
         else:
-            items = (item(url("english-program.html"), t("Program overview", "Présentation"))
-                     + item(register_url(), t("Apply", "Candidater"))
+            items = (item(url("english-program.html"), t("How the preparation works", "La préparation"))
                      + "".join(item(url(p["slug"] + ".html"), p["name"]) for p in catalog.CERTIFICATES if p["group"] == "english"))
         columns.append(
             f'<div class="mega-col mega-{key}"><a class="mega-head" href="{url(c["page"])}">'
@@ -207,11 +256,8 @@ def mega_menu(page):
     return f'<div class="mega" id="mega"><div class="mega-grid">{"".join(columns)}</div><div class="mega-foot">{note}</div></div>'
 
 
-def cta_label(page):
-    """Hors du programme d’anglais, le bouton permanent dit à quoi l’on candidate."""
-    course = catalog.BY_SLUG.get(page.removesuffix(".html"), {})
-    if page in ACADEMIC_PAGES and not course.get("open"):
-        return t("Apply for English", "Candidater en anglais")
+def cta_label(page=""):
+    """Le bouton permanent mène à la candidature au Master ou au PhD."""
     return t("Apply", "Candidater")
 
 
@@ -238,7 +284,7 @@ def header(page):
     switch = (f'<a class="lang" href="{href}" hreflang="{other}" lang="{other}">'
               f'{"Français" if other == "fr" else "English"}</a>')
     return f'''<a class="skip" href="#main">{t("Skip to content", "Aller au contenu")}</a>
-<div class="announce"><a href="{register_url()}"><span class="long">{t("English Program · next session January 18, 2027", "Programme d’anglais · rentrée le 18 janvier 2027")}</span><span class="short">{t("English · January 18, 2027", "Anglais · 18 janvier 2027")}</span> <u>{t("Apply", "Candidater")}</u></a></div>
+<div class="announce"><a href="{register_url()}"><span class="long">{t("Master of Global Public Health · PhD in Health Sciences · applications open", "Master of Global Public Health · PhD in Health Sciences · candidatures ouvertes")}</span><span class="short">{t("Master · PhD · applications open", "Master · PhD · candidatures ouvertes")}</span> <u>{t("Apply", "Candidater")}</u></a></div>
 <header class="top"><div class="wrap">
 <a class="brand" href="{url("index.html")}"><img src="/assets/img/logo-white.svg" width="172" height="46" alt="AmeriBridge University — {t("home", "accueil")}"></a>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="{t("Menu", "Menu")}"><span></span><span></span><span></span></button>
@@ -265,7 +311,7 @@ def footer(page=""):
 <li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul>
 <address>{"<br>".join(ADDRESS)}</address></div>
 </div>
-<div class="base"><p>© 2026 AmeriBridge University</p><p>{illustration_note()} {t("The people shown are not AmeriBridge students or staff.", "Les personnes montrées ne sont ni étudiantes ni employées d’AmeriBridge.")} <a href="/photo-credits.html">{t("Photo credits", "Crédits photo (en anglais)")}</a></p></div>
+<div class="base"><p>© 2026 AmeriBridge University</p></div>
 </div></footer>
 <div class="dock"><a class="btn reg" href="{register_url()}">{cta_label(page)}</a><a class="float" href="{wa_url()}" rel="noopener" aria-label="{t("Write to us on WhatsApp", "Écrivez-nous sur WhatsApp")}">{wa_icon()}</a></div>'''
 
@@ -313,7 +359,7 @@ def page(name, title, description, body, key="", preload=""):
 
 
 # ---------------------------------------------------------------- formulaires
-def field(name, label, kind="text", required=True, full=False, extra="", hint="", options=None):
+def field(name, label, kind="text", required=True, full=False, extra="", hint="", options=None, maxlength=1000):
     req = " required" if required else ""
     optional = "" if required else f' <small>({t("optional", "facultatif")})</small>'
     cls = "field full" if full else "field"
@@ -324,7 +370,7 @@ def field(name, label, kind="text", required=True, full=False, extra="", hint=""
     elif kind == "file":
         control = f'<input id="{name}" name="{name}" type="file" accept="image/jpeg,image/png,application/pdf"{req} {extra}>'
     elif kind == "textarea":
-        control = f'<textarea id="{name}" name="{name}" maxlength="1000"{req} {extra}></textarea>'
+        control = f'<textarea id="{name}" name="{name}" maxlength="{maxlength}"{req} {extra}></textarea>'
     else:
         control = f'<input id="{name}" name="{name}" type="{kind}"{req} {extra}>'
     note = f"<small>{hint}</small>" if hint else ""

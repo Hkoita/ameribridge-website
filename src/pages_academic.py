@@ -105,7 +105,7 @@ def interest_form(choices, heading, intro):
 <div class="done" id="interest-done" tabindex="-1" hidden role="status">
 <h3>We have noted your interest.</h3>
 <p>This is not an application, and no payment is due. Our team can write to you about the program.</p>
-<div class="actions"><a class="btn" href="{url("english-program.html")}">See the English Program</a></div></div>
+<div class="actions"><a class="btn" href="{url("programs.html", "open")}">See the open programs</a></div></div>
 </div></div></section>'''
 
 
@@ -123,10 +123,13 @@ def related(slug):
     return f'<section class="sec"><div class="wrap"><h2 class="reveal">{heading}</h2><div class="pgrid">{cards}</div></div></section>'
 
 
-def program_actions(open_):
-    if open_:
-        return (f'<a class="btn" href="{register_url()}">Apply now</a>'
-                f'<a class="btn ghost" href="{url("admissions.html", "overview")}">View admission details</a>')
+def program_actions(open_, code=""):
+    if open_ is True:
+        return (f'<a class="btn" href="{register_url(code)}">Apply now</a>'
+                '<a class="btn ghost" href="#path">See your path</a>')
+    if open_ == "prep":
+        return (f'<a class="btn" href="{register_url()}">Apply to a program</a>'
+                f'<a class="btn ghost" href="{url("english-program.html")}">About the preparation</a>')
     return ('<a class="btn" href="#interest">Register your interest</a>'
             '<a class="btn ghost" href="#curriculum">Explore curriculum</a>')
 
@@ -134,9 +137,9 @@ def program_actions(open_):
 def program_page(slug):
     p = catalog.BY_SLUG[slug]
     category = catalog.category_of(slug)
-    open_ = bool(p.get("open"))
+    open_ = p.get("open") or False
     name = e(p["name"])
-    body = hero(p["name"], name, p["hook"], p["photo"], p["alt"], program_actions(open_), avail(open_),
+    body = hero(p["name"], name, p["hook"], p["photo"], p["alt"], program_actions(open_, p.get("code", "")), avail(open_),
                 "full" if category == "masters" else "split")
 
     if category == "certificate":
@@ -147,6 +150,8 @@ def program_page(slug):
     else:
         facts = p["facts"]
     body += keys(facts)
+    if open_ is True:
+        body += path_section(p["code"])
 
     audience = ""
     if p.get("audience"):
@@ -185,7 +190,7 @@ def program_page(slug):
 
     # Admission, et débouchés quand les documents en parlent
     if category == "doctoral":
-        entry = ('<p class="lead">A master’s degree in a relevant health science field is required.</p>'
+        entry = ('<p class="lead">A master’s degree in a relevant health science field, a Doctor of Medicine (MD) or a Doctor of Pharmacy (PharmD) is required.</p>'
                  f'<p>The application also includes a research proposal. <a href="/admissions.html#requirements">Full PhD prerequisites</a></p>')
     else:
         entry = marks(ADMISSION_LIST) + '<p><a href="/admissions.html#requirements">All admission requirements</a></p>'
@@ -193,18 +198,24 @@ def program_page(slug):
     body += f'''<section class="sec white" id="admission"><div class="wrap {"split top-align" if outlook else ""}">
 <div class="reveal"><h2>Admission.</h2>{entry}</div>{outlook}</div></section>'''
 
-    if open_:
+    if open_ is True:
+        start = f'The program starts on {p["start"]}.' if p.get("start") else "The program start date will be announced."
         body += f'''<section class="sec deep"><div class="wrap split">
 <div class="reveal"><h2>Open for <em class="nowrap">applications.</em></h2></div>
-<div class="reveal"><p class="lead">This course belongs to the English Language Program. Next session: January 18, 2027.</p>
-<div class="actions"><a class="btn" href="{register_url()}">Apply now</a></div></div></div></section>'''
+<div class="reveal"><p class="lead">Your path begins with English preparation on January 18, 2027. {start}</p>
+<div class="actions"><a class="btn" href="{register_url(p["code"])}">Apply now</a><a class="more" href="/admissions.html#process">The seven steps of admission<i></i></a></div></div></div></section>'''
+    elif open_ == "prep":
+        body += f'''<section class="sec deep"><div class="wrap split">
+<div class="reveal"><h2>Part of your <em class="nowrap">path.</em></h2></div>
+<div class="reveal"><p class="lead">This course is part of the English preparation that starts January 18, 2027, the first step toward the Master of Global Public Health or the PhD in Health Sciences.</p>
+<div class="actions"><a class="btn" href="{register_url()}">Apply to a program</a></div></div></div></section>'''
     else:
         body += interest_form([p["name"]], "Coming <em>Soon.</em>",
                               "This program is not open for applications yet. Details may be refined before it opens.")
     body += related(slug)
     if not open_:
         body += english_callout()
-    state = "Open for applications." if open_ else "Coming soon."
+    state = {True: "Open for applications.", "prep": "Part of the English preparation, from January 18, 2027."}.get(open_, "Coming soon.")
     return page(f"{slug}.html", f'{p["name"]} | AmeriBridge University',
                 f'{p["name"]} at AmeriBridge University. {p["hook"]} {state}'[:158], body, "program")
 
@@ -229,7 +240,7 @@ def certificate_page():
     jump = "".join(f'<li><a class="more" href="#{k}">{label}<i></i></a></li>' for k, label, _ in catalog.TOPIC_GROUPS)
     body += f'''<section class="sec" id="courses"><div class="wrap split top-align">
 <div class="reveal"><h2>Learn one thing <em>properly.</em></h2></div>
-<div class="reveal"><p class="lead">The English courses take applications now. The others are announced and open later.</p>
+<div class="reveal"><p class="lead">The English courses form the preparation for the Master’s and the PhD, from January 18, 2027. The other courses are announced and open later.</p>
 <ul class="jump">{jump}</ul></div></div></section>'''
     shades = {"english": "mist", "research": "white", "systems": "navy", "biomedical": ""}
     for key, label, _ in catalog.TOPIC_GROUPS:
@@ -249,8 +260,8 @@ def certificate_page():
 
 def masters_page():
     body = category_hero("masters", "Master’s <em>Programs.</em>",
-                         "Three graduate programs for people who want expertise and a specialization in health sciences.",
-                         '<a class="btn" href="#programs">Discover the programs</a><a class="btn ghost" href="#interest">Register your interest</a>')
+                         "Three graduate programs in health sciences. The Master of Global Public Health is open for applications.",
+                         f'<a class="btn" href="{register_url("mgph")}">Apply to Global Public Health</a><a class="btn ghost" href="#programs">Discover the programs</a>')
     body += keys([("Programs", "3"), ("Credits", "36 each"), ("Format", "60% online or more"), ("Research", "Dissertation in each")])
     cards = "".join(program_card(p["slug"], "portrait", "h3") for p in catalog.MASTERS)
     body += f'''<section class="sec navy" id="programs"><div class="wrap">
@@ -258,7 +269,7 @@ def masters_page():
     rows = "".join(
         f'<tr><th scope="row"><a href="/{p["slug"]}.html">{p["short"]}</a></th><td>36</td><td>{duration}</td><td>{online}</td><td>{research}</td></tr>'
         for p, duration, online, research in (
-            (catalog.MASTERS[0], "To be published", "Online", "9-credit dissertation, plus a 3-credit practicum"),
+            (catalog.MASTERS[0], "Starts June 18, 2027", "Online", "9-credit dissertation, plus a 3-credit practicum"),
             (catalog.MASTERS[1], "Two years, 4 semesters", "60%", "Dissertation"),
             (catalog.MASTERS[2], "4 semesters", "80%", "Six-month dissertation")))
     body += f'''<section class="sec"><div class="wrap"><h2 class="reveal">Side <em>by side.</em></h2>
@@ -268,11 +279,11 @@ def masters_page():
 <section class="sec mist"><div class="wrap"><h2 class="reveal">Inside the <em>Global Public Health</em> credits.</h2>
 {composition(catalog.MASTERS[0]["composition"])}
 <a class="more" href="/master-global-public-health.html#curriculum">Explore the curriculum<i></i></a></div></section>'''
-    body += interest_form([p["name"] for p in catalog.MASTERS], "Tell us which <em>Master’s.</em>",
-                          "Applications are not open yet. Register your interest in a program.")
-    body += english_callout()
+    body += path_section("mgph")
+    body += interest_form([p["name"] for p in catalog.MASTERS if not p.get("open")], "The two MSc: <em>coming soon.</em>",
+                          "The MSc programs are not open for applications yet. Register your interest.")
     return page("masters-programs.html", "Master’s Programs | AmeriBridge University",
-                "Master of Global Public Health, MSc in Genetics and Molecular Pathology and MSc in Microbiology. Coming soon.",
+                "Master of Global Public Health: applications open, starts June 18, 2027. MSc in Genetics and Molecular Pathology and MSc in Microbiology: coming soon.",
                 body, "masters-programs.html")
 
 
@@ -280,7 +291,7 @@ def doctoral_page():
     phd = catalog.PHD
     body = category_hero("doctoral", "Doctoral <em>Programs.</em>",
                          "A research doctorate for people ready to add something new to what is known.",
-                         '<a class="btn" href="#program">Discover the PhD</a><a class="btn ghost" href="#interest">Register your interest</a>')
+                         f'<a class="btn" href="{register_url("phd")}">Apply to the PhD</a><a class="btn ghost" href="#program">Discover the PhD</a>')
     body += keys([("Degree", "PhD"), ("Duration", "Three years minimum"), ("Publications", "Two required"), ("Review", "Three independent reviewers")])
     fields = "".join(f"<li>{f}</li>" for f in phd["fields"])
     body += f'''<section class="sec" id="program"><div class="wrap split">
@@ -291,42 +302,45 @@ def doctoral_page():
 <section class="sec navy"><div class="wrap split top-align">
 <div class="sticky reveal"><h2>From admission to <em>public defense.</em></h2><p class="lead">{phd["outlook"]}</p></div>
 {journey(phd["journey"])}</div></section>'''
-    body += interest_form([phd["name"]], "Planning a <em>doctorate?</em>",
-                          "Applications are not open yet. Register your interest in the PhD.")
+    body += path_section("phd", "path", "mist")
     body += english_callout()
     return page("doctoral-programs.html", "Doctoral Programs | AmeriBridge University",
-                "PhD in Health Sciences at AmeriBridge University: research fields, journey and requirements. Coming soon.",
+                "PhD in Health Sciences at AmeriBridge University: research fields, journey and requirements. Applications open.",
                 body, "doctoral-programs.html")
 
 
 # ------------------------------------------------------------------ vue d'ensemble
 def programs():
     def row(p, detail):
-        open_ = bool(p.get("open"))
-        return (f'<li><h3>{e(p["name"])}</h3><p>{avail(open_)} <span class="data">{detail}</span></p>'
-                f'<a class="more" href="/{p["slug"]}.html">{"Explore the program" if open_ else "Discover the program"}<i></i></a></li>')
+        state = p.get("open") or False
+        label = "Explore the program" if state else "Discover the program"
+        return (f'<li><h3>{e(p["name"])}</h3><p>{avail(state)} <span class="data">{detail}</span></p>'
+                f'<a class="more" href="/{p["slug"]}.html">{label}<i></i></a></li>')
 
-    degrees = "".join(row(p, "36 credits") for p in catalog.MASTERS)
-    doctorate = row(catalog.PHD, "Three years minimum")
+    opened = (row(catalog.MASTERS[0], "36 credits · online · starts June 18, 2027")
+              + row(catalog.PHD, "Three years minimum · starts June 18, 2027"))
     english = "".join(row(p, f'{p["weeks"]} weeks · {p["online"]}% online · {p["credits"]} credits')
                       for p in catalog.CERTIFICATES if p["group"] == "english")
+    degrees = "".join(row(p, "36 credits") for p in catalog.MASTERS if not p.get("open"))
     courses_ = "".join(row(p, f'{p["weeks"]} weeks · {p["online"]}% online · {p["credits"]} credits')
                        for p in catalog.CERTIFICATES if p["group"] != "english")
     body = pagehead("Academic <em>programs.</em>",
-                    "Certificates, Master’s degrees, a doctorate and an English program. English takes applications today; the others will open later.")
-    body += f'''<section class="sec navy"><div class="wrap"><h2 class="vh">Four academic paths</h2>{category_grid()}</div></section>
-<section class="sec" id="open"><div class="wrap">
-<h2 class="reveal">English Language <em>Program.</em></h2>
-<p class="lead">Online, all levels. Next session January 18, 2027.</p>
-<div class="actions"><a class="btn dark" href="{url("english-program.html")}">Explore the program</a><a class="btn" href="{register_url()}">Apply now</a></div>
+                    "The Master of Global Public Health and the PhD in Health Sciences are open for applications. Your path begins with English preparation on January 18, 2027.")
+    body += f'''<section class="sec" id="open"><div class="wrap">
+<h2 class="reveal">Open for <em>applications.</em></h2>
+<div class="actions"><a class="btn" href="{register_url()}">Apply now</a><a class="more" href="/admissions.html#process">The seven steps of admission<i></i></a></div>
+<ul class="rows">{opened}</ul></div></section>
+<section class="sec mist" id="english"><div class="wrap">
+<h2 class="reveal">English <em>preparation.</em></h2>
+<p class="lead">The first step of your path, from January 18, 2027.</p>
 <ul class="rows">{english}</ul></div></section>
-<section class="sec mist" id="coming"><div class="wrap">
-<h2 id="graduate">Master’s programs.</h2><ul class="rows">{degrees}</ul>
-<h2 id="doctoral" style="margin-top:var(--s6)">Doctorate.</h2><ul class="rows">{doctorate}</ul></div></section>
-<section class="sec" id="courses-professional-certificates"><div class="wrap">
+<section class="sec navy"><div class="wrap"><h2 class="vh">Four academic paths</h2>{category_grid()}</div></section>
+<section class="sec" id="coming"><div class="wrap">
+<h2 id="graduate">Other Master’s programs.</h2><ul class="rows">{degrees}</ul></div></section>
+<section class="sec white" id="courses-professional-certificates"><div class="wrap">
 <h2>Certificate courses.</h2><ul class="rows">{courses_}</ul></div></section>'''
     return page("programs.html", "Academic Programs | AmeriBridge University",
-                "Certificate, Master’s, Doctoral and English Language Programs at AmeriBridge University.", body, "programs.html")
+                "Master of Global Public Health and PhD in Health Sciences: applications open. English preparation, Master’s, Doctoral and Certificate programs.", body, "programs.html")
 
 
 CATEGORY_PAGES = {"certificate-programs.html": certificate_page, "masters-programs.html": masters_page,

@@ -10,7 +10,7 @@
   const track = (event, detail = {}) => {
     (window.dataLayer = window.dataLayer || []).push({ event, lang, ...detail });
   };
-  if (document.body.dataset.page === "english-program") track("view_program");
+  if (document.body.dataset.page === "english-program") track("view_preparation");
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
     if (!a) return;
@@ -129,6 +129,44 @@
     addEventListener("load", () => { load(1); schedule(); });
   }
 
+  /* Scène About (accueil) : trois temps pilotés par le défilement.
+     Grand écran : scène épinglée. Ailleurs : seules les voies se tracent à l'arrivée de la carte. */
+  const about = $(".about-ab");
+  if (about) {
+    const world = $(".ab-world", about);
+    const pinned = matchMedia("(min-width: 1000px) and (min-height: 760px)");
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    let raf = 0, live = false;
+    const put = (a, b, c) => {
+      about.style.setProperty("--a", a.toFixed(3));
+      about.style.setProperty("--b", b.toFixed(3));
+      about.style.setProperty("--c", c.toFixed(3));
+    };
+    const frame = () => {
+      raf = 0;
+      const vh = innerHeight, r = about.getBoundingClientRect();
+      if (pinned.matches) {
+        const enter = clamp((vh - r.top) / vh);
+        const p = clamp(-r.top / Math.max(1, r.height - vh));
+        put(clamp((enter - 0.3) / 0.6), clamp(p / 0.62), clamp((p - 0.5) / 0.35));
+      } else {
+        const w = world.getBoundingClientRect();
+        put(1, clamp((vh - w.top) / (vh * 0.75)), 1);
+      }
+    };
+    const tick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const mode = () => {
+      const on = !calm.matches;
+      about.classList.toggle("scene", on && pinned.matches);
+      if (on && !live) { addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); live = true; }
+      if (!on && live) { removeEventListener("scroll", tick); removeEventListener("resize", tick); live = false; }
+      if (on) tick(); else ["--a", "--b", "--c"].forEach((k) => about.style.removeProperty(k));
+    };
+    pinned.addEventListener("change", mode);
+    calm.addEventListener("change", mode);
+    mode();
+  }
+
   /* Apparitions au défilement */
   const seen = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } });
@@ -169,9 +207,10 @@
     en: { required: "This field is required.", email: "Enter a valid email address, like name@example.com.",
       phone: "Enter your number with the country code, like +221 77 123 45 67.", consent: "Please tick this box so we can contact you.",
       sending: "Sending…", fail: "Your request was not sent. Check your connection and try again, or write to us on WhatsApp.",
-      agree: "Please tick this box to send your application.", noFile: "Add your ID document.",
+      agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.",
+      tooShort: "Write a few sentences: at least 50 characters.",
       badType: "Use a JPG, PNG or PDF file.", tooBig: "This file is larger than 3 MB. Send a photo instead of a scan, or make the PDF lighter.",
-      totalBig: "The two files together are larger than 4 MB. Send photos instead of scans, or make the PDFs lighter.",
+      totalBig: "Your files together are larger than 4 MB. Send photos instead of scans, or make the PDFs lighter.",
       sendingDocs: "Sending your documents…", opening: "Opening the secure payment page…",
       unavailable: "Online applications are not available right now. Please write to us on WhatsApp.",
       payment_unavailable: "The payment page could not be opened and nothing was sent. Please try again in a moment, or write to us on WhatsApp.",
@@ -181,9 +220,10 @@
     fr: { required: "Ce champ est obligatoire.", email: "Saisissez une adresse e-mail valide, comme nom@exemple.com.",
       phone: "Saisissez votre numéro avec l’indicatif du pays, comme +221 77 123 45 67.", consent: "Cochez cette case pour que nous puissions vous contacter.",
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
-      agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez votre pièce d’identité.",
+      agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.",
+      tooShort: "Écrivez quelques phrases : 50 caractères au moins.",
       badType: "Utilisez un fichier JPG, PNG ou PDF.", tooBig: "Ce fichier dépasse 3 Mo. Envoyez une photo plutôt qu’un scan, ou allégez le PDF.",
-      totalBig: "Les deux fichiers ensemble dépassent 4 Mo. Envoyez des photos plutôt que des scans, ou allégez les PDF.",
+      totalBig: "Vos fichiers ensemble dépassent 4 Mo. Envoyez des photos plutôt que des scans, ou allégez les PDF.",
       sendingDocs: "Envoi de vos documents…", opening: "Ouverture de la page de paiement sécurisée…",
       unavailable: "La candidature en ligne n’est pas disponible pour le moment. Écrivez-nous sur WhatsApp.",
       payment_unavailable: "La page de paiement n’a pas pu s’ouvrir et rien n’a été envoyé. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
@@ -224,6 +264,7 @@
     let started = false, working = Promise.resolve();
 
     const show = (el, text) => {
+      if (el.type === "radio") el = $("fieldset", form) || el;
       const host = el.closest(".field, .consent-wrap");
       if (!host) return !text;
       let note = $(".error", host);
@@ -241,10 +282,12 @@
     };
     const message = (el) => {
       if (el.type === "file") return docError[el.name] || (el.required && !docs[el.name] ? T.noFile : "");
+      if (el.type === "radio") return el.required && !form.elements[el.name].value ? T.pick : "";
       const v = el.type === "checkbox" ? el.checked : el.value.trim();
       if (el.required && !v) return el.type === "checkbox" ? (applying ? T.agree : T.consent) : T.required;
       if (el.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return T.email;
       if (el.type === "tel" && v && (v.replace(/\D/g, "").length < 7 || v.length > 24)) return T.phone;
+      if (el.tagName === "TEXTAREA" && el.required && applying && v.length < 50) return T.tooShort;
       return "";
     };
     const check = (el) => show(el, message(el));
@@ -256,6 +299,20 @@
     });
 
     if (applying) {
+      /* Programme choisi : champs propres au programme (le résumé de recherche pour le PhD). */
+      const program = () => form.elements.program?.value || "";
+      const sync = () => {
+        $$("[data-for]", form).forEach((box) => {
+          const on = box.dataset.for === program();
+          box.classList.toggle("shown", on);
+          $$("textarea, input", box).forEach((el) => { el.required = on; if (!on) show(el, ""); });
+        });
+      };
+      const wanted = new URLSearchParams(location.search).get("program");
+      const preset = wanted && $(`input[name=program][value="${CSS.escape(wanted)}"]`, form);
+      if (preset) preset.checked = true;
+      $$("input[name=program]", form).forEach((r) => r.addEventListener("change", () => { sync(); show(r, ""); track("apply_program_" + r.value); }));
+      sync();
       $$("input[type=file]", form).forEach((input) => {
         const note = document.createElement("small");
         note.className = "picked";
@@ -273,8 +330,7 @@
               else { docs[input.name] = file; note.textContent = file.name + " · " + size(file.size); }
             }
             check(input);
-            const first = $("input[type=file]", form);
-            if (!docError[first.name] && total() > TOTAL_MAX) show(first, T.totalBig);
+            if (!docError[input.name] && total() > TOTAL_MAX) show(input, T.totalBig);
           })();
         });
       });
@@ -298,7 +354,7 @@
       e.preventDefault();
       if (form.elements._gotcha?.value) return;
       await working;
-      const bad = [...form.elements].filter((el) => el.willValidate && !check(el));
+      const bad = [...form.elements].filter((el) => el.willValidate && !(el.type === "radio" && el !== form.elements.program?.[0]) && !check(el));
       if (!bad.length && applying && total() > TOTAL_MAX) { show($("input[type=file]", form), T.totalBig); bad.push($("input[type=file]", form)); }
       if (bad.length) { bad[0].focus(); return; }
       button.disabled = true;
@@ -314,12 +370,10 @@
           if (!res.ok && data.error === "unavailable" && form.dataset.fallback) {
             /* Service de candidature pas encore réglé : les informations (sans fichiers) partent par le formulaire habituel. */
             const text = new FormData();
-            ["full_name", "email", "phone", "country", "english_level", "learning_goal", "motivation", "language", "source"]
+            ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "language", "source"]
               .forEach((n) => text.set(n, form.elements[n]?.value || ""));
-            text.set("program", "English Program");
-            text.set("session", "January 2027");
             text.set("application_type", "Application without documents (online upload unavailable)");
-            text.set("_subject", "Application details only — English Program January 2027");
+            text.set("_subject", "Application details only: " + (form.elements.program?.value === "phd" ? "PhD in Health Sciences" : "Master of Global Public Health"));
             const sent = await fetch(form.dataset.fallback, { method: "POST", body: text, headers: { Accept: "application/json" } });
             if (!sent.ok) throw new Error(String(sent.status));
             track("apply_fallback");
@@ -332,9 +386,10 @@
           }
           if (!res.ok) {
             const fields = data.fields || {};
-            const text = { required: T.required, email: T.email, phone: T.phone, consent: T.agree, too_large: T.tooBig, type: T.badType, total_too_large: T.totalBig };
-            Object.entries(fields).forEach(([name, c]) => { const el = form.elements[name]; if (el) show(el, c === "required" && el.type === "file" ? T.noFile : text[c] || T.required); });
-            const firstBad = Object.keys(fields).map((n) => form.elements[n]).find(Boolean);
+            const text = { required: T.required, email: T.email, phone: T.phone, consent: T.agree, too_large: T.tooBig, type: T.badType, total_too_large: T.totalBig, too_short: T.tooShort };
+            const one = (name) => { const el = form.elements[name]; return el instanceof RadioNodeList ? el[0] : el; };
+            Object.entries(fields).forEach(([name, c]) => { const el = one(name); if (el) show(el, name === "program" ? T.pick : c === "required" && el.type === "file" ? T.noFile : text[c] || T.required); });
+            const firstBad = Object.keys(fields).map(one).find(Boolean);
             fail(T[data.error] || T.fail);
             firstBad?.focus();
             return reset(label);
