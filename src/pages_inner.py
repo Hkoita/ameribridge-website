@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 
+import kit
 from kit import *  # noqa: F401,F403
 
 CONTENT = Path(__file__).resolve().parent / "content"
@@ -196,11 +197,14 @@ def contact():
 
 
 def privacy():
-    data = load("privacy-policy")
-    body = pagehead("Privacy policy", html.escape(data["lead"], quote=False))
-    body += f'<section class="sec"><div class="wrap"><div class="prose">{prose(data["sections"])}</div></div></section>'
-    return page("privacy-policy.html", "Privacy policy | AmeriBridge University",
-                "How AmeriBridge University collects, uses and protects personal information.", body, "privacy")
+    data = load("privacy-policy" if kit.LANG == "en" else "privacy-policy.fr")
+    title = t("Privacy policy", "Politique de confidentialité")
+    body = pagehead(title, html.escape(data["lead"], quote=False))
+    cookies = f'<p><a href="{url("cookie-policy.html")}">{t("Cookie policy", "Politique relative aux cookies")}</a></p>'
+    body += f'<section class="sec"><div class="wrap"><div class="prose">{prose(data["sections"])}{cookies}</div></div></section>'
+    return page("privacy-policy.html", f"{title} | AmeriBridge University",
+                t("How AmeriBridge University collects, uses and protects personal information.",
+                  "Comment AmeriBridge University recueille, utilise et protège les informations personnelles."), body, "privacy")
 
 
 def not_found():

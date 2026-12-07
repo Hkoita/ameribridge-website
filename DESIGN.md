@@ -106,6 +106,19 @@ Angles droits, avec un seul angle en quart de cercle (`turn`) qui reprend le vir
 - **FAQ** : `details/summary` natif.
 - **Formulaires** : `.form` — libellés visibles, erreurs sous le champ, message d'échec, panneau de confirmation.
 - **Barre d'action** : `.dock` — Pré-inscription + WhatsApp sur mobile, bouton flottant sur ordinateur ; masquée près du formulaire et du pied de page.
+- **Pages légales** : `kit.page()` + `.prose`, date de mise à jour en PT Mono, renvois `.legal-more` vers les autres politiques et bouton WhatsApp ; `.legal-choice` (politique des cookies) pour revenir sur l'accord de mesure.
+
+## Landing pages de campagne (`assets/css/lp.css`, `assets/js/lp.js`, `src/pages_landing.py`)
+Mode Persuade : une page par campagne publicitaire, sans menu, une seule action (« Start your application »). Réutilisables pour une autre rentrée en changeant `BASE` et `VARIANTS`.
+- **Gabarit** : `body.lp` ; `.lp-top` (logo, langue, bouton or) devient plein au défilement ; `.lp-foot` liste toutes les politiques.
+- **Héros** : `.lp-hero` — photo détourée en calques (`.lp-art`, version portrait et `.wide`), voies tracées par `kit.lanes()`, titre lisible dès la première image (aucune opacité de départ), faits en `.lp-points`, montant des frais en `.lp-fee` sous le bouton.
+- **Carte de programme** : `.lp-program` — photo, intitulé officiel, phrase en Fraunces, liste `.lp-program-line` (PT Mono à gauche), détails repliables `.lp-more`, bouton qui présélectionne le programme.
+- **Parcours** : `.lp-road` — étapes datées, voie qui se remplit au défilement ; toujours suivi de la mention « la préparation ne garantit pas l'admission ».
+- **Conditions** : `.lp-tabs` (onglets accessibles au clavier) + `.lp-check` — auto-vérification indicative à boutons segmentés `.lp-seg`, résultat `.lp-result`, rien n'est envoyé.
+- **Frais** : `.lp-now` (payé aujourd'hui, grand montant) face à `.lp-later` (tableau de ce qui vient après l'admission).
+- **Candidature par étapes** : `.lp-progress` (`li.past`, `li.now` ; jamais `.done`, réservé au panneau de succès), `.lp-step`, barre `.lp-nav` collée en bas sur téléphone, compteur de poids `.lp-meter`, récapitulatif `.lp-review` avec « Modifier », panneau `.lp-pending` quand un paiement attend, `.lp-confirm` après vérification serveur.
+- **Consentement** : `.lp-consent` — bandeau compact en bas, deux boutons de même poids (Refuser / Accepter), seulement si un outil de mesure est réglé.
+- Règles : interlignage des titres 0,92 à 0,95 ; deux colonnes de faits sous 480 px ; montants en `nowrap` ; aucune animation qui cache un texte au chargement ; respect de `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 ### Do:
@@ -117,4 +130,4 @@ Angles droits, avec un seul angle en quart de cercle (`turn`) qui reprend le vir
 - Pas de surtitre au-dessus des titres, pas de grille de cartes identiques (varier les largeurs, donner à chaque carte sa propre photo).
 - Pas de bouton de candidature sur un programme fermé.
 - Aucune statistique, accréditation, témoignage, tarif ou partenaire non confirmé.
-- Pas de visage généré par IA ni de campus présenté comme celui d'AmeriBridge.
+- Pas de personne (banque d'images ou générée par IA) présentée comme un étudiant ou un enseignant d'AmeriBridge, ni de campus présenté comme celui d'AmeriBridge.

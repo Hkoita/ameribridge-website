@@ -40,3 +40,14 @@ Les autres reprennent la bibliothèque existante (fiches 10 et 12).
 
 Logo : charte AmeriBridge. `whatsapp.svg` : Simple Icons (CC0) ; la marque appartient à Meta.
 Polices : Outfit (fichiers locaux, OFL), Fraunces et PT Mono (Google Fonts).
+
+## Landing page Admissions 2027 (`lp-*`)
+Préparées par `_STUDIO/20_landing_admissions_2027/sources/images.py`. Les personnes sont **générées par IA** (Magnific) : des illustrations, jamais présentées comme des étudiants ou des enseignants d'AmeriBridge.
+
+| Fichiers | Source |
+|---|---|
+| lp-femme-*, lp-share.jpg | portrait généré, `_STUDIO/18_post_lancement_2027/photos` |
+| lp-duo-* | panorama généré, `_STUDIO/19_banniere_facebook_2027/photos` |
+| lp-chercheur-*, lp-chercheur-m-*, lp-share-phd.jpg | chercheur généré le 7 déc. 2026, `_STUDIO/20_landing_admissions_2027/photos` |
+
+Les autres photos de la landing page (`bridge`, `care`, `closing`, `microscope`, `night`) sont celles du tableau du haut.

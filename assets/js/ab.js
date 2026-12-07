@@ -216,6 +216,7 @@
       payment_unavailable: "The payment page could not be opened and nothing was sent. Please try again in a moment, or write to us on WhatsApp.",
       documents_not_sent: "Your documents could not be sent, and nothing was charged. Please try again, or write to us on WhatsApp.",
       invalid: "Your application could not be read. Please check the form and try again.",
+      already_paid: "A payment is already recorded for this e-mail and program. Do not pay again: check your inbox or write to us on WhatsApp.",
       cancelled: "The payment was not completed, so your application is not complete. You can send it again, or write to us on WhatsApp." },
     fr: { required: "Ce champ est obligatoire.", email: "Saisissez une adresse e-mail valide, comme nom@exemple.com.",
       phone: "Saisissez votre numéro avec l’indicatif du pays, comme +221 77 123 45 67.", consent: "Cochez cette case pour que nous puissions vous contacter.",
@@ -229,6 +230,7 @@
       payment_unavailable: "La page de paiement n’a pas pu s’ouvrir et rien n’a été envoyé. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
       documents_not_sent: "Vos documents n’ont pas pu être envoyés, et rien n’a été débité. Réessayez, ou écrivez-nous sur WhatsApp.",
       invalid: "Votre candidature n’a pas pu être lue. Vérifiez le formulaire et réessayez.",
+      already_paid: "Un paiement est déjà enregistré pour cette adresse et ce programme. Ne payez pas à nouveau : consultez votre boîte ou écrivez-nous sur WhatsApp.",
       cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas complète. Vous pouvez la renvoyer, ou nous écrire sur WhatsApp." },
   }[lang];
   const FILE_MAX = 3 * 1024 * 1024, TOTAL_MAX = 4 * 1024 * 1024, KINDS = ["image/jpeg", "image/png", "application/pdf"];
@@ -356,22 +358,25 @@
       await working;
       const bad = [...form.elements].filter((el) => el.willValidate && !(el.type === "radio" && el !== form.elements.program?.[0]) && !check(el));
       if (!bad.length && applying && total() > TOTAL_MAX) { show($("input[type=file]", form), T.totalBig); bad.push($("input[type=file]", form)); }
-      if (bad.length) { bad[0].focus(); return; }
+      /* La candidature par étapes (lp.js) affiche d'abord l'étape du champ à corriger. */
+      if (bad.length) { form.dispatchEvent(new CustomEvent("ab:invalid", { detail: bad[0] })); bad[0].focus(); return; }
       button.disabled = true;
-      button.textContent = applying ? T.sendingDocs : T.sending;
+      const closed = applying && form.dataset.closed === "1"; // paiement pas encore réglé (lp.js)
+      button.textContent = applying && !closed ? T.sendingDocs : T.sending;
       status.className = "status";
       status.textContent = "";
       try {
         const body = new FormData(form);
         if (applying) Object.entries(docs).forEach(([name, file]) => body.set(name, file, file.name));
-        const res = await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" } });
-        const data = await res.json().catch(() => ({}));
+        const res = closed ? null : await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" } });
+        const data = res ? await res.json().catch(() => ({})) : {};
         if (applying) {
-          if (!res.ok && data.error === "unavailable" && form.dataset.fallback) {
+          if ((closed || (!res.ok && data.error === "unavailable")) && form.dataset.fallback) {
             /* Service de candidature pas encore réglé : les informations (sans fichiers) partent par le formulaire habituel. */
             const text = new FormData();
             ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "language", "source"]
               .forEach((n) => text.set(n, form.elements[n]?.value || ""));
+            ["application_consent", "marketing_consent"].forEach((n) => { const box = form.elements[n]; if (box) text.set(n, box.checked ? "yes" : "no"); });
             text.set("application_type", "Application without documents (online upload unavailable)");
             text.set("_subject", "Application details only: " + (form.elements.program?.value === "phd" ? "PhD in Health Sciences" : "Master of Global Public Health"));
             const sent = await fetch(form.dataset.fallback, { method: "POST", body: text, headers: { Accept: "application/json" } });
@@ -381,7 +386,7 @@
             form.hidden = true;
             done.hidden = false;
             done.focus();
-            done.scrollIntoView({ block: "center" });
+            done.scrollIntoView({ block: "start" }); // le titre « bien reçu » reste visible sur téléphone
             return;
           }
           if (!res.ok) {
@@ -391,10 +396,12 @@
             Object.entries(fields).forEach(([name, c]) => { const el = one(name); if (el) show(el, name === "program" ? T.pick : c === "required" && el.type === "file" ? T.noFile : text[c] || T.required); });
             const firstBad = Object.keys(fields).map(one).find(Boolean);
             fail(T[data.error] || T.fail);
+            if (firstBad) form.dispatchEvent(new CustomEvent("ab:invalid", { detail: firstBad }));
             firstBad?.focus();
             return reset(label);
           }
-          track("apply_submit");
+          track("apply_submit", { program: form.elements.program?.value || "" });
+          form.dispatchEvent(new CustomEvent("ab:checkout", { detail: data }));
           button.textContent = T.opening;
           location.href = data.url;
           return;

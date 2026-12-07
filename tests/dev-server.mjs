@@ -16,45 +16,73 @@ const ENV = {
   MAIL_FROM: "AmeriBridge <admissions@example.test>", ADMISSIONS_EMAIL: "team@example.test", SITE_URL: BASE,
 };
 const sessions = new Map(), mails = [];
+const sign = (raw) => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${createHmac("sha256", ENV.STRIPE_WEBHOOK_SECRET).update(`${t}.${raw}`).digest("hex")}`; };
+const asObject = (id, s) => ({ id, status: s.status, payment_status: s.paid ? "paid" : "unpaid", amount_total: 2000, currency: "usd",
+  customer_details: { email: s.meta.email }, metadata: s.meta, after_expiration: { recovery: { url: `${BASE}/_fake-stripe?s=${id}` } } });
+const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
 const fakeFetch = async (url, init) => {
+  if (url.includes("/payment_intents/search")) {
+    const dedupe = new URL(url).searchParams.get("query").match(/'dedupe'\]:'([a-f0-9]+)'/)?.[1];
+    return reply({ data: [...sessions.values()].filter((s) => s.paid && s.p["payment_intent_data[metadata][dedupe]"] === dedupe) });
+  }
+  if (url.includes("/checkout/sessions/")) {
+    const id = decodeURIComponent(url.split("/checkout/sessions/")[1]);
+    return sessions.has(id) ? reply(asObject(id, sessions.get(id))) : reply({}, 404);
+  }
   if (url.includes("stripe.com")) {
     const p = new URLSearchParams(init.body);
-    const id = "cs_test_" + p.get("metadata[ref]");
-    const meta = Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v]));
-    sessions.set(id, { p: Object.fromEntries(p), meta });
-    return new Response(JSON.stringify({ id, url: `${BASE}/_fake-stripe?s=${id}` }), { status: 200 });
+    const key = init.headers["idempotency-key"];
+    const id = "cs_test_" + createHmac("sha256", "dev").update(key).digest("hex").slice(0, 24);
+    if (!sessions.has(id)) {
+      const meta = Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v]));
+      sessions.set(id, { p: Object.fromEntries(p), meta, status: "open", paid: false });
+    }
+    return reply({ id, url: `${BASE}/_fake-stripe?s=${id}` });
   }
   if (url.includes("resend.com")) {
     const m = JSON.parse(init.body);
-    mails.push({ to: m.to, subject: m.subject, attachments: (m.attachments || []).map((a) => a.filename), text: m.text });
-    return new Response('{"id":"x"}', { status: 200 });
+    if (!mails.some((x) => x.key === init.headers["idempotency-key"])) {
+      mails.push({ key: init.headers["idempotency-key"], to: m.to, subject: m.subject, attachments: (m.attachments || []).map((a) => a.filename), text: m.text });
+    }
+    return reply({ id: "x" });
   }
+  if (url.includes("graph.facebook.com")) { console.log("meta (simulé)", init.body.replace(/"access_token":"[^"]*",/, "")); return reply({}); }
   throw new Error("appel inattendu " + url);
 };
 const handlers = createHandlers({ env: ENV, fetchImpl: fakeFetch });
-const api = { "/api/apply": nodeAdapter(handlers.apply), "/api/stripe-webhook": nodeAdapter(handlers.webhook) };
+const api = { "/api/apply": nodeAdapter(handlers.apply), "/api/stripe-webhook": nodeAdapter(handlers.webhook),
+  "/api/status": nodeAdapter(handlers.status), "/api/lead": nodeAdapter(handlers.lead) };
+const notify = (type, id) => {
+  const raw = JSON.stringify({ id: "evt_" + Date.now(), type, livemode: false, data: { object: asObject(id, sessions.get(id)) } });
+  return handlers.webhook(new Request(`${BASE}/api/stripe-webhook`, { method: "POST", body: raw, headers: { "stripe-signature": sign(raw) } }));
+};
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain" };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
   if (api[url.pathname]) return api[url.pathname](req, res);
   if (url.pathname === "/_mail-log") { res.setHeader("content-type", "application/json"); return res.end(JSON.stringify(mails)); }
-  if (url.pathname === "/_fake-stripe") {
-    res.setHeader("content-type", "text/html");
-    return res.end(`<h1 id="fake-stripe">Fake Stripe Checkout</h1><p>USD 20.00 · ${url.searchParams.get("s")}</p><form method="post" action="/_fake-stripe/pay?s=${url.searchParams.get("s")}"><button>Pay (simulation)</button></form>`);
-  }
-  if (url.pathname === "/_fake-stripe/pay") {
-    const s = sessions.get(url.searchParams.get("s"));
-    const raw = JSON.stringify({ id: "evt_1", type: "checkout.session.completed", livemode: false,
-      data: { object: { id: url.searchParams.get("s"), payment_status: "paid", amount_total: 2000, customer_details: { email: s.meta.email }, metadata: s.meta } } });
-    const t = Math.floor(Date.now() / 1000);
-    const sig = `t=${t},v1=${createHmac("sha256", ENV.STRIPE_WEBHOOK_SECRET).update(`${t}.${raw}`).digest("hex")}`;
-    await handlers.webhook(new Request(`${BASE}/api/stripe-webhook`, { method: "POST", body: raw, headers: { "stripe-signature": sig } }));
-    res.statusCode = 303; res.setHeader("location", s.p.success_url); return res.end();
+  const sid = url.searchParams.get("s");
+  const session = sessions.get(sid);
+  if (url.pathname.startsWith("/_fake-stripe")) {
+    if (!session) { res.statusCode = 404; return res.end("unknown session"); }
+    const go = (to) => { res.statusCode = 303; res.setHeader("location", to); return res.end(); };
+    if (url.pathname === "/_fake-stripe/pay") {
+      session.paid = true; session.status = "complete";
+      await notify("checkout.session.completed", sid);
+      return go(session.p.success_url.replace("{CHECKOUT_SESSION_ID}", sid));
+    }
+    if (url.pathname === "/_fake-stripe/cancel") return go(session.p.cancel_url);
+    if (url.pathname === "/_fake-stripe/expire") { session.status = "expired"; await notify("checkout.session.expired", sid); return go(`/_fake-stripe?s=${sid}&done=expired`); }
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    const button = (action, label) => `<form method="post" action="/_fake-stripe/${action}?s=${sid}"><button style="font-size:18px;padding:12px 20px;margin:6px 0">${label}</button></form>`;
+    return res.end(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;padding:20px"><h1 id="fake-stripe">Fake Stripe Checkout</h1><p>USD 20.00 · simulation, no real payment</p>${url.searchParams.get("done") ? "<p><strong>Session expired.</strong></p>" : ""}${button("pay", "Pay (simulation)")}${button("cancel", "Cancel and go back")}${button("expire", "Let the session expire")}`);
   }
   let path = normalize(decodeURIComponent(url.pathname));
+  // Comme sur Vercel : /dossier et /dossier/ servent dossier/index.html.
   if (path.endsWith("/")) path += "index.html";
+  else if (!extname(path)) path += "/index.html";
   try {
     const body = await readFile(join(ROOT, path));
     res.setHeader("content-type", TYPES[extname(path)] || "application/octet-stream");

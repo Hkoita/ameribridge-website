@@ -333,7 +333,7 @@ def register_form():
 </div>
 <div class="status" role="alert" aria-live="assertive"></div>
 <div class="full"><button class="btn" type="submit">{send_label}</button></div>
-<p class="full data">{t("Your documents are used only for your application.", "Vos documents servent uniquement à votre candidature.")} <a href="/privacy-policy.html">{t("Privacy policy", "Politique de confidentialité (en anglais)")}</a></p>
+<p class="full data">{t("Your documents are used only for your application.", "Vos documents servent uniquement à votre candidature.")} <a href="{url("privacy-policy.html")}">{t("Privacy policy", "Politique de confidentialité")}</a></p>
 </form>
 <div class="done" id="apply-fallback" tabindex="-1" hidden role="status">
 <h3>{t("We have your details.", "Nous avons bien reçu vos informations.")}</h3>

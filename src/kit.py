@@ -1,5 +1,6 @@
 """Briques partagées : faits confirmés, voies, en-tête, pied de page, images, formulaires."""
 import html
+import re
 import math
 
 import catalog
@@ -12,7 +13,9 @@ ADDRESS = ["1201 North Market Street", "Suite 111-P25", "Wilmington, DE 19801", 
 FORM_URL = "https://formspree.io/f/xaqgkpjw"
 
 LANG = "en"
-FR_PAGES = {"index.html", "english-program.html", "apply.html"}
+FR_PAGES = {"index.html", "english-program.html", "apply.html",
+            "privacy-policy.html", "terms.html", "cookie-policy.html", "application-terms.html",
+            "payment-refunds.html", "admission-policy.html"}
 
 # Programmes ouverts à la candidature (code envoyé au serveur, page du programme).
 PROGRAM_CODES = {"mgph": "master-global-public-health", "phd": "phd-health-sciences"}
@@ -24,8 +27,11 @@ def set_lang(code):
 
 
 def t(en, fr=None):
-    """Texte dans la langue de la page en cours."""
-    return fr if (LANG == "fr" and fr is not None) else en
+    """Texte dans la langue de la page en cours. En français, les signes doubles
+    ne partent jamais seuls à la ligne (espace insécable)."""
+    if LANG == "fr" and fr is not None:
+        return re.sub(r" ([?!:;»])", "\u00a0\\1", fr).replace("« ", "«\u00a0")
+    return en
 
 
 def url(page, anchor=""):
@@ -304,7 +310,7 @@ def footer(page=""):
 <li><a href="{url("about.html")}">{t("About", "À propos")}</a></li>
 <li><a href="{register_url()}">{t("Apply", "Candidater")}</a></li>
 <li><a href="{url("contact.html")}">Contact</a></li>
-<li><a href="{url("privacy-policy.html")}">{t("Privacy policy", "Confidentialité (en anglais)")}</a></li></ul></div>
+<li><a href="{url("privacy-policy.html")}">{t("Privacy policy", "Confidentialité")}</a></li></ul></div>
 <div><h2>Contact</h2><ul>
 <li><a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></li>
 <li><a href="tel:{TEL}">{t("Call", "Appeler")} {PHONE}</a></li>
@@ -316,7 +322,7 @@ def footer(page=""):
 <div class="dock"><a class="btn reg" href="{register_url()}">{cta_label(page)}</a><a class="float" href="{wa_url()}" rel="noopener" aria-label="{t("Write to us on WhatsApp", "Écrivez-nous sur WhatsApp")}">{wa_icon()}</a></div>'''
 
 
-def page(name, title, description, body, key="", preload=""):
+def page(name, title, description, body, key="", preload="", robots=""):
     path = ("fr/" if LANG == "fr" else "") + ("" if name == "index.html" else name)
     alternates = ""
     if name in FR_PAGES:
@@ -325,13 +331,14 @@ def page(name, title, description, body, key="", preload=""):
                       f'<link rel="alternate" hreflang="fr" href="{SITE_URL}/fr/{base}">'
                       f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}/{base}">')
     e = html.escape
+    robot = f'<meta name="robots" content="{robots}">' if robots else ""
     return f'''<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
-<meta name="description" content="{e(description)}">
+<meta name="description" content="{e(description)}">{robot}
 <link rel="canonical" href="{SITE_URL}/{path}">{alternates}
 <meta property="og:type" content="website"><meta property="og:site_name" content="AmeriBridge University">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}">

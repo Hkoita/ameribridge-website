@@ -66,6 +66,14 @@
      "Any other information voluntarily provided in free-text fields"
     ],
     [
+     "li",
+     "Your choices about follow-up messages, program news and measurement"
+    ],
+    [
+     "li",
+     "When you come from an advertisement or a shared link, the campaign details carried by that link"
+    ],
+    [
      "p",
      "Submitting the application form does not guarantee admission."
     ],
@@ -151,6 +159,18 @@
      "Maintain a record of consents and communications where necessary"
     ],
     [
+     "li",
+     "Help you complete an application, when you asked for it"
+    ],
+    [
+     "li",
+     "Send you news about our programs, only if you agreed"
+    ],
+    [
+     "li",
+     "Measure the results of our advertising, only if you accept measurement"
+    ],
+    [
      "p",
      "AmeriBridge University does not sell personal information."
     ]
@@ -189,6 +209,22 @@
     ],
     [
      "li",
+     "On the Admissions 2027 page, you also receive an e-mail with the link to the payment page while the payment is not received, one reminder if that page expires, and a message if a payment fails."
+    ],
+    [
+     "li",
+     "On the Admissions 2027 page, what you type in the form (not your documents) is kept in your browser so that you can resume; you can erase it."
+    ],
+    [
+     "li",
+     "If you tick the box asking for help to finish, your name, e-mail address, WhatsApp number, country and chosen program are sent to the team before the application is complete."
+    ],
+    [
+     "li",
+     "If online sending is temporarily unavailable, your details, without documents, are sent to the team through Formspree."
+    ],
+    [
+     "li",
      "Please do not include highly sensitive personal information in free-text fields."
     ],
     [
@@ -222,7 +258,7 @@
     ],
     [
      "li",
-     "Resend to deliver e-mails: your application and documents to the AmeriBridge team, and the automatic confirmation e-mail to you."
+     "Resend to deliver e-mails: your application and documents to the AmeriBridge team, and automatic messages about your application to you."
     ],
     [
      "li",
@@ -231,6 +267,10 @@
     [
      "li",
      "Google Fonts to deliver some of the typefaces used on the website."
+    ],
+    [
+     "li",
+     "Meta and Google, only if you accept measurement, to count visits and application steps and to measure our advertising. When a payment is confirmed, Meta may receive a hashed copy of your e-mail address. Neither receives your documents or card details."
     ]
    ]
   },
@@ -239,7 +279,7 @@
    "blocks": [
     [
      "p",
-     "Our website does not use local storage or its own cookies to remember your preferences. Each language version has its own web address. We do not place tracking, advertising, or non-essential analytical cookies. However, third-party services integrated into the site may employ their own technologies in accordance with their privacy policies."
+     "We place no advertising or audience-measurement cookies unless you accept them. The Admissions 2027 pages use your browser’s storage to keep your application draft, your payment link, campaign details and your choices. Our cookie policy describes each item and how to change your mind. Third-party services may use their own technologies in accordance with their privacy policies."
     ]
    ]
   },
@@ -265,6 +305,10 @@
     [
      "li",
      "Professional advisors if necessary."
+    ],
+    [
+     "li",
+     "Meta and Google, only if you accept measurement, as described above."
     ],
     [
      "p",
@@ -352,6 +396,10 @@
   {
    "title": "12. CHILDREN’S PRIVACY",
    "blocks": [
+    [
+     "p",
+     "Applications to our programs are open to people aged 18 or over."
+    ],
     [
      "p",
      "Our website is not directed to children under the age of 13, and we do not knowingly seek to collect personal information from children under 13 through the expression-of-interest form. If a parent or guardian believes a child has transmitted information, they may contact us."

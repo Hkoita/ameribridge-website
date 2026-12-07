@@ -1,6 +1,6 @@
 // Briques communes de la candidature en ligne : réglages, contrôles, appels Stripe et Resend.
 // Aucune dépendance : fetch et node:crypto suffisent.
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const FEE_CENTS = 2000; // 20 $ US, frais de candidature non remboursables
 export const FILE_MAX = 3 * 1024 * 1024; // par document
@@ -41,6 +41,10 @@ export function settings(env = process.env) {
     mailFrom: env.MAIL_FROM || "",
     admissionsEmail: env.ADMISSIONS_EMAIL || "",
     siteUrl: (env.SITE_URL || "https://www.ameribridge-univ.org").replace(/\/$/, ""),
+    // Mesure publicitaire côté serveur : facultative, et seulement avec l'accord du candidat.
+    metaPixelId: env.META_PIXEL_ID || "",
+    metaToken: env.META_CAPI_TOKEN || "",
+    metaVersion: env.META_API_VERSION || "v26.0",
   };
   cfg.missing = Object.entries({
     STRIPE_SECRET_KEY: cfg.stripeKey, RESEND_API_KEY: cfg.resendKey, MAIL_FROM: cfg.mailFrom, ADMISSIONS_EMAIL: cfg.admissionsEmail,
@@ -48,10 +52,15 @@ export function settings(env = process.env) {
   return cfg;
 }
 
-export const newReference = () => {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans 0, O, 1, I
-  return "AB-" + [...randomBytes(8)].map((b) => alphabet[b % alphabet.length]).join("");
-};
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans 0, O, 1, I
+const reference = (bytes) => "AB-" + [...bytes].map((b) => ALPHABET[b % ALPHABET.length]).join("");
+export const newReference = () => reference(randomBytes(8));
+export const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+/** Même envoi, même référence : un double clic ou une reprise après coupure ne crée pas un second dossier. */
+export const stableReference = (seed) => reference(createHash("sha256").update(seed).digest().subarray(0, 8));
+/** Identifie « cette personne, ce programme » chez Stripe, sans y écrire l'adresse en clair. */
+export const dedupeKey = (email, program) => sha256(`application|${email}|${program}`).slice(0, 32);
+export const campaignUrl = (cfg, language, page) => `${cfg.siteUrl}${language === "fr" ? "/fr" : ""}/admissions-2027/${page}`;
 
 /** Type réel d'un document d'après ses premiers octets, jamais d'après son nom ni son type annoncé. */
 export function sniff(bytes) {
@@ -78,7 +87,19 @@ export function validate(form) {
     research_summary: clean(form.get("research_summary"), 3000),
     language: form.get("language") === "fr" ? "fr" : "en",
     source: clean(form.get("source"), 120),
+    // Parcours de la campagne Admissions 2027 (la page de candidature habituelle n'envoie pas ces champs).
+    flow: form.get("flow") === "2027" ? "2027" : "",
+    submission_id: /^[a-f0-9]{16,64}$/.test(String(form.get("submission_id") || "")) ? String(form.get("submission_id")) : "",
+    marketing_consent: form.get("marketing_consent") === "on",
+    consent_ads: form.get("consent_ads") === "1",
+    fbp: "", fbc: "",
   };
+  if (data.consent_ads) {
+    for (const name of ["fbp", "fbc"]) {
+      const value = clean(form.get(name), 250);
+      if (/^fb\.\d\.\d+\.[\w.-]+$/.test(value)) data[name] = value;
+    }
+  }
   if (data.full_name.length < 2) errors.full_name = "required";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) errors.email = "email";
   const digits = data.phone.replace(/\D/g, "");
@@ -124,13 +145,16 @@ const formEncode = (pairs) => pairs.map(([k, v]) => `${encodeURIComponent(k)}=${
 export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
   const lang = data.language;
   const program = PROGRAMS[data.program];
+  const campaign = data.flow === "2027";
+  const base = `${cfg.siteUrl}${lang === "fr" ? "/fr" : ""}`;
   const pairs = [
     ["mode", "payment"],
     ["locale", lang],
     ["customer_email", data.email],
     ["client_reference_id", ref],
-    ["success_url", `${cfg.siteUrl}${lang === "fr" ? "/fr" : ""}/application-received.html?ref=${ref}`],
-    ["cancel_url", `${cfg.siteUrl}${lang === "fr" ? "/fr" : ""}/apply.html?program=${data.program}&payment=cancelled`],
+    // Le retour n'est jamais une preuve de paiement : la page de confirmation interroge Stripe (/api/status).
+    ["success_url", campaign ? `${base}/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}` : `${base}/application-received.html?ref=${ref}`],
+    ["cancel_url", campaign ? `${base}/admissions-2027/apply?program=${data.program}&payment=cancelled` : `${base}/apply.html?program=${data.program}&payment=cancelled`],
     ["line_items[0][quantity]", "1"],
     ["line_items[0][price_data][currency]", "usd"],
     ["line_items[0][price_data][unit_amount]", String(FEE_CENTS)],
@@ -152,18 +176,84 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
     ["metadata[english_level]", data.english_level],
     ["metadata[source]", data.source],
   ];
+  if (campaign) {
+    pairs.push(
+      ["metadata[flow]", "2027"],
+      ["payment_intent_data[metadata][dedupe]", dedupeKey(data.email, data.program)],
+      // À l'expiration, Stripe fournit un lien pour reprendre le même paiement (voir le webhook).
+      ["after_expiration[recovery][enabled]", "true"],
+    );
+    if (data.consent_ads) {
+      pairs.push(["metadata[consent_ads]", "1"]);
+      for (const name of ["fbp", "fbc", "ua"]) if (data[name]) pairs.push([`metadata[${name}]`, data[name]]);
+    }
+  }
+  const payload = formEncode(pairs);
   const res = await fetchImpl("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
       authorization: `Bearer ${cfg.stripeKey}`,
       "content-type": "application/x-www-form-urlencoded",
-      "idempotency-key": `apply-${ref}`,
+      // Une réponse modifiée donne une nouvelle clé : Stripe refuse de réutiliser une clé avec d'autres paramètres.
+      "idempotency-key": campaign ? `apply-${ref}-${sha256(payload).slice(0, 16)}` : `apply-${ref}`,
     },
-    body: formEncode(pairs),
+    body: payload,
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.url) throw new Error(`stripe ${res.status} ${body?.error?.type || ""}`.trim());
   return body;
+}
+
+/** Un paiement des frais déjà réussi pour cette personne et ce programme ? En cas de doute, non. */
+export async function findPaidApplication({ cfg, fetchImpl, dedupe }) {
+  try {
+    const query = `status:'succeeded' AND metadata['dedupe']:'${dedupe}'`;
+    const res = await fetchImpl(`https://api.stripe.com/v1/payment_intents/search?query=${encodeURIComponent(query)}&limit=1`, {
+      method: "GET", headers: { authorization: `Bearer ${cfg.stripeKey}` },
+    });
+    if (!res.ok) return false;
+    const body = await res.json();
+    return Array.isArray(body.data) && body.data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Relit une session de paiement chez Stripe : la seule source fiable de l'état du paiement. */
+export async function retrieveSession({ cfg, fetchImpl, id }) {
+  const res = await fetchImpl(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}`, {
+    method: "GET", headers: { authorization: `Bearer ${cfg.stripeKey}` },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`stripe ${res.status}`);
+  return res.json();
+}
+
+// ---------------------------------------------------------------- Meta (API de conversions)
+/** Confirme le paiement des frais côté serveur. Envoyé seulement avec l'accord du candidat.
+    Jamais de document, de carte, de nom, de diplôme ni de profession : l'adresse e-mail est hachée. */
+export async function sendConversion({ cfg, fetchImpl, session, email, time }) {
+  const meta = session.metadata || {};
+  if (!cfg.metaPixelId || !cfg.metaToken || meta.consent_ads !== "1" || !meta.ua) return false;
+  const user = { em: [sha256(String(email).trim().toLowerCase())], client_user_agent: meta.ua };
+  if (meta.fbp) user.fbp = meta.fbp;
+  if (meta.fbc) user.fbc = meta.fbc;
+  const common = {
+    event_time: time, action_source: "website", user_data: user,
+    event_source_url: campaignUrl(cfg, meta.language, "confirmation"),
+    custom_data: { currency: "USD", value: (session.amount_total || FEE_CENTS) / 100, content_name: meta.program, content_category: "application_fee" },
+  };
+  const res = await fetchImpl(`https://graph.facebook.com/${cfg.metaVersion}/${cfg.metaPixelId}/events`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    // Mêmes identifiants que dans le navigateur : Meta ne compte chaque paiement qu'une fois.
+    body: JSON.stringify({ access_token: cfg.metaToken, data: [
+      { ...common, event_name: "Purchase", event_id: session.id },
+      { ...common, event_name: "ApplicationFeePaid", event_id: `fee-${session.id}` },
+    ] }),
+  });
+  if (!res.ok) throw new Error(`meta ${res.status}`);
+  return true;
 }
 
 /** Vérifie la signature d'un événement Stripe (schéma v1, tolérance de 5 minutes). */

@@ -66,6 +66,7 @@ const detailLines = (d) => [
   `English level (self-assessed): ${d.english_level}`,
   `Language of the site: ${d.language}`,
   `Came from: ${d.source || "-"}`,
+  ...(d.flow === "2027" ? [`Landing page: Admissions 2027`, `Wants news about programs: ${d.marketing_consent ? "yes" : "no"}`] : []),
 ];
 
 /** Pour l'équipe : dossier reçu avec ses documents, paiement pas encore fait. */
@@ -101,6 +102,81 @@ export function adminPaid({ ref, meta, amount, sessionId, mode }) {
   ].join("\n");
   return {
     subject: `[${ref}] PAID, ${programName(meta.program)}: ${meta.full_name}`,
+    text,
+    html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
+  };
+}
+
+// ---------------------------------------------------------------- campagne Admissions 2027
+/* Messages liés à la candidature en cours (jamais de publicité). */
+const note = ({ fr, subject, name, lines, link, label, ref }) => {
+  const hello = fr ? `Bonjour ${name},` : `Hello ${name},`;
+  const ask = fr ? `Une question ? WhatsApp ${PHONE} ou ${EMAIL}. Indiquez votre référence ${ref}.`
+    : `Questions? WhatsApp ${PHONE} or ${EMAIL}. Quote your reference ${ref}.`;
+  return {
+    subject,
+    text: [hello, "", ...lines, "", `${label}${fr ? " :" : ":"} ${link}`, "", ask, "", "AmeriBridge University", ADDRESS].join("\n"),
+    html: wrap(`<p>${h(hello)}</p>${lines.map((line) => `<p>${h(line)}</p>`).join("")}
+<p><a href="${h(link)}" style="display:inline-block;background:#f2bb26;color:#001f3f;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:0 0 14px 0">${h(label)}</a></p>
+<p>${h(ask)}</p>`),
+  };
+};
+
+/** Dossier reçu, paiement pas encore fait : le lien permet de finir sans tout renvoyer. */
+export function paymentPending({ ref, name, language, program, url }) {
+  const fr = language === "fr";
+  const p = PROGRAMS[program] || PROGRAMS.mgph;
+  return note({
+    fr, ref, name, link: url,
+    subject: fr ? `Il reste le paiement pour compléter votre candidature (${ref})` : `One step left: pay to complete your application (${ref})`,
+    label: fr ? "Payer les 20 $ US" : "Pay the USD 20 fee",
+    lines: fr
+      ? [`Vos documents pour le ${p.fr} sont arrivés. Référence : ${ref}.`, "Votre candidature n’est complète qu’après le paiement des frais de candidature (20 $ US, non remboursables). Ce paiement ne vaut pas admission.", "Le lien est valable 24 heures. Si vous avez déjà payé, ignorez ce message : une confirmation séparée vous est envoyée."]
+      : [`Your documents for the ${p.name} have arrived. Reference: ${ref}.`, "Your application is complete only once the application fee is paid (USD 20, non-refundable). Paying it is not an admission.", "The link is valid for 24 hours. If you have already paid, ignore this message: a separate confirmation is sent to you."],
+  });
+}
+
+/** La page de paiement a expiré sans paiement : lien de reprise fourni par Stripe, envoyé une seule fois. */
+export function paymentReminder({ ref, name, language, url }) {
+  const fr = language === "fr";
+  return note({
+    fr, ref, name, link: url,
+    subject: fr ? `Votre candidature attend son paiement (${ref})` : `Your application is waiting for payment (${ref})`,
+    label: fr ? "Reprendre le paiement" : "Resume the payment",
+    lines: fr
+      ? ["Nous avons vos documents, mais les frais de candidature (20 $ US, non remboursables) n’ont pas été payés.", "Si vous souhaitez toujours candidater, reprenez le paiement ci-dessous. Sinon, rien à faire : ce rappel n’est envoyé qu’une fois."]
+      : ["We have your documents, but the application fee (USD 20, non-refundable) has not been paid.", "If you still wish to apply, resume the payment below. Otherwise there is nothing to do: this reminder is sent only once."],
+  });
+}
+
+export function paymentFailed({ ref, name, language, url }) {
+  const fr = language === "fr";
+  return note({
+    fr, ref, name, link: url,
+    subject: fr ? `Le paiement n’a pas abouti (${ref})` : `The payment did not go through (${ref})`,
+    label: fr ? "Revenir à ma candidature" : "Back to my application",
+    lines: fr
+      ? ["Votre paiement des frais de candidature n’a pas abouti, et votre candidature n’est pas encore complète.", "Vérifiez que votre carte autorise les paiements internationaux en ligne, ou essayez une autre carte. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
+      : ["Your application fee payment did not go through, so your application is not complete yet.", "Check that your card allows online international payments, or try another card. If you were charged, do not pay again: write to us."],
+  });
+}
+
+/** Pour l'équipe : une personne a commencé et accepté d'être recontactée. */
+export function leadNotice(d) {
+  const text = [
+    "Someone started an application and agreed to be contacted by e-mail or WhatsApp if they do not finish.",
+    "Check first that no application with this e-mail has arrived since.",
+    "",
+    `Program: ${programName(d.program)}`,
+    `Name: ${d.full_name}`,
+    `E-mail: ${d.email}`,
+    `WhatsApp / phone: ${d.phone}`,
+    `Country of residence: ${d.country}`,
+    `Language: ${d.language}`,
+    `Came from: ${d.source || "-"}`,
+  ].join("\n");
+  return {
+    subject: `Prospect (not yet applied), ${programName(d.program)}: ${d.full_name}`,
     text,
     html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
   };

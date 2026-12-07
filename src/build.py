@@ -8,6 +8,8 @@ import catalog
 import kit
 import pages_academic
 import pages_inner
+import pages_landing
+import pages_legal
 import pages_main
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,7 +18,7 @@ kit.load_wa(ROOT / "assets/img/whatsapp.svg")
 
 def write(path, text):
     target = ROOT / path
-    target.parent.mkdir(exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
 
 
@@ -29,10 +31,20 @@ def main():
         write(folder + "apply.html", pages_main.apply_page())
         write(folder + "application-received.html", pages_main.application_received())
         pages += [folder, folder + "english-program.html", folder + "apply.html"]
+        for name, make in {"privacy-policy.html": pages_inner.privacy, **pages_legal.PAGES}.items():
+            write(folder + name, make())
+        pages.append(folder + "privacy-policy.html")
+        # Campagne Admissions 2027 : pages accessibles par leur lien seulement
+        # (aucun lien depuis le site, absentes du sitemap, non indexées).
+        campaign = folder + pages_landing.BASE
+        for program, sub in pages_landing.VARIANTS.items():
+            write(f"{campaign}/{sub}/index.html" if sub else f"{campaign}/index.html", pages_landing.landing(program))
+        write(f"{campaign}/apply/index.html", pages_landing.funnel())
+        write(f"{campaign}/confirmation/index.html", pages_landing.confirmation())
     kit.set_lang("en")
     inner = {"programs.html": pages_academic.programs, **pages_academic.CATEGORY_PAGES, "about.html": pages_inner.about,
              "admissions.html": pages_inner.admissions, "contact.html": pages_inner.contact,
-             "privacy-policy.html": pages_inner.privacy, "photo-credits.html": pages_inner.credits}
+             "photo-credits.html": pages_inner.credits}
     for name, make in inner.items():
         write(name, make())
         pages.append(name)

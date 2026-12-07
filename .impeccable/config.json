@@ -30,6 +30,15 @@
         "rule": "overused-font",
         "value": "arial",
         "createdAt": "2026-12-06T09:01:30.144Z"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "assets/css/lp.css"
+        ],
+        "createdAt": "2026-12-07T23:01:58.402Z",
+        "reason": "studio: line 213 is the Double Voie 4:1:2 connector between numbered steps (DESIGN.md Named Rules), drawn on a pseudo-element, not a card border; line 110 is a bottom gold bar marking the preselected program card, not a side tab. The real side border (.lp-aside ol) was removed."
       }
     ]
   }

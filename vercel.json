@@ -12,6 +12,12 @@
     },
     "api/stripe-webhook.js": {
       "maxDuration": 30
+    },
+    "api/status.js": {
+      "maxDuration": 15
+    },
+    "api/lead.js": {
+      "maxDuration": 15
     }
   }
 }
