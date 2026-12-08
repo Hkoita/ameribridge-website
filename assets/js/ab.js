@@ -173,6 +173,38 @@
   }, { rootMargin: "0px 0px -8% 0px" });
   $$(".reveal,.wipe").forEach((el) => seen.observe(el));
 
+  /* Vidéo de présentation : bouton « Lire », chapitres qui suivent la lecture. Jamais de lecture automatique. */
+  $$(".film").forEach((section) => {
+    const video = $("video", section), play = $("[data-film-play]", section);
+    const chips = $$(".film-chapters li", section), starts = chips.map((li) => Number($("button", li).dataset.at));
+    chips.forEach((li, i) => li.style.setProperty("--i", i));
+    video.controls = false;
+    play.hidden = false;
+    const start = () => { play.hidden = true; video.controls = true; section.classList.add("playing"); };
+    const seek = (at) => {
+      start();
+      if (video.readyState >= 1) video.currentTime = at;
+      else video.addEventListener("loadedmetadata", () => { video.currentTime = at; }, { once: true });
+      video.play().catch(() => {});
+    };
+    play.addEventListener("click", () => { seek(0); video.focus({ preventScroll: true }); });
+    chips.forEach((li, i) => $("button", li).addEventListener("click", () => seek(starts[i] + 0.01)));
+    video.addEventListener("play", start);
+    const strip = $(".film-chapters", section);
+    let shown = -1;
+    video.addEventListener("timeupdate", () => {
+      const now = video.currentTime, end = video.duration || 72.5;
+      chips.forEach((li, i) => {
+        const from = starts[i], to = starts[i + 1] ?? end;
+        const on = now >= from && now < to;
+        li.classList.toggle("now", on);
+        // Sur téléphone, la bande des chapitres glisse vers le chapitre en cours (sans bouger la page).
+        if (on && i !== shown) { shown = i; strip.scrollTo({ left: li.offsetLeft - strip.offsetLeft, behavior: calm.matches ? "auto" : "smooth" }); }
+        li.querySelector("i").style.setProperty("--p", Math.max(0, Math.min(1, (now - from) / (to - from))).toFixed(3));
+      });
+    });
+  });
+
   /* Le trajet d'inscription : les voies suivent le défilement */
   const route = $(".route");
   if (route && !calm.matches) {

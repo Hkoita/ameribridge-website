@@ -80,6 +80,10 @@
       application_fee_paid: [["track", "Purchase", { value: data.value, currency: data.currency, content_name: data.program, content_category: "application_fee" }],
         ["trackCustom", "ApplicationFeePaid", { program: data.program, value: data.value, currency: data.currency }]],
       contact: [["track", "Contact", {}]],
+      video_start: [["trackCustom", "VideoStart", { video: data.video }]],
+      video_progress: [["trackCustom", "VideoProgress", { video: data.video, percent: data.percent }]],
+      video_complete: [["trackCustom", "VideoComplete", { video: data.video }]],
+      apply_after_video: [["trackCustom", "ApplyAfterVideo", { program: data.program, percent: data.percent }]],
     }[name] || [];
     if (window.fbq && cfg.pixel) {
       meta.forEach(([how, event, params], i) => window.fbq(how, event, params, eventID ? { eventID: i ? `fee-${eventID}` : eventID } : {}));
@@ -88,6 +92,8 @@
       const ga = { application_fee_paid: "purchase", checkout_started: "begin_checkout", view_program: "view_item", program_selected: "select_item", lead: "generate_lead" }[name] || name;
       const extra = name === "application_fee_paid"
         ? { transaction_id: data.ref, value: data.value, currency: data.currency, items: [{ item_id: data.program, item_name: "application_fee" }] }
+        : name.startsWith("video_") ? Object.fromEntries(Object.entries({ video_title: data.video, video_percent: data.percent }).filter(([, v]) => v !== undefined))
+        : name === "apply_after_video" ? { program: data.program, video_percent: data.percent }
         : { program: data.program };
       window.gtag("event", ga, extra);
     }
@@ -162,9 +168,32 @@
       entries.forEach((e) => busy[e.isIntersecting ? "add" : "delete"](e.target));
       refresh();
     });
-    $$(".lp-main, .lp-now .btn, .lp-how .actions .btn, .lp-final .actions").forEach((el) => watch.observe(el));
+    $$(".lp-main, .film-cta .btn, .lp-now .btn, .lp-how .actions .btn, .lp-final .actions").forEach((el) => watch.observe(el));
     document.addEventListener("ab:consent", () => setTimeout(refresh));
     refresh();
+  }
+
+  /* ------------------------------------------------ vidéo de la campagne
+     Jamais de lecture automatique : la vidéo (et son son) ne part qu'au clic. Mesure seulement avec l'accord,
+     comme le reste : lecture, paliers 10/25/50/75/90 % (la courbe des abandons), fin, candidature après la vidéo. */
+  const watched = { started: false, done: false, max: 0, marks: new Set() };
+  const film = $("[data-film]");
+  if (film) {
+    const video = $("video", film), name = film.dataset.film;
+    // Lecture et chapitres : ab.js. Ici, seulement la mesure (avec l'accord).
+    video.addEventListener("play", () => {
+      if (!watched.started) { watched.started = true; send("video_start", { video: name }); }
+    });
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration) return;
+      const p = Math.min(100, Math.floor((video.currentTime / video.duration) * 100));
+      watched.max = Math.max(watched.max, p);
+      [10, 25, 50, 75, 90].forEach((m) => { if (p >= m && !watched.marks.has(m)) { watched.marks.add(m); send("video_progress", { video: name, percent: m }); } });
+    });
+    video.addEventListener("ended", () => {
+      watched.max = 100;
+      if (!watched.done) { watched.done = true; send("video_complete", { video: name }); }
+    });
   }
 
   if (landing) {
@@ -181,6 +210,7 @@
       const program = new URL(cta.href, location.origin).searchParams.get("program");
       (window.dataLayer = window.dataLayer || []).push({ event: "cta_click", place: cta.dataset.cta, program: program || "" });
       if (program) send("program_selected", { program });
+      if (watched.started && /\/apply\b/.test(cta.getAttribute("href") || "")) send("apply_after_video", { program: program || "", percent: watched.max });
     });
   }
 

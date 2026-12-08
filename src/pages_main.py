@@ -227,7 +227,9 @@ def prep_facts():
 def home():
     learner = layered("learner", t("A smiling learner holding a phone and notebooks", "Une apprenante souriante avec son téléphone et ses cahiers"),
                       ((-60, 700), 0, [("L", 900), ("A", -90), ("L", 760)]))
-    body = hero() + offers_section() + about_section() + path_section() + f'''
+    film_cta = (f'<a class="btn" href="{register_url()}">{t("Apply now", "Candidater")}</a>'
+                f'<p class="data">{t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables")}</p>')
+    body = hero() + film(film_cta, "film-home") + offers_section() + about_section() + path_section() + f'''
 <section class="sec mist" id="english"><div class="wrap split">
 <div class="reveal"><h2>{t("English, <em>the first step.</em>", "L’anglais, <em>la première étape.</em>")}</h2>
 <p class="lead">{t("Your program is taught in English. The preparation gives you the language of your studies before your program begins.", "Votre programme est enseigné en anglais. La préparation vous donne la langue de vos études avant le début de votre programme.")}</p>

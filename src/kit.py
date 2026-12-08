@@ -394,3 +394,73 @@ def consent(text, name="contact_consent"):
 
 
 HONEYPOT = '<input type="text" name="_gotcha" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true">'
+
+
+# ---------------------------------------------------------------- vidéo de présentation
+FILM = "/assets/video/admissions-2027"
+FILM_CHAPTERS = [(0.45, "The university", "L’université"), (14.4, "Two programs", "Deux programmes"),
+                 (26.7, "Your path", "Votre parcours"), (43.3, "How you study", "Vos études"),
+                 (52.9, "Applying", "La candidature")]
+FILM_TRANSCRIPT = [
+    ("A U.S. university… Wherever you are. AmeriBridge University is a private online university, based in Wilmington, "
+     "Delaware. Its focus: health, and research.",
+     "Une université américaine… Là où vous êtes. AmeriBridge University est une université privée en ligne, basée à Wilmington, "
+     "dans le Delaware. Sa priorité : la santé, et la recherche."),
+    ("From certificates to the doctorate, it builds a complete path. For 2027, two programs are open for applications: "
+     "the Master of Global Public Health… and the PhD in Health Sciences.",
+     "Des certificats au doctorat, elle bâtit un parcours complet. Pour 2027, deux programmes sont ouverts à la candidature : "
+     "le Master of Global Public Health… et le PhD in Health Sciences."),
+    ("Your path is clear. You choose your program. You apply online. On January 18, 2027, your path begins with academic "
+     "and medical English. You meet the admission requirements… and on June 18, once admitted, you start your program.",
+     "Votre chemin est clair. Vous choisissez votre programme. Vous candidatez en ligne. Le 18 janvier 2027, votre parcours commence "
+     "par l’anglais académique et médical. Vous remplissez les conditions d’admission… et le 18 juin, une fois admis, vous intégrez votre programme."),
+    ("You study where you live, in an American academic setting: credits, an admissions committee, written rules. "
+     "And supervised research, at the heart of health.",
+     "Vous étudiez là où vous vivez, dans un cadre académique américain : des crédits, un comité d’admission, des règles écrites. "
+     "Et une recherche encadrée, au cœur de la santé."),
+    ("Your application? From your phone, in six steps. The fees are published. Today, only USD 20, for the review of your file. "
+     "And the admissions team answers you, on WhatsApp or by e-mail.",
+     "Votre candidature ? Depuis votre téléphone, en six étapes. Les frais sont publiés. Aujourd’hui, seulement 20 dollars, "
+     "pour l’examen de votre dossier. Et l’équipe des admissions vous répond, sur WhatsApp ou par e-mail."),
+    ("Choose your program. Start your application.", "Choisissez votre programme. Commencez votre candidature."),
+]
+
+
+def film(cta, cls=""):
+    """Vidéo de présentation (voix française) sous le héros : lecture au clic seulement, jamais automatique ;
+    sous-titres français ou anglais selon la page ; chapitres qui suivent la lecture ; transcription.
+    `cta` : le bloc d'action placé à côté (bouton et mention des frais)."""
+    tracks = [("fr", "-fr", "Français"), ("en", "-en", "English")]
+    if LANG == "en":
+        tracks.reverse()
+    track_html = "".join(f'<track kind="captions" src="{FILM}{suffix}.vtt" srclang="{code}" label="{label}"{" default" if i == 0 else ""}>'
+                         for i, (code, suffix, label) in enumerate(tracks))
+    chapters = "".join(f'<li><button type="button" data-at="{at}"><span class="film-n">{i + 1:02d}</span>'
+                       f'<span class="film-c">{t(en, fr)}</span><i aria-hidden="true"></i></button></li>'
+                       for i, (at, en, fr) in enumerate(FILM_CHAPTERS))
+    text = "".join(f"<p>{t(en, fr)}</p>" for en, fr in FILM_TRANSCRIPT)
+    kick = t("Video · 1 min 12 · in French, English subtitles", "Vidéo · 1 min 12 · sous-titrée")
+    return f'''<section class="film{" " + cls if cls else ""}" id="video" aria-labelledby="film-title"><div class="wrap">
+<div class="film-head reveal">
+<p class="film-kick">{kick}</p>
+<h2 id="film-title">{t("The whole path, <em>in one video.</em>", "Tout le parcours, <em>en une vidéo.</em>")}</h2>
+<p class="lead">{t("The university, the two programs, the dates and how to apply, in 72 seconds.", "L’université, les deux programmes, les dates et la candidature, en 72 secondes.")}</p>
+</div>
+<div class="film-stage reveal">
+<span class="film-lanes" aria-hidden="true"><i></i><b></b></span>
+<figure class="film-player" data-film="admissions-2027-fr">
+<video controls playsinline preload="none" width="1920" height="1080" poster="{FILM}-fr-affiche.jpg"
+ aria-label="{t("AmeriBridge University, Admissions 2027: presentation video, 1 min 12, in French with English subtitles", "AmeriBridge University, Admissions 2027 : vidéo de présentation, 1 min 12, sous-titrée en français")}">
+<source src="{FILM}-fr-1080.mp4" type="video/mp4" media="(min-width: 900px)">
+<source src="{FILM}-fr-720.mp4" type="video/mp4">
+{track_html}
+</video>
+<button type="button" class="film-play" data-film-play hidden aria-label="{t("Play the video (1 min 12, with sound and subtitles)", "Lire la vidéo (1 min 12, avec le son et les sous-titres)")}">
+<span class="film-play-icon" aria-hidden="true"></span><span>{t("Play the video", "Lire la vidéo")}</span><span class="film-play-time" aria-hidden="true">1:12</span></button>
+</figure>
+</div>
+<ol class="film-chapters" aria-label="{t("Chapters", "Chapitres")}">{chapters}</ol>
+<div class="film-cta reveal">{cta}</div>
+<details class="film-transcript"><summary>{t("Read the transcript", "Lire la transcription")}</summary>{text}</details>
+</div></section>
+'''

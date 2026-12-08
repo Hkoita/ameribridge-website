@@ -57,7 +57,7 @@ const notify = (type, id) => {
   const raw = JSON.stringify({ id: "evt_" + Date.now(), type, livemode: false, data: { object: asObject(id, sessions.get(id)) } });
   return handlers.webhook(new Request(`${BASE}/api/stripe-webhook`, { method: "POST", body: raw, headers: { "stripe-signature": sign(raw) } }));
 };
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain", ".mp4": "video/mp4", ".vtt": "text/vtt; charset=utf-8" };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
@@ -87,6 +87,16 @@ http.createServer(async (req, res) => {
     const body = await readFile(join(ROOT, path));
     res.setHeader("content-type", TYPES[extname(path)] || "application/octet-stream");
     res.setHeader("cache-control", "no-store");
+    res.setHeader("accept-ranges", "bytes");
+    // Plages d'octets, comme Vercel : sans elles, une vidéo ne peut pas sauter à un chapitre.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (range) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, body.length - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+      res.statusCode = 206;
+      res.setHeader("content-range", `bytes ${start}-${end}/${body.length}`);
+      return res.end(body.subarray(start, end + 1));
+    }
     res.end(body);
   } catch { res.statusCode = 404; res.end("not found"); }
 }).listen(PORT, () => console.log("dev server " + BASE));

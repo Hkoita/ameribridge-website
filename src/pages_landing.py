@@ -193,6 +193,13 @@ def hero(program):
 </section>'''
 
 
+# ------------------------------------------------------------------ 01b vidéo (composant commun, kit.film)
+def film(program):
+    cta = (f'<a class="btn" data-cta="video" href="{apply_url(program or "")}">{t("Start your application", "Commencer ma candidature")}</a>'
+           f'<p class="lp-fee">{t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables")}</p>')
+    return kit.film(cta)
+
+
 # ------------------------------------------------------------------ 02 découvrir
 def discover():
     rows = [(t("Based in", "Siège"), t("Wilmington, Delaware, United States", "Wilmington, Delaware, États-Unis")),
@@ -520,7 +527,7 @@ def landing(program=None):
     body = f'''{top(VARIANTS[program], program)}
 <main id="main" data-landing="{program or "all"}">
 {hero(program)}
-{discover()}
+{film(program)}{discover()}
 {program_cards(program)}
 {why()}
 {journey(program)}
