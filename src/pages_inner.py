@@ -81,7 +81,7 @@ def about():
               "Molecular pathology", "Bioethics", "Artificial intelligence", "Clinical pharmacology",
               "Implementation science", "Scientific and grant writing"]
     body = pagehead("Building a bridge to <em>global education.</em>",
-                    "AmeriBridge University is a private American online university in its launch phase.")
+                    "AmeriBridge University is an American online university in its launch phase.")
     body += f'''<section class="sec"><div class="wrap split">
 <div class="reveal"><h2>Why we exist</h2>
 <p class="lead">Higher education should not be limited by geography.</p>
@@ -99,7 +99,7 @@ def about():
 {photo("research", (800, 1600), "A researcher smiling beside a microscope")}</div></section>
 {english_callout()}'''
     return page("about.html", "About | AmeriBridge University",
-                "AmeriBridge University: a private American online university in its launch phase. Mission, vision and values.", body, "about")
+                "AmeriBridge University: an American online university in its launch phase. Mission, vision and values.", body, "about")
 
 
 TUITION = [("Master’s programs", "USD 250"), ("PhD program", "USD 250"), ("Certificate programs", "USD 300")]

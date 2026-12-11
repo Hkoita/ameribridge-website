@@ -303,7 +303,7 @@ def footer(page=""):
     return f'''<footer class="foot"><div class="wrap">
 <div class="cols">
 <div><img src="/assets/img/logo-white.svg" width="200" height="53" alt="AmeriBridge University" loading="lazy">
-<p>{t("A private American online university in its launch phase.", "Une université américaine privée, en ligne, en phase de lancement.")}</p></div>
+<p>{t("An American online university in its launch phase.", "Une université américaine en ligne, en phase de lancement.")}</p></div>
 <div><h2>{t("Academics", "Formations")}</h2><ul>{studies}
 <li><a href="{url("admissions.html")}">Admissions</a></li></ul></div>
 <div><h2>{t("University", "Université")}</h2><ul>

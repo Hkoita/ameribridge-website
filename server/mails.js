@@ -181,3 +181,69 @@ export function leadNotice(d) {
     html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
   };
 }
+
+// ---------------------------------------------------------------- mode « Intérêt »
+/** Pour l'équipe : une personne demande à être informée de l'ouverture des candidatures. */
+export function interestNotice(d) {
+  const text = [
+    "Someone asked to be notified when applications open. This is not an application: no documents, no payment.",
+    `They agreed to be contacted by e-mail${d.phone ? " and WhatsApp" : " only"} about the opening and this program.`,
+    "",
+    `Program: ${programName(d.program)}`,
+    `Name: ${d.full_name}`,
+    `E-mail: ${d.email}`,
+    `WhatsApp: ${d.phone || "-"}`,
+    `Country of residence: ${d.country}`,
+    `Language: ${d.language}`,
+    `Came from: ${d.source || "-"}`,
+  ].join("\n");
+  return {
+    subject: `Interest, ${programName(d.program)}: ${d.full_name}`,
+    text,
+    html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
+  };
+}
+
+/** Un « nom » qui contient un lien ne part jamais dans un e-mail à notre en-tête. */
+const greetable = (name) => (name.length <= 60 && !/[/@<>:]|www\.|\.(com|net|org|info|xyz|ru|top|io|co)\b/i.test(name) ? name : "");
+
+/** Confirmation à la personne : ce qu'elle a demandé, ce que cela ne vaut pas, et comment arrêter. */
+export function interestConfirmation({ name, language, program, url }) {
+  const fr = language === "fr";
+  const p = PROGRAMS[program] || PROGRAMS.mgph;
+  const who = greetable(name);
+  const stop = `mailto:${EMAIL}?subject=${encodeURIComponent(fr ? "Ne plus recevoir ces e-mails" : "Unsubscribe")}`;
+  const copy = fr ? {
+    subject: who ? `C’est noté, ${who}` : "C’est noté",
+    hello: who ? `Bonjour ${who},` : "Bonjour,",
+    lead: `Vous souhaitez être informé de l’ouverture des candidatures pour : ${p.fr}. C’est noté.`,
+    rule: "C’est gratuit et sans engagement. Aucun paiement ne vous est demandé, et cela ne vaut pas admission.",
+    next: "En attendant, voici le programme, les conditions et les frais",
+    label: "Voir le programme et les frais",
+    ask: `Une question ? Répondez à cet e-mail ou écrivez-nous sur WhatsApp : ${PHONE}.`,
+    sign: "L’équipe des admissions, AmeriBridge University",
+    stop: "Ne plus recevoir ces e-mails",
+    stopText: `Pour ne plus recevoir ces e-mails, écrivez à ${EMAIL}.`,
+  } : {
+    subject: who ? `You’re on the list, ${who}` : "You’re on the list",
+    hello: who ? `Hello ${who},` : "Hello,",
+    lead: `You asked to be notified when applications open for: ${p.name}. It’s noted.`,
+    rule: "It is free and without commitment. No payment is requested, and this is not an admission.",
+    next: "In the meantime, here are the program, the requirements and the fees",
+    label: "See the program and the fees",
+    ask: `Questions? Reply to this e-mail or write to us on WhatsApp: ${PHONE}.`,
+    sign: "Admissions team, AmeriBridge University",
+    stop: "Unsubscribe",
+    stopText: `To stop receiving these e-mails, write to ${EMAIL}.`,
+  };
+  return {
+    subject: copy.subject,
+    headers: { "List-Unsubscribe": `<${stop}>` },
+    text: [copy.hello, "", copy.lead, copy.rule, "", `${copy.next}${fr ? " :" : ":"} ${url}`, "", copy.ask, "", copy.sign, ADDRESS, "", copy.stopText].join("\n"),
+    html: wrap(`<p>${h(copy.hello)}</p><p><strong>${h(copy.lead)}</strong></p><p>${h(copy.rule)}</p>
+<p>${h(copy.next)}${fr ? "&nbsp;:" : ":"}</p>
+<p><a href="${h(url)}" style="display:inline-block;background:#f2bb26;color:#001f3f;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:0 0 14px 0">${h(copy.label)}</a></p>
+<p>${h(copy.ask)}</p><p>${h(copy.sign)}</p>
+<p style="font-size:13px"><a href="${h(stop)}" style="color:#00566e">${h(copy.stop)}</a></p>`),
+  };
+}

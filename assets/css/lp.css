@@ -54,7 +54,7 @@ body.lp{padding-bottom:0}
 .js .lp-hero .lanes .g{animation-delay:380ms}
 /* Le texte du héros est lisible dès la première image (connexions lentes) : seul un léger mouvement l’accompagne. */
 @keyframes lp-rise{from{transform:translateY(18px)}}
-@media (max-width:899px) and (max-height:700px){.lp-hero-copy{padding-top:calc(var(--art)*.5)}.lp-hero h1{font-size:clamp(2.2rem,9.6vw,3rem)}.lp-date span:last-child{display:none}}
+@media (max-width:899px) and (max-height:700px){.lp-hero-copy{padding-top:calc(var(--art)*.5)}.is-phd .lp-hero-copy{padding-top:calc(var(--art)*.585)}.lp-hero h1{font-size:clamp(2.2rem,9.6vw,3rem)}.lp-date span:last-child{display:none}}
 @media (min-width:600px) and (max-width:899px){.lp-hero{--art:82vw}.lp-art.tall img{object-position:50% 12%}.lp-actions{flex-direction:row;align-items:center;gap:var(--s3)}.lp-fee{text-align:left;margin-top:var(--s2)}}
 @media (min-width:900px){
   .lp-hero{min-height:clamp(640px,100svh,920px);justify-content:center}
@@ -184,6 +184,8 @@ html:not(.js) .lp-panel-title{display:block}
 .lp-result{margin:0 0 var(--s2);padding:var(--s3);border-radius:var(--turn);background:var(--mist)}
 .lp-result strong{display:block;font-size:1.12rem;line-height:1.25;margin-bottom:6px}
 .lp-result p{margin:0 0 var(--s2);line-height:1.45}
+.lp-result ul{margin:0 0 12px;padding-left:1.1em;line-height:1.4}
+.lp-result li+li{margin-top:6px}
 .lp-result.warn{background:#FFF5DB}
 .lp-check .data{color:var(--slate);margin:0}
 html:not(.js) .lp-check{display:none}
@@ -225,6 +227,41 @@ html:not(.js) .lp-check{display:none}
   .lp-steps p{font-size:.96rem}
 }
 
+/* ---------- 08 bis Être informé de l'ouverture (mode « interest ») ---------- */
+.lp-notify{padding-block:clamp(64px,10vw,var(--s7))}
+.lp-notify-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.lp-notify h2{font-size:clamp(2.4rem,4.8vw,4.4rem);margin-bottom:var(--s2)}
+.lp-notify .lead{margin:0;max-width:40ch}
+.lp-notify-form .choice-row{gap:10px}
+.lp-notify-form .choice-box{justify-content:center;min-height:60px;padding:12px 16px}
+.lp-notify-form .choice-box strong{font-size:1.02rem}
+.lp-notify-send p{margin:12px 0 0;text-align:center;font-weight:600;font-size:.95rem;line-height:1.35}
+.lp-notify-send .btn{min-height:58px;font-size:1.1rem}
+.lp-notify-lead{font-size:1.1rem;line-height:1.4;margin-bottom:var(--s3)}
+.lp-notify-call{margin:var(--s4) 0 0;padding-top:var(--s3);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.lp-notify-call .more,.lp-aside .more{text-decoration:underline}
+.lp-noted{display:none;scroll-margin-top:96px;margin-bottom:var(--s3)}
+.lp-noted:target,.lp-noted.shown{display:block}
+.lp-noted:last-child,.lp-noted.shown{margin-bottom:0}
+.lp-noted h3{line-height:.95;margin-bottom:var(--s2)}
+.lp-noted p{line-height:1.4}
+/* Après l'envoi, le message remplace la carte du formulaire. */
+.formbox:has(>.lp-noted.shown){padding:0;background:none;box-shadow:none}
+.interest .lp-top .btn.small{white-space:nowrap}
+@media (max-width:430px){.interest .lp-top-side{gap:10px}.interest .lp-top .brand img{width:128px}.interest .lp-top .btn.small{padding:0 12px}}
+/* Très petits écrans : le bouton du héros et la barre du bas suffisent. */
+@media (max-width:359px){.interest .lp-top .btn.small{display:none}}
+@media (max-width:620px){.lp-notify-lead{padding-inline:8px}.lp-notify-form{gap:20px}.lp-notify-grid>.formbox{margin-inline:calc(var(--gutter)*-1 + 10px)}}
+@media (min-width:900px){
+  .lp-notify-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;gap:var(--s5) clamp(40px,6vw,104px)}
+  .lp-notify-grid>.formbox{grid-column:2;grid-row:1/3;align-self:start}
+  .lp-notify .lp-steps{grid-template-columns:minmax(0,1fr)}
+  .lp-notify .lp-steps li{padding:0 0 var(--s4) 72px}
+  .lp-notify .lp-steps li:last-child{padding-bottom:0}
+  .lp-notify .lp-steps li::before{top:-4px}
+  .lp-notify .lp-steps li::after{left:17px;right:auto;top:42px;bottom:4px;width:12px;height:auto;border:0;border-left:7px solid var(--teal);border-right:3px solid var(--gold)}
+}
+
 /* ---------- 09 Confiance ---------- */
 .lp-trust{padding-block:clamp(72px,10vw,var(--s7));background:var(--deep);color:#fff}
 .lp-trust h2 em{color:var(--sky)}
@@ -245,6 +282,8 @@ html:not(.js) .lp-check{display:none}
 .lp-faq{padding-block:clamp(72px,10vw,var(--s7))}
 .lp-faq-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-items:start}
 .lp-faq h2{font-size:clamp(2.4rem,4.8vw,4.4rem)}
+.lp-faq-wa{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;white-space:nowrap}
+.lp-faq-wa svg{width:20px;height:20px}
 @media (min-width:900px){.lp-faq-grid{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(40px,6vw,104px)}.lp-faq-grid>:first-child{position:sticky;top:104px}}
 
 /* ---------- 11 Appel final ---------- */

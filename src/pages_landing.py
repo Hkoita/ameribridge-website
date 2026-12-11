@@ -4,13 +4,18 @@
     /admissions-2027/master | phd     message adapté à l'annonce (noindex)
     /admissions-2027/apply            candidature en étapes, puis paiement Stripe
     /admissions-2027/confirmation     confirmation après vérification du paiement
+
+Deux modes, réglés dans campaign.py. En mode « interest », le bouton principal mène au formulaire #notify
+(gratuit, sans pièces ni paiement) et /apply affiche ce même formulaire au lieu de la candidature.
 """
 import html
 import json
 import os
 
+import campaign
 import catalog
 import kit
+from campaign import INTEREST, BOOKING_URL
 from kit import (SITE_URL, PHONE, TEL, EMAIL, ADDRESS, FORM_URL, t, url, wa_url, wa_icon, img, lanes,
                  hidden, field, HONEYPOT)
 from pages_inner import TUITION, FEES
@@ -30,6 +35,31 @@ def path(sub="", query=""):
 
 def apply_url(program=""):
     return path("apply", f"program={program}" if program else "")
+
+
+def either_mode(interest, application):
+    return interest if INTEREST else application
+
+
+def goal(place, program="", cls="btn", label=""):
+    """Le bouton principal, partout le même : laisser ses coordonnées ou candidater, selon le mode."""
+    if INTEREST:
+        pick = f' data-pick="{program}"' if program else ""
+        return f'<a class="{cls}" data-cta="{place}"{pick} href="#notify">{label or t("Get notified", "Être informé de l’ouverture")}</a>'
+    return f'<a class="{cls}" data-cta="{place}" href="{apply_url(program)}">{label or t("Start your application", "Commencer ma candidature")}</a>'
+
+
+def goal_note():
+    return either_mode(t("Free. No payment is requested.", "Gratuit. Aucun paiement ne vous est demandé."),
+                       t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables"))
+
+
+def booking(place, cls):
+    """Second choix, jamais obligatoire. Rien tant que la page de réservation n'existe pas."""
+    if not BOOKING_URL:
+        return ""
+    return (f'<a class="{cls}" data-booking="{place}" href="{html.escape(BOOKING_URL)}" target="_blank" rel="noopener">'
+            f'{t("Book an Admissions Call", "Réserver un appel de 15 minutes")}</a>')
 
 
 def policy(name):
@@ -71,7 +101,7 @@ def shell(sub, title, description, body, *, key, robots="", share="lp-share.jpg"
 <script src="/assets/js/ab.js" defer></script>
 <script src="/assets/js/lp.js" defer></script>
 </head>
-<body data-page="{key}" class="lp {chrome}">
+<body data-page="{key}" class="lp {chrome}{" interest" if INTEREST else ""}">
 <a class="skip" href="#main">{t("Skip to content", "Aller au contenu")}</a>
 {body}
 </body>
@@ -94,7 +124,7 @@ def logo(width=148):
 def top(sub, program):
     return f'''<header class="lp-top"><div class="lp-top-in">
 {logo()}
-<div class="lp-top-side">{lang_switch(sub)}<a class="btn small" data-cta="header" href="{apply_url(program or "")}">{t("Apply", "Candidater")}</a></div>
+<div class="lp-top-side">{lang_switch(sub)}{goal("header", program or "", "btn small", either_mode(t("Get notified", "Être informé"), t("Apply", "Candidater")))}</div>
 </div></header>'''
 
 
@@ -110,7 +140,7 @@ def foot():
     return f'''<footer class="foot lp-foot"><div class="wrap">
 <div class="lp-foot-cols">
 <div><img src="/assets/img/logo-white.svg" width="200" height="53" alt="AmeriBridge University" loading="lazy">
-<p>{t("A private American online university in its launch phase.", "Une université américaine privée, en ligne, en phase de lancement.")}</p>
+<p>{t("An American online university in its launch phase.", "Une université américaine en ligne, en phase de lancement.")}</p>
 <p><a href="{url("index.html")}">{t("Visit the university website", "Voir le site de l’université")}</a></p></div>
 <div><h2>{t("Contact", "Contact")}</h2><ul>
 <li><a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></li>
@@ -124,8 +154,7 @@ def foot():
 
 
 def dock(program):
-    return (f'<div class="dock lp-dock"><a class="btn reg" data-cta="dock" href="{apply_url(program or "")}">'
-            f'{t("Start your application", "Commencer ma candidature")}</a>'
+    return (f'<div class="dock lp-dock">{goal("dock", program or "", "btn reg")}'
             f'<a class="float" href="{wa_url()}" rel="noopener" aria-label="{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}">{wa_icon()}</a></div>')
 
 
@@ -171,10 +200,13 @@ def hero(program):
         "phd": t("A PhD in Health Sciences, <em>from your own country.</em>",
                  "Un PhD in Health Sciences, <em>depuis votre pays.</em>"),
     }
+    def pick(code, name):
+        to = f'data-pick="{code}" href="#notify"' if INTEREST else f'href="{apply_url(code)}"'
+        return f'<a data-cta="hero-{code}" {to}>{name}<i aria-hidden="true"></i></a>'
+
     if program is None:
-        offer = (f'<ul class="lp-picks" aria-label="{t("Programs open for applications", "Programmes ouverts à la candidature")}">'
-                 f'<li><a data-cta="hero-mgph" href="{apply_url("mgph")}">Master of Global Public Health<i aria-hidden="true"></i></a></li>'
-                 f'<li><a data-cta="hero-phd" href="{apply_url("phd")}">PhD in Health Sciences<i aria-hidden="true"></i></a></li></ul>')
+        offer = (f'<ul class="lp-picks" aria-label="{either_mode(t("Programs starting in 2027", "Programmes de 2027"), t("Programs open for applications", "Programmes ouverts à la candidature"))}">'
+                 + "".join(f'<li>{pick(code, name)}</li>' for code, name in (("mgph", "Master of Global Public Health"), ("phd", "PhD in Health Sciences"))) + '</ul>')
     else:
         facts = {"mgph": t("U.S. online university · Master’s · 36\u00a0credit\u00a0hours", "Université américaine en ligne · Master · 36\u00a0crédits"),
                  "phd": t("U.S. online university · Doctorate · research, three years minimum", "Université américaine en ligne · Doctorat · recherche, trois ans minimum")}[program]
@@ -184,26 +216,27 @@ def hero(program):
 <div class="lp-hero-copy">
 <h1>{titles[program]}</h1>
 {offer}
-<p class="lp-date"><span>{t("English preparation starts January 18, 2027", "La préparation en anglais commence le 18 janvier 2027")}</span>
+<p class="lp-date"><span>{t("English preparation starts January 18, 2027", "La préparation en anglais commence le 18 janvier 2027")}</span>
 <span>{t("Your program begins June 18, 2027", "Votre programme commence le 18 juin 2027")}</span></p>
-<div class="lp-actions"><a class="btn lp-main" data-cta="hero" href="{apply_url(program or "")}">{t("Start your application", "Commencer ma candidature")}</a>
-<a class="lp-second" href="#eligibility">{t("Check your eligibility", "Vérifier mon éligibilité")}</a></div>
-<p class="lp-fee">{t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables")}</p>
+<div class="lp-actions">{goal("hero", program or "", "btn lp-main")}
+{booking("hero", "lp-second") or f'<a class="lp-second" href="#eligibility">{t("Check your eligibility", "Vérifier mon éligibilité")}</a>'}</div>
+<p class="lp-fee">{goal_note()}</p>
 </div>
 </section>'''
 
 
 # ------------------------------------------------------------------ 01b vidéo (composant commun, kit.film)
 def film(program):
-    cta = (f'<a class="btn" data-cta="video" href="{apply_url(program or "")}">{t("Start your application", "Commencer ma candidature")}</a>'
-           f'<p class="lp-fee">{t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables")}</p>')
-    return kit.film(cta)
+    # La vidéo invite à candidater « aujourd'hui » et à payer 20 $ : elle contredirait le mode « interest ».
+    if INTEREST:
+        return ""
+    return kit.film(goal("video", program or "") + f'<p class="lp-fee">{goal_note()}</p>')
 
 
 # ------------------------------------------------------------------ 02 découvrir
 def discover():
     rows = [(t("Based in", "Siège"), t("Wilmington, Delaware, United States", "Wilmington, Delaware, États-Unis")),
-            (t("Status", "Statut"), t("Private university, in its launch phase", "Université privée, en phase de lancement")),
+            (t("Status", "Statut"), t("In its launch phase", "En phase de lancement")),
             (t("Study", "Études"), t("Online, with international learners in mind", "En ligne, pensées pour des étudiants internationaux")),
             (t("Fields", "Domaines"), t("Health sciences, public health, research", "Sciences de la santé, santé publique, recherche"))]
     facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows)
@@ -239,7 +272,7 @@ def program_cards(program):
             structure=t("21 core credits · 3 elective · 3 practicum · 9 dissertation, with a supervisor and a virtual defense",
                         "21 crédits obligatoires · 3 au choix · 3 de stage appliqué · 9 de mémoire, avec un directeur et une soutenance en ligne"),
             page="master-global-public-health.html",
-            cta=t("Apply to the Master’s", "Candidater au Master")),
+            cta=either_mode(t("Get notified about the Master’s", "Être informé pour le Master"), t("Apply to the Master’s", "Candidater au Master"))),
         "phd": dict(
             title="PhD in Health Sciences",
             line=t("Become an independent researcher and a leader in health.", "Devenir un chercheur autonome et un responsable en santé."),
@@ -256,7 +289,7 @@ def program_cards(program):
                   t("Three independent reviewers, then a public defense", "Trois évaluateurs indépendants, puis une soutenance publique")],
             structure=t("Fields: public health, biomedical science, clinical research, health policy", "Domaines : santé publique, sciences biomédicales, recherche clinique, politiques de santé"),
             page="phd-health-sciences.html",
-            cta=t("Apply to the PhD", "Candidater au PhD")),
+            cta=either_mode(t("Get notified about the PhD", "Être informé pour le PhD"), t("Apply to the PhD", "Candidater au PhD"))),
     }
     order = ["phd", "mgph"] if program == "phd" else ["mgph", "phd"]
     out = []
@@ -275,11 +308,11 @@ def program_cards(program):
 <dl class="facts">{facts}</dl>
 <details class="lp-more" data-open-event="view_program" data-program="{code}"><summary>{c["more_title"]}</summary><ul class="marks">{more}</ul><p class="data">{c["structure"]}</p>
 <p><a class="more" href="{url(c["page"])}">{t("Full program page", "Fiche complète du programme (en anglais)")}<i></i></a></p></details>
-<a class="btn" data-cta="card-{code}" href="{apply_url(code)}">{c["cta"]}</a>
+{goal("card-" + code, code, label=c["cta"])}
 </div></article>''')
     return f'''<section class="lp-programs navy" id="programs"><div class="wrap">
 <div class="lp-head reveal"><h2>{t("Choose <em>your program.</em>", "Choisissez <em>votre programme.</em>")}</h2>
-<p class="lead">{t("Two programs are open for applications now. Your choice follows you into the application.", "Deux programmes sont ouverts à la candidature. Votre choix vous suit dans le formulaire.")}</p></div>
+<p class="lead">{either_mode(t("Two programs begin in June 2027. Your choice follows you into the form.", "Deux programmes commencent en juin 2027. Votre choix vous suit dans le formulaire."), t("Two programs are open for applications now. Your choice follows you into the application.", "Deux programmes sont ouverts à la candidature. Votre choix vous suit dans le formulaire."))}</p></div>
 <div class="lp-program-grid">{"".join(out)}</div>
 </div></section>'''
 
@@ -312,8 +345,11 @@ def journey(program):
     which = {"mgph": "Master of Global Public Health", "phd": "PhD in Health Sciences",
              None: t("Master’s or PhD", "Master ou PhD")}[program]
     steps = [
-        (t("Today", "Aujourd’hui"), t("Choose your program", "Vous choisissez"), t("Master of Global Public Health or PhD in Health Sciences.", "Master of Global Public Health ou PhD in Health Sciences.")),
-        (t("Today", "Aujourd’hui"), t("You apply", "Vous candidatez"), t("Your details, your documents and the USD 20 fee, online.", "Vos informations, vos pièces et les 20 $ US de frais, en ligne.")),
+        (t("Today", "Aujourd’hui"), t("Choose your program", "Vous choisissez"),
+         either_mode(t("Master’s or PhD. Leave your details: it is free.", "Master ou PhD. Vous laissez vos coordonnées : c’est gratuit."),
+                     t("Master of Global Public Health or PhD in Health Sciences.", "Master of Global Public Health ou PhD in Health Sciences."))),
+        (either_mode(t("When applications open", "À l’ouverture"), t("Today", "Aujourd’hui")), t("You apply", "Vous candidatez"),
+         t("Your details, your documents and the USD 20 fee, online.", "Vos informations, vos pièces et les 20 $ US de frais, en ligne.")),
         (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("English preparation", "Préparation en anglais"), t("Academic and medical English, online, in the language of your studies.", "Anglais académique et médical, en ligne, dans la langue de vos études.")),
         (t("Before the program", "Avant le programme"), t("Meet the requirements", "Vous remplissez les conditions"), t("Complete your file, show your English level, attend your interview.", "Vous complétez le dossier, justifiez votre anglais, passez l’entretien.")),
         (t("June 18, 2027", "18 juin 2027"), t("Join your program", "Vous intégrez"), t(f"{which}, once admission is granted.", f"{which}, une fois l’admission accordée.")),
@@ -352,7 +388,7 @@ def requirements(program):
     return f'''<section class="lp-reqs" id="eligibility"><div class="wrap">
 <div class="lp-reqs-grid">
 <div class="reveal"><h2>{t("Can you apply? <em>Check first.</em>", "Pouvez-vous candidater ? <em>Vérifiez.</em>")}</h2>
-<p class="lead">{t("Applying sends your CV, diplomas and transcripts. The other items are requested as your file is reviewed.", "La candidature envoie votre CV, vos diplômes et vos relevés. Les autres pièces sont demandées pendant l’examen du dossier.")}</p>
+<p class="lead">{either_mode(t("When applications open, you send your CV, diplomas and transcripts. The other items are requested as your file is reviewed.", "À l’ouverture, vous envoyez votre CV, vos diplômes et vos relevés. Les autres pièces sont demandées pendant l’examen du dossier."), t("Applying sends your CV, diplomas and transcripts. The other items are requested as your file is reviewed.", "La candidature envoie votre CV, vos diplômes et vos relevés. Les autres pièces sont demandées pendant l’examen du dossier."))}</p>
 <div class="lp-tabs" role="tablist" aria-label="{t("Requirements by program", "Conditions par programme")}">{tabs}</div>
 {panels}
 <p><a class="more" href="{policy("admission-policy.html")}">{t("Full admission policy", "Politique d’admission complète")}<i></i></a></p></div>
@@ -361,21 +397,21 @@ def requirements(program):
 
 
 def checker(program):
-    """Auto-vérification indicative : ne collecte rien, ne décide de rien."""
-    def choice(name, label, options, preset=""):
+    """Quatre questions, une réponse indicative (lp.js) : ne collecte rien, ne décide de rien."""
+    def choice(name, label, options, preset="", only=""):
         buttons = "".join(
             f'<label><input type="radio" name="{name}" value="{v}"{" checked" if v == preset else ""}><span>{text}</span></label>'
             for v, text in options)
-        return f'<fieldset><legend>{label}</legend><div class="lp-seg">{buttons}</div></fieldset>'
-    yesno = [("yes", t("Yes", "Oui")), ("no", t("Not yet", "Pas encore"))]
-    return f'''<form class="lp-check reveal" data-check novalidate aria-labelledby="check-title">
+        extra = f' data-only="{only}"' + ("" if program == only else " hidden") if only else ""
+        return f'<fieldset{extra}><legend>{label}</legend><div class="lp-seg">{buttons}</div></fieldset>'
+    return f'''<form class="lp-check reveal" data-check="{campaign.MODE}" novalidate aria-labelledby="check-title">
 <h3 id="check-title">{t("A one-minute self-check", "Une vérification en une minute")}</h3>
 {choice("c_program", t("Which program?", "Quel programme ?"), [("mgph", t("Master’s", "Master")), ("phd", "PhD")], program or "")}
 {choice("c_degree", t("Your highest degree", "Votre diplôme le plus élevé"),
         [("bachelor", t("Bachelor’s", "Licence")), ("master-health", t("Master’s in health", "Master en santé")),
-         ("master-other", t("Master’s, other field", "Master, autre domaine")), ("md", "MD / PharmD"), ("none", t("No degree yet", "Pas encore de diplôme"))])}
-{choice("c_age", t("Are you 18 or older?", "Avez-vous 18 ans ou plus ?"), [("yes", t("Yes", "Oui")), ("no", t("No", "Non"))])}
-{choice("c_docs", t("Can you photograph or scan your diplomas and transcripts?", "Pouvez-vous photographier ou scanner vos diplômes et relevés ?"), yesno)}
+         ("master-other", t("Master’s, other field", "Autre master")), ("md", t("MD or PharmD", "MD ou PharmD")), ("other", t("Other", "Autre"))])}
+{choice("c_docs", t("Do you have your transcripts?", "Avez-vous vos relevés de notes ?"), [("yes", t("Yes", "Oui")), ("soon", t("Soon", "Bientôt")), ("no", t("No", "Non"))])}
+{choice("c_research", t("Do you have a research idea?", "Avez-vous une idée de recherche ?"), [("yes", t("Yes", "Oui")), ("no", t("Not yet", "Pas encore"))], only="phd")}
 <div class="lp-result" role="status" aria-live="polite" data-result></div>
 <p class="data">{t("Indicative only. Nothing is recorded, and only the Admissions Committee decides.", "À titre indicatif. Rien n’est enregistré, et seul le comité d’admission décide.")}</p>
 </form>'''
@@ -392,18 +428,24 @@ def fees():
         (t("Graduation fee", "Frais de diplôme"), t("USD 200 once", "200 $ US une fois"), t("Only when all graduation requirements are met.", "Seulement quand toutes les conditions de diplomation sont remplies.")),
         (t("English preparation", "Préparation en anglais"), t("Ask admissions", "À demander"), t("Not included in the figures above. Ask for current information before you enroll in it.", "Non comprise dans les montants ci-dessus. Demandez les informations à jour avant de vous y inscrire.")),
     ]
+    if INTEREST:
+        later.insert(0, (t("Application fee", "Frais de candidature"), t("USD 20 once", "20 $ US une fois"),
+                         t("When applications open. Non-refundable. It does not guarantee admission.", "À l’ouverture des candidatures. Non remboursables. Ils ne garantissent pas l’admission.")))
     rows = "".join(f'<tr><th scope="row">{a}<span>{c}</span></th><td>{b}</td></tr>' for a, b, c in later)
-    return f'''<section class="lp-fees white" id="fees"><div class="wrap">
-<div class="lp-head reveal"><h2>{t("Every fee, <em>before you start.</em>", "Tous les frais, <em>avant de commencer.</em>")}</h2>
-<p class="lead">{t("Only the application fee is paid today. Everything else comes later, and only if you are admitted and enroll.", "Seuls les frais de candidature se paient aujourd’hui. Le reste vient plus tard, et seulement si vous êtes admis et inscrit.")}</p></div>
-<div class="lp-fees-grid">
-<div class="lp-now reveal"><p class="lp-now-label">{t("Paid today", "Payé aujourd’hui")}</p>
+    now = either_mode(f'''<p class="lp-now-label">{t("To pay today", "À payer aujourd’hui")}</p>
+<p class="lp-now-sum">{t("Nothing", "Rien")}</p>
+<p>{t("Being notified is free and without commitment. No card, no documents.", "Être informé est gratuit et sans engagement. Ni carte, ni documents.")}</p>''', f'''<p class="lp-now-label">{t("Required to apply", "Obligatoire pour candidater")}</p>
 <p class="lp-now-sum">{t("USD 20", "20 $ US")}</p>
 <p>{t("Application fee. Non-refundable. It pays for the review of your file: it is not an admission and not part of tuition.",
       "Frais de candidature. Non remboursables. Ils couvrent l’examen de votre dossier : ce n’est ni une admission ni une partie de la scolarité.")}</p>
-<p class="data">{t("Card payment on Stripe’s secure page. No card? Write to us before you apply.", "Paiement par carte sur la page sécurisée de Stripe. Pas de carte ? Écrivez-nous avant de candidater.")}</p>
-<div class="actions"><a class="btn dark" data-cta="fees" href="{apply_url()}">{t("Start your application", "Commencer ma candidature")}</a></div></div>
-<div class="lp-later reveal"><h3>{t("Later, if you enroll", "Plus tard, si vous vous inscrivez")}</h3>
+<p class="data">{t("Card payment on Stripe’s secure page. No card? Write to us before you apply.", "Paiement par carte sur la page sécurisée de Stripe. Pas de carte ? Écrivez-nous avant de candidater.")}</p>''')
+    return f'''<section class="lp-fees white" id="fees"><div class="wrap">
+<div class="lp-head reveal"><h2>{t("Every fee, <em>before you start.</em>", "Tous les frais, <em>avant de commencer.</em>")}</h2>
+<p class="lead">{either_mode(t("Nothing is paid today. Here is what comes later, so you know before you decide.", "Rien ne se paie aujourd’hui. Voici ce qui vient ensuite, pour le savoir avant de décider."), t("Only the application fee is paid today. Everything else comes later, and only if you are admitted and enroll.", "Seuls les frais de candidature se paient aujourd’hui. Le reste vient plus tard, et seulement si vous êtes admis et inscrit."))}</p></div>
+<div class="lp-fees-grid">
+<div class="lp-now reveal">{now}
+<div class="actions">{goal("fees", cls="btn dark")}</div></div>
+<div class="lp-later reveal"><h3>{either_mode(t("Later, if you apply and enroll", "Plus tard, si vous candidatez puis vous inscrivez"), t("Later, if you enroll", "Plus tard, si vous vous inscrivez"))}</h3>
 <table><tbody>{rows}</tbody></table>
 <details class="lp-more"><summary>{t("Refunds of tuition and fees", "Remboursement de la scolarité et des frais")}</summary>
 <ul class="marks"><li>{t("Within 7 days of the course start date: full refund of tuition and related fees, excluding the non-refundable enrolment fee.", "Dans les 7 jours suivant le début du cours : remboursement intégral de la scolarité et des frais liés, hors frais d’inscription non remboursables.")}</li>
@@ -426,8 +468,58 @@ def how():
 <div class="lp-head reveal"><h2>{t("Apply from your phone <em>in six steps.</em>", "Candidatez depuis votre téléphone <em>en six étapes.</em>")}</h2>
 <p class="lead">{t("Your answers are saved on your device as you go, so you can stop and come back.", "Vos réponses sont enregistrées sur votre appareil au fur et à mesure : vous pouvez vous arrêter et revenir.")}</p></div>
 <ol class="lp-steps">{items}</ol>
-<div class="actions reveal"><a class="btn dark" data-cta="how" href="{apply_url()}">{t("Start your application", "Commencer ma candidature")}</a>
+<div class="actions reveal">{goal("how", cls="btn dark")}
 <a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}{t("Ask a question first", "Poser une question avant")}</a></div>
+</div></section>'''
+
+
+# ------------------------------------------------------------------ 08 bis être informé (mode « interest »)
+def notify_form(program):
+    """Programme, nom, e-mail, pays. Le numéro WhatsApp est facultatif. Envoi : /api/lead ; Formspree si les e-mails ne sont pas réglés."""
+    cards = "".join(
+        f'<label class="choice"><input type="radio" name="program" value="{code}" required{" checked" if code == program else ""}>'
+        f'<span class="choice-box"><strong>{name}</strong></span></label>'
+        for code, name in (("mgph", "Master of Global Public Health"), ("phd", "PhD in Health Sciences")))
+    agree = t("AmeriBridge University may write to me about the opening of applications and this program, by e-mail, and on WhatsApp if I give my number. I can stop at any time.",
+              "AmeriBridge University peut m’écrire au sujet de l’ouverture des candidatures et de ce programme, par e-mail, et sur WhatsApp si je donne mon numéro. Je peux arrêter à tout moment.")
+    ready = t("You can start gathering your CV, diplomas and transcripts. Keep them with you for now.", "Vous pouvez déjà préparer votre CV, vos diplômes et vos relevés. Gardez-les chez vous pour l’instant.")
+    look = t("If it does not arrive, look in your spam folder.", "S’il n’arrive pas, regardez dans les indésirables.")
+
+    def result(name, title, text):
+        return (f'<div class="done lp-noted" id="{name}" tabindex="-1" role="status"><h3>{title}</h3><p>{text}</p>'
+                f'<div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Ask a question", "Poser une question")}</a></div></div>')
+    noted = t("You’re on the list.", "C’est noté.")
+    return f'''<form class="form lp-notify-form" action="/api/lead" method="POST" data-form="interest" data-done="notified" data-received="noted" data-fallback="{FORM_URL}">
+{hidden([("interest", "on"), ("language", kit.LANG), ("source", "")])}
+{HONEYPOT}
+<fieldset class="field full choices" id="program-field"><legend>{t("Your program", "Votre programme")}</legend><div class="choice-row">{cards}</div></fieldset>
+{field("full_name", t("First and last name", "Prénom et nom"), extra='autocomplete="name" maxlength="120"')}
+{field("email", t("E-mail address", "Adresse e-mail"), "email", extra='autocomplete="email" inputmode="email" autocapitalize="off" maxlength="160"')}
+{field("country", t("Country of residence", "Pays de résidence"), extra='autocomplete="country-name" maxlength="80"')}
+{field("phone", t("WhatsApp number", "Numéro WhatsApp"), "tel", required=False, extra='autocomplete="tel" inputmode="tel" maxlength="30"', hint=t("With your country code: +221…", "Avec l’indicatif : +221…"))}
+{kit.consent(agree + f' <a href="{policy("privacy-policy.html")}" target="_blank" rel="noopener">{t("Privacy policy", "Politique de confidentialité")}</a>')}
+<div class="status" role="alert" aria-live="assertive"></div>
+<div class="full lp-notify-send"><button class="btn" type="submit">{t("Get notified", "Être informé de l’ouverture")}</button>
+<p>{goal_note()}</p></div>
+</form>
+{result("notified", noted, t("A confirmation e-mail is on its way.", "Un e-mail de confirmation vient de partir.") + f" {look} {ready}")}
+{result("noted", noted, t("Our team has your details and will write to you when applications open.", "Notre équipe a vos coordonnées et vous écrira à l’ouverture des candidatures.") + f" {ready}")}
+{result("notify-error", t("Your details were not sent.", "Vos coordonnées ne sont pas parties."), t("Check the form and try again, or write to us on WhatsApp.", "Vérifiez le formulaire et réessayez, ou écrivez-nous sur WhatsApp."))}'''
+
+
+def notify(program):
+    steps = [(t("Choose and leave your details", "Vous laissez vos coordonnées"), t("One minute, from your phone. It is free.", "Une minute, depuis votre téléphone. C’est gratuit.")),
+             (t("Gather your documents", "Vous préparez vos documents"), t("CV, diplomas and transcripts. For the PhD, a summary of your research project.", "CV, diplômes et relevés. Pour le PhD, un résumé de votre projet de recherche.")),
+             (t("We write to you", "Nous vous écrivons"), t("By e-mail, when applications open.", "Par e-mail, à l’ouverture des candidatures.")),
+             (t("You decide", "Vous décidez"), t("Applying stays your choice, with every fee known.", "Candidater reste votre choix, tous frais connus."))]
+    items = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in steps)
+    call = booking("notify", "more")
+    talk = f'<p class="lp-notify-call">{t("Prefer to talk first?", "Vous préférez en parler d’abord ?")} {call}</p>' if call else ""
+    return f'''<section class="lp-notify mist" id="notify"><div class="wrap lp-notify-grid">
+<div class="lp-notify-head"><h2>{t("Know the day <em>applications open.</em>", "Soyez informé <em>de l’ouverture.</em>")}</h2>
+<p class="lead">{t("Leave your details. We will write to you when applications open.", "Laissez vos coordonnées. Nous vous écrivons à l’ouverture des candidatures.")}</p></div>
+<div class="formbox">{notify_form(program)}</div>
+<div class="lp-notify-next"><ol class="lp-steps">{items}</ol>{talk}</div>
 </div></section>'''
 
 
@@ -439,19 +531,23 @@ def trust():
             ("/admissions.html#calendar", t("Academic calendar", "Calendrier académique (en anglais)")),
             (policy("privacy-policy.html"), t("Privacy policy", "Politique de confidentialité"))]
     links = "".join(f'<li><a class="more" href="{h}">{label}<i></i></a></li>' for h, label in docs)
+    safety = either_mode(f'''<h3>{t("Your details", "Vos coordonnées")}</h3>
+<p>{t("They go to the admissions team, to tell you about the opening and this program. You can stop at any time.", "Elles vont à l’équipe des admissions, pour vous parler de l’ouverture et de ce programme. Vous pouvez arrêter à tout moment.")}</p>
+<h3>{t("Your documents and your card", "Vos documents et votre carte")}</h3>
+<p>{t("Keep them with you for now. When applications open, you will upload your documents on this website and pay on a page run by Stripe, never by message.", "Gardez-les pour l’instant. À l’ouverture, vous déposerez vos documents sur ce site et paierez sur une page gérée par Stripe, jamais par message.")}</p>''', f'''<h3>{t("Your payment", "Votre paiement")}</h3>
+<p>{t("The fee is paid on a page run by Stripe. Your card number is typed there and never reaches AmeriBridge or this website.",
+      "Les frais se paient sur une page gérée par Stripe. Votre numéro de carte y est saisi et ne parvient jamais à AmeriBridge ni à ce site.")}</p>
+<h3>{t("Your documents", "Vos documents")}</h3>
+<p>{t("They are sent to the admissions team to review your application, and for nothing else.", "Ils sont transmis à l’équipe des admissions pour examiner votre candidature, et rien d’autre.")}</p>''')
     return f'''<section class="lp-trust" id="trust"><div class="wrap">
-<div class="lp-head reveal"><h2>{t("Know who <em>you are applying to.</em>", "Sachez <em>à qui vous candidatez.</em>")}</h2></div>
+<div class="lp-head reveal"><h2>{either_mode(t("Know who <em>is writing to you.</em>", "Sachez <em>qui vous écrit.</em>"), t("Know who <em>you are applying to.</em>", "Sachez <em>à qui vous candidatez.</em>"))}</h2></div>
 <div class="lp-trust-grid">
 <div class="reveal"><h3>{t("A real address and real contacts", "Une adresse et des contacts réels")}</h3>
 <address>AmeriBridge University<br>{"<br>".join(ADDRESS)}</address>
 <ul class="lp-contacts"><li><a href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp {PHONE}</a></li>
 <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
 <li>{t("Monday to Friday. Reply within 24 to 48 hours.", "Du lundi au vendredi. Réponse sous 24 à 48 heures.")}</li></ul></div>
-<div class="reveal"><h3>{t("Your payment", "Votre paiement")}</h3>
-<p>{t("The fee is paid on a page run by Stripe. Your card number is typed there and never reaches AmeriBridge or this website.",
-      "Les frais se paient sur une page gérée par Stripe. Votre numéro de carte y est saisi et ne parvient jamais à AmeriBridge ni à ce site.")}</p>
-<h3>{t("Your documents", "Vos documents")}</h3>
-<p>{t("They are sent to the admissions team to review your application, and for nothing else.", "Ils sont transmis à l’équipe des admissions pour examiner votre candidature, et rien d’autre.")}</p></div>
+<div class="reveal">{safety}</div>
 <div class="reveal"><h3>{t("Read before you apply", "À lire avant de candidater")}</h3><ul class="lp-docs">{links}</ul></div>
 </div></div></section>'''
 
@@ -460,8 +556,8 @@ def trust():
 def questions(program):
     items = [
         (t("Is AmeriBridge a U.S. university?", "AmeriBridge est-elle une université américaine ?"),
-         t("AmeriBridge University is a private online university based in Wilmington, Delaware, in the United States. It is in its launch phase.",
-           "AmeriBridge University est une université privée en ligne basée à Wilmington, dans le Delaware (États-Unis). Elle est en phase de lancement.")),
+         t("AmeriBridge University is an online university based in Wilmington, Delaware, in the United States. It is in its launch phase.",
+           "AmeriBridge University est une université en ligne basée à Wilmington, dans le Delaware (États-Unis). Elle est en phase de lancement.")),
         (t("Will my degree be recognized in my country?", "Mon diplôme sera-t-il reconnu dans mon pays ?"),
          t("We do not promise accreditation, recognition or equivalence. If recognition matters for your job or your country, check with the competent authority and ask admissions for current institutional documents before applying.",
            "Nous ne promettons ni accréditation, ni reconnaissance, ni équivalence. Si la reconnaissance compte pour votre emploi ou votre pays, vérifiez auprès de l’autorité compétente et demandez aux admissions les documents institutionnels à jour avant de candidater.")),
@@ -485,10 +581,21 @@ def questions(program):
          t("You receive an e-mail with your reference. Admissions writes to you within 5 business days to arrange an online interview; a decision can take up to 3 weeks after it.",
            "Vous recevez un e-mail avec votre référence. Les admissions vous écrivent sous 5 jours ouvrés pour fixer un entretien en ligne ; la décision peut prendre jusqu’à 3 semaines ensuite.")),
     ]
+    if INTEREST:
+        items[2] = (t("Can I apply now?", "Puis-je candidater maintenant ?"),
+                    t("Not on this page yet. Leave your details: we will write to you when applications open for the Master of Global Public Health and the PhD in Health Sciences.",
+                      "Pas encore sur cette page. Laissez vos coordonnées : nous vous écrivons à l’ouverture des candidatures au Master of Global Public Health et au PhD in Health Sciences."))
+        items.insert(3, (t("Does leaving my details commit me to anything?", "Laisser mes coordonnées m’engage-t-il ?"),
+                         t("No. It is free, no payment is requested, and it is neither an application nor an admission. You can ask us to stop writing at any time.",
+                           "Non. C’est gratuit, aucun paiement ne vous est demandé, et ce n’est ni une candidature ni une admission. Vous pouvez nous demander d’arrêter à tout moment.")))
+        items[-3] = (t("What will applying cost?", "Combien coûtera la candidature ?"),
+                     t("USD 20, by card in US dollars on Stripe, when applications open. It is non-refundable and does not guarantee admission. Tuition and fees follow the published refund schedule.",
+                       "20 $ US, par carte, en dollars américains, sur Stripe, à l’ouverture. Ils ne sont pas remboursables et ne garantissent pas l’admission. La scolarité suit le barème de remboursement publié."))
+        items.pop()
     out = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
     return f'''<section class="lp-faq" id="faq"><div class="wrap lp-faq-grid">
 <div class="reveal"><h2>{t("Straight <em>answers.</em>", "Des réponses <em>nettes.</em>")}</h2>
-<p>{t("Another question?", "Une autre question ?")} <a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></p></div>
+<p>{t("Another question?", "Une autre question ?")}<br><a class="lp-faq-wa" href="{wa_url()}" rel="noopener">{wa_icon()}{PHONE}</a></p></div>
 <div class="faq reveal">{out}</div></div></section>''', items
 
 
@@ -499,8 +606,8 @@ def final(program):
                f'{lanes((1080, 1350), route, 12)}{img("closing-cut", (640, 1080), "(max-width: 900px) 90vw, 40vw", "", cls="cut")}</div>')
     return f'''<section class="lp-final"><div class="wrap lp-final-grid">
 <div class="lp-final-text reveal"><h2>{t("January starts <em>your path.</em>", "Janvier ouvre <em>votre parcours.</em>")}</h2>
-<p class="lead">{t("English preparation begins January 18, 2027. Send your application now so your file can be reviewed.", "La préparation en anglais commence le 18 janvier 2027. Envoyez votre candidature pour que votre dossier soit examiné.")}</p>
-<div class="actions"><a class="btn" data-cta="final" href="{apply_url(program or "")}">{t("Start your application", "Commencer ma candidature")}</a>
+<p class="lead">{either_mode(t("English preparation begins January 18, 2027. Leave your details: we will write to you when applications open.", "La préparation en anglais commence le 18 janvier 2027. Laissez vos coordonnées : nous vous écrivons à l’ouverture des candidatures."), t("English preparation begins January 18, 2027. Send your application now so your file can be reviewed.", "La préparation en anglais commence le 18 janvier 2027. Envoyez votre candidature pour que votre dossier soit examiné."))}</p>
+<div class="actions">{goal("final", program or "")}
 <a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
 {picture}</div></section>'''
 
@@ -533,7 +640,7 @@ def landing(program=None):
 {journey(program)}
 {requirements(program)}
 {fees()}
-{how()}
+{notify(program) if INTEREST else how()}
 {trust()}
 {faq_html}
 {final(program)}
@@ -556,6 +663,19 @@ def landing(program=None):
         "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s, MD or PharmD required. Apply now.",
                  "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master, MD ou PharmD requis."),
     }
+    if INTEREST:
+        titles |= {
+            "mgph": t("Online Master of Global Public Health, 2027 | AmeriBridge University", "Master of Global Public Health en ligne, 2027 | AmeriBridge University"),
+            "phd": t("Online PhD in Health Sciences, 2027 | AmeriBridge University", "PhD in Health Sciences en ligne, 2027 | AmeriBridge University"),
+        }
+        descriptions = {
+            None: t("Study at a U.S. university from your country. English preparation from January 18, 2027; programs begin June 18. Get notified when applications open: it is free.",
+                    "Étudiez dans une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Soyez informé de l’ouverture : c’est gratuit."),
+            "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Get notified when applications open: it is free.",
+                      "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Soyez informé de l’ouverture : c’est gratuit."),
+            "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s, MD or PharmD required. Get notified when applications open.",
+                     "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master, MD ou PharmD requis. Soyez informé de l’ouverture."),
+        }
     share = "lp-share-phd.jpg" if program == "phd" else "lp-share.jpg"
     first = "lp-chercheur" if program == "phd" else "lp-duo"
     tall = "lp-chercheur-m" if program == "phd" else "lp-femme"
@@ -586,7 +706,35 @@ def funnel_top(sub):
 </div></header>'''
 
 
+def notify_page():
+    """/apply en mode « interest » : les liens déjà partagés mènent au même formulaire, sans candidature ni paiement."""
+    call = booking("apply", "more")
+    body = f'''{funnel_top("apply")}
+<main id="main" data-notify>
+<div class="wrap lp-funnel-grid">
+<div class="lp-funnel-main"><h1>{t("Know the day applications open", "Soyez informé de l’ouverture des candidatures")}</h1>
+<p class="lp-notify-lead">{t("Leave your details and we will write to you when applications open. Nothing to pay or upload today.", "Laissez vos coordonnées : nous vous écrivons à l’ouverture. Rien à payer ni à joindre aujourd’hui.")}</p>
+<div class="formbox" id="notify">{notify_form(None)}</div></div>
+<aside class="lp-aside" aria-label="{t("Summary", "Récapitulatif")}">
+<h2>{t("Your path", "Votre parcours")}</h2>
+<ol>
+<li><span>{t("January 18, 2027", "18 janvier 2027")}</span>{t("English preparation starts", "Début de la préparation en anglais")}</li>
+<li><span>{t("June 18, 2027", "18 juin 2027")}</span>{t("Your program starts, once admitted", "Début du programme, après admission")}</li>
+</ol>
+<p><a href="{path()}">{t("Programs, requirements and fees", "Programmes, conditions et frais")}</a></p>
+<p><a href="{wa_url()}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>{f"<p>{call}</p>" if call else ""}
+</aside>
+</div>
+</main>
+{funnel_foot()}'''
+    return shell("apply", t("Get notified for 2027 | AmeriBridge University", "Être informé pour 2027 | AmeriBridge University"),
+                 t("Get notified when applications open for the Master of Global Public Health and the PhD in Health Sciences.", "Soyez informé de l’ouverture des candidatures au Master of Global Public Health et au PhD in Health Sciences."),
+                 body, key="lp-notify", robots="noindex, follow", chrome="funnel")
+
+
 def funnel():
+    if INTEREST:
+        return notify_page()
     from pages_main import program_choice, committee_note
     levels = [("Beginner", t("Beginner", "Débutant")), ("Elementary", t("Elementary", "Élémentaire")),
               ("Intermediate", t("Intermediate", "Intermédiaire")), ("Upper Intermediate", t("Upper intermediate", "Intermédiaire avancé")),

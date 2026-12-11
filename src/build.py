@@ -4,6 +4,7 @@
 """
 from pathlib import Path
 
+import campaign
 import catalog
 import kit
 import pages_academic
@@ -23,6 +24,7 @@ def write(path, text):
 
 
 def main():
+    write("server/campaign.js", campaign.server_module())
     pages = []
     for lang, folder in (("en", ""), ("fr", "fr/")):
         kit.set_lang(lang)
@@ -36,11 +38,11 @@ def main():
         pages.append(folder + "privacy-policy.html")
         # Campagne Admissions 2027 : pages accessibles par leur lien seulement
         # (aucun lien depuis le site, absentes du sitemap, non indexées).
-        campaign = folder + pages_landing.BASE
+        base = folder + pages_landing.BASE
         for program, sub in pages_landing.VARIANTS.items():
-            write(f"{campaign}/{sub}/index.html" if sub else f"{campaign}/index.html", pages_landing.landing(program))
-        write(f"{campaign}/apply/index.html", pages_landing.funnel())
-        write(f"{campaign}/confirmation/index.html", pages_landing.confirmation())
+            write(f"{base}/{sub}/index.html" if sub else f"{base}/index.html", pages_landing.landing(program))
+        write(f"{base}/apply/index.html", pages_landing.funnel())
+        write(f"{base}/confirmation/index.html", pages_landing.confirmation())
     kit.set_lang("en")
     inner = {"programs.html": pages_academic.programs, **pages_academic.CATEGORY_PAGES, "about.html": pages_inner.about,
              "admissions.html": pages_inner.admissions, "contact.html": pages_inner.contact,
@@ -61,7 +63,7 @@ def main():
     urls = "".join(f"<url><loc>{kit.SITE_URL}/{p}</loc></url>\n" for p in pages)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {kit.SITE_URL}/sitemap.xml\n")
-    print(f"{len(pages) + 2} pages écrites")
+    print(f"{len(pages) + 2} pages écrites, campagne en mode « {campaign.MODE} »")
 
 
 if __name__ == "__main__":

@@ -268,7 +268,7 @@ export function verifyStripeSignature(rawBody, header, secret, now = Date.now())
 }
 
 // ---------------------------------------------------------------- Resend
-export async function sendMail({ cfg, fetchImpl, key, to, subject, text, html, replyTo, attachments }) {
+export async function sendMail({ cfg, fetchImpl, key, to, subject, text, html, replyTo, attachments, headers }) {
   const res = await fetchImpl("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${cfg.resendKey}`, "content-type": "application/json", "idempotency-key": key },
@@ -280,6 +280,7 @@ export async function sendMail({ cfg, fetchImpl, key, to, subject, text, html, r
       html,
       ...(replyTo ? { reply_to: replyTo } : {}),
       ...(attachments?.length ? { attachments } : {}),
+      ...(headers ? { headers } : {}),
     }),
   });
   if (!res.ok) throw new Error(`resend ${res.status}`);

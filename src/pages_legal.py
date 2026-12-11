@@ -230,8 +230,8 @@ def cookies():
                 [t("what you type in the application form, never your documents, so that you can resume for 14 days after your last change. A button on the form erases it at once;",
                    "ce que vous saisissez dans le formulaire, jamais vos documents, pour reprendre pendant 14 jours après votre dernière modification. Un bouton du formulaire efface tout immédiatement ;"),
                  t("the link to your payment page and your reference, for less than 24 hours;", "le lien vers votre page de paiement et votre référence, pendant moins de 24 heures ;"),
-                 t("the campaign details of the link you followed, until you close the tab. They are also sent with your application;",
-                   "les informations de campagne du lien suivi, jusqu’à la fermeture de l’onglet. Elles sont aussi envoyées avec votre candidature ;"),
+                 t("the campaign details of the link you followed, until you close the tab. They are also sent with your application or your request to be notified;",
+                   "les informations de campagne du lien suivi, jusqu’à la fermeture de l’onglet. Elles sont aussi envoyées avec votre candidature ou votre demande d’information ;"),
                  t("your measurement choice;", "votre choix concernant la mesure ;"),
                  t("small markers that stop the same step from being counted twice.", "de petits repères qui évitent de compter deux fois la même étape.")]),
         section(t("If you accept measurement", "Si vous acceptez la mesure"),
@@ -263,8 +263,8 @@ def cookies():
 def terms():
     sections = [
         section(t("Who we are", "Qui nous sommes"),
-                t("This website is published by AmeriBridge University, a private American online university in its launch phase.",
-                  "Ce site est publié par AmeriBridge University, une université américaine privée en ligne, en phase de lancement."),
+                t("This website is published by AmeriBridge University, an American online university in its launch phase.",
+                  "Ce site est publié par AmeriBridge University, une université américaine en ligne, en phase de lancement."),
                 contact_line()),
         section(t("Information on this website", "Les informations de ce site"),
                 [t("It describes our programs, admission conditions, dates and fees. We may update it.",

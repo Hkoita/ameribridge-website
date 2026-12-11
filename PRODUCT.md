@@ -10,7 +10,7 @@ web
 Prospective learners, many of them in Africa (French- and English-speaking), often arriving on a phone from social media or WhatsApp, sometimes on a slow connection. Students, graduates and professionals who want to improve their English.
 
 ## Product Purpose
-AmeriBridge University is a private American online university with an international vocation, in its launch phase, oriented to health sciences, research and professional development. It is not a language school. The website presents four academic paths (Certificate, Master's, Doctorate, English Language Program) and keeps one commercial priority: applications for the English session starting January 18, 2027.
+AmeriBridge University is an American online university with an international vocation, in its launch phase, oriented to health sciences, research and professional development. It is not a language school. The website presents four academic paths (Certificate, Master's, Doctorate, English Language Program) and keeps one commercial priority: applications for the English session starting January 18, 2027.
 
 ## Operating Context
 Visitors read the offer, then apply in one continuous online process: form, ID document, optional latest diploma, then the USD 20 application fee on Stripe's hosted page, then an automatic confirmation e-mail. They can also write on WhatsApp. The team then contacts them.

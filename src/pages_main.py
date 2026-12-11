@@ -245,7 +245,7 @@ def home():
 
 <section class="sec navy academics" id="academics"><div class="wrap">
 <div class="academics-head reveal"><h2>{t("All our academic <em>paths.</em>", "Toutes nos voies <em>académiques.</em>")}</h2>
-<p class="lead">{t("AmeriBridge is a private American online university with an international vocation, focused on health sciences, research and professional development.", "AmeriBridge est une université américaine privée, en ligne, à vocation internationale, tournée vers les sciences de la santé, la recherche et le développement professionnel.")}</p></div>
+<p class="lead">{t("AmeriBridge is an American online university with an international vocation, focused on health sciences, research and professional development.", "AmeriBridge est une université américaine en ligne, à vocation internationale, tournée vers les sciences de la santé, la recherche et le développement professionnel.")}</p></div>
 {category_grid()}
 <p class="data calendar-link"><a href="/admissions.html#calendar">{t("Academic calendar", "Calendrier académique (en anglais)")}</a> · <a href="/admissions.html#tuition">{t("Tuition and fees", "Frais de scolarité (en anglais)")}</a></p>
 </div></section>

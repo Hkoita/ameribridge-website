@@ -147,8 +147,8 @@ def about_section():
 <div class="ab-faces">{figs}</div></div>
 <div class="ab-copy">
 <h2 id="about-title"><span class="l1">{words(line1)}</span> <em class="l2">{words(line2)}</em></h2>
-<div class="ab-text ab-body"><p class="lead">{t("AmeriBridge University is a private American online university, based in Wilmington, Delaware. Its vision: to connect American-style education with international learners, especially in health sciences, public health and research.",
-                   "AmeriBridge University est une université américaine privée, en ligne, basée à Wilmington, dans le Delaware. Sa vision : relier l’enseignement à l’américaine et les apprenants du monde entier, en particulier en sciences de la santé, santé publique et recherche.")}</p></div>
+<div class="ab-text ab-body"><p class="lead">{t("AmeriBridge University is an American online university, based in Wilmington, Delaware. Its vision: to connect American-style education with international learners, especially in health sciences, public health and research.",
+                   "AmeriBridge University est une université américaine en ligne, basée à Wilmington, dans le Delaware. Sa vision : relier l’enseignement à l’américaine et les apprenants du monde entier, en particulier en sciences de la santé, santé publique et recherche.")}</p></div>
 <div class="ab-info ab-body reveal"><span class="ab-link" aria-hidden="true"><i></i><b></b></span>
 <dl class="ab-facts">{dl}</dl></div>
 <div class="actions ab-cta ab-body"><a class="btn" href="{url("about.html")}">{t("Discover AmeriBridge", "Découvrir AmeriBridge (en anglais)")}</a></div>

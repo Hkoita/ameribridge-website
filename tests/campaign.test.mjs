@@ -39,7 +39,7 @@ function form(overrides = {}, files = true) {
 }
 const post = (body, headers = {}, path = "apply") => new Request(`https://site.test/api/${path}`, { method: "POST", body, headers });
 const sent = (w) => new URLSearchParams(w.checkout().init.body);
-const make = (w, env = ENV) => createHandlers({ env, fetchImpl: w.fetchImpl, now: () => NOW });
+const make = (w, env = ENV) => createHandlers({ mode: "application", env, fetchImpl: w.fetchImpl, now: () => NOW });
 
 test("campagne : retour sur la confirmation, reprise Stripe, e-mail d'attente au candidat", async () => {
   const w = world();

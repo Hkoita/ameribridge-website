@@ -239,7 +239,7 @@
     en: { required: "This field is required.", email: "Enter a valid email address, like name@example.com.",
       phone: "Enter your number with the country code, like +221 77 123 45 67.", consent: "Please tick this box so we can contact you.",
       sending: "Sending…", fail: "Your request was not sent. Check your connection and try again, or write to us on WhatsApp.",
-      agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.",
+      agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.", choose: "Choose a program.",
       tooShort: "Write a few sentences: at least 50 characters.",
       badType: "Use a JPG, PNG or PDF file.", tooBig: "This file is larger than 3 MB. Send a photo instead of a scan, or make the PDF lighter.",
       totalBig: "Your files together are larger than 4 MB. Send photos instead of scans, or make the PDFs lighter.",
@@ -248,12 +248,13 @@
       payment_unavailable: "The payment page could not be opened and nothing was sent. Please try again in a moment, or write to us on WhatsApp.",
       documents_not_sent: "Your documents could not be sent, and nothing was charged. Please try again, or write to us on WhatsApp.",
       invalid: "Your application could not be read. Please check the form and try again.",
+      not_open: "Applications are not open yet: nothing was sent and nothing was charged. Reload this page to get notified.",
       already_paid: "A payment is already recorded for this e-mail and program. Do not pay again: check your inbox or write to us on WhatsApp.",
       cancelled: "The payment was not completed, so your application is not complete. You can send it again, or write to us on WhatsApp." },
     fr: { required: "Ce champ est obligatoire.", email: "Saisissez une adresse e-mail valide, comme nom@exemple.com.",
       phone: "Saisissez votre numéro avec l’indicatif du pays, comme +221 77 123 45 67.", consent: "Cochez cette case pour que nous puissions vous contacter.",
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
-      agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.",
+      agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.", choose: "Choisissez un programme.",
       tooShort: "Écrivez quelques phrases : 50 caractères au moins.",
       badType: "Utilisez un fichier JPG, PNG ou PDF.", tooBig: "Ce fichier dépasse 3 Mo. Envoyez une photo plutôt qu’un scan, ou allégez le PDF.",
       totalBig: "Vos fichiers ensemble dépassent 4 Mo. Envoyez des photos plutôt que des scans, ou allégez les PDF.",
@@ -262,6 +263,7 @@
       payment_unavailable: "La page de paiement n’a pas pu s’ouvrir et rien n’a été envoyé. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
       documents_not_sent: "Vos documents n’ont pas pu être envoyés, et rien n’a été débité. Réessayez, ou écrivez-nous sur WhatsApp.",
       invalid: "Votre candidature n’a pas pu être lue. Vérifiez le formulaire et réessayez.",
+      not_open: "Les candidatures ne sont pas encore ouvertes : rien n’a été envoyé ni débité. Rechargez cette page pour être informé de l’ouverture.",
       already_paid: "Un paiement est déjà enregistré pour cette adresse et ce programme. Ne payez pas à nouveau : consultez votre boîte ou écrivez-nous sur WhatsApp.",
       cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas complète. Vous pouvez la renvoyer, ou nous écrire sur WhatsApp." },
   }[lang];
@@ -316,7 +318,7 @@
     };
     const message = (el) => {
       if (el.type === "file") return docError[el.name] || (el.required && !docs[el.name] ? T.noFile : "");
-      if (el.type === "radio") return el.required && !form.elements[el.name].value ? T.pick : "";
+      if (el.type === "radio") return el.required && !form.elements[el.name].value ? (applying ? T.pick : T.choose) : "";
       const v = el.type === "checkbox" ? el.checked : el.value.trim();
       if (el.required && !v) return el.type === "checkbox" ? (applying ? T.agree : T.consent) : T.required;
       if (el.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return T.email;
@@ -329,7 +331,8 @@
 
     form.addEventListener("input", (e) => {
       if (!started) { started = true; track(kind + "_start"); }
-      if (e.target.getAttribute("aria-invalid") && e.target.type !== "file") check(e.target);
+      if (e.target.type === "radio") show(e.target, "");
+      else if (e.target.getAttribute("aria-invalid") && e.target.type !== "file") check(e.target);
     });
 
     if (applying) {
@@ -438,11 +441,20 @@
           location.href = data.url;
           return;
         }
-        if (!res.ok) throw new Error(String(res.status));
+        if (!res.ok) {
+          /* « Être informé » : si nos e-mails ne sont pas réglés ou en panne, les coordonnées partent par le formulaire habituel. */
+          if (res.status < 500 || !form.dataset.fallback) throw new Error(String(res.status));
+          body.set("application_type", "Notify when applications open");
+          body.set("_subject", "Interest: " + (form.elements.program?.value === "phd" ? "PhD in Health Sciences" : "Master of Global Public Health"));
+          const sent = await fetch(form.dataset.fallback, { method: "POST", body, headers: { Accept: "application/json" } });
+          if (!sent.ok) throw new Error(String(sent.status));
+        }
         track(kind + "_submit");
-        const done = $("#" + form.dataset.done);
+        /* L'e-mail de confirmation n'est annoncé que si le serveur dit qu'il est parti. */
+        const done = $("#" + ((!data.confirmed && form.dataset.received) || form.dataset.done));
         form.hidden = true;
         done.hidden = false;
+        done.classList.add("shown");
         done.focus();
         done.scrollIntoView({ block: "center" });
       } catch (err) {

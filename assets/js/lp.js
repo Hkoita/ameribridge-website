@@ -80,6 +80,7 @@
       application_fee_paid: [["track", "Purchase", { value: data.value, currency: data.currency, content_name: data.program, content_category: "application_fee" }],
         ["trackCustom", "ApplicationFeePaid", { program: data.program, value: data.value, currency: data.currency }]],
       contact: [["track", "Contact", {}]],
+      call_click: [["trackCustom", "CallClick", {}]], // le rendez-vous lui-même se compte dans l'outil de réservation
       video_start: [["trackCustom", "VideoStart", { video: data.video }]],
       video_progress: [["trackCustom", "VideoProgress", { video: data.video, percent: data.percent }]],
       video_complete: [["trackCustom", "VideoComplete", { video: data.video }]],
@@ -105,8 +106,8 @@
     box.className = "lp-consent";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", t("Measurement choices", "Choix de mesure"));
-    box.innerHTML = `<p>${t("Allow Meta and Google cookies to measure our ads? Applying works either way.",
-      "Autoriser les cookies Meta et Google pour mesurer nos annonces ? Candidater reste possible sans.")}
+    box.innerHTML = `<p>${t("Allow Meta and Google cookies to measure our ads? The page works either way.",
+      "Autoriser les cookies Meta et Google pour mesurer nos annonces ? La page fonctionne aussi sans.")}
       <a href="${cfg.policy}">${t("Cookie policy", "Cookies")}</a></p>
       <div><button type="button" class="btn" data-no>${t("Refuse", "Refuser")}</button><button type="button" class="btn" data-yes>${t("Accept", "Accepter")}</button></div>`;
     const choose = (value) => {
@@ -145,6 +146,11 @@
     if (e.event === "apply_start") send("application_started", { program: chosen() });
     if (e.event === "apply_submit") { send("application_completed", { program: e.program }); send("checkout_started", { program: e.program }); }
     if (e.event === "whatsapp_click") send("contact");
+    // Mode « intérêt » : les coordonnées sont bien arrivées. Une fois par programme et par visite.
+    if (e.event === "interest_submit" && store.get("ab-lead", true) !== chosen()) {
+      store.set("ab-lead", chosen(), true);
+      send("lead", { program: chosen() });
+    }
   };
   const chosen = () => $("input[name=program]:checked")?.value || query.get("program") || "";
   window.dataLayer = window.dataLayer || [];
@@ -168,7 +174,7 @@
       entries.forEach((e) => busy[e.isIntersecting ? "add" : "delete"](e.target));
       refresh();
     });
-    $$(".lp-main, .film-cta .btn, .lp-now .btn, .lp-how .actions .btn, .lp-final .actions").forEach((el) => watch.observe(el));
+    $$(".lp-main, .film-cta .btn, .lp-now .btn, .lp-how .actions .btn, .lp-notify .formbox, .lp-final .actions").forEach((el) => watch.observe(el));
     document.addEventListener("ab:consent", () => setTimeout(refresh));
     refresh();
   }
@@ -207,12 +213,33 @@
     document.addEventListener("click", (e) => {
       const cta = e.target.closest("[data-cta]");
       if (!cta) return;
-      const program = new URL(cta.href, location.origin).searchParams.get("program");
+      const program = cta.dataset.pick || new URL(cta.href, location.origin).searchParams.get("program");
       (window.dataLayer = window.dataLayer || []).push({ event: "cta_click", place: cta.dataset.cta, program: program || "" });
       if (program) send("program_selected", { program });
       if (watched.started && /\/apply\b/.test(cta.getAttribute("href") || "")) send("apply_after_video", { program: program || "", percent: watched.max });
     });
   }
+
+  /* ------------------------------------------------ mode « intérêt » : être informé de l'ouverture
+     Contrôle et envoi : ab.js. Ici, la provenance et le programme choisi sur la page. */
+  const notify = $(".lp-notify-form");
+  if (notify) {
+    notify.elements.source.value = [origin.utm_source, origin.utm_medium, origin.utm_campaign, origin.utm_content].filter(Boolean).join(" / ").slice(0, 120);
+    const pick = (code) => {
+      const radio = $$("input[name=program]", notify).find((el) => el.value === code);
+      if (radio && !radio.checked) { radio.checked = true; radio.dispatchEvent(new Event("input", { bubbles: true })); }
+    };
+    if (query.get("program")) pick(query.get("program"));
+    document.addEventListener("click", (e) => { const link = e.target.closest("[data-pick]"); if (link) pick(link.dataset.pick); });
+  }
+
+  /* Appel de 15 minutes : la provenance suit le lien (jamais d'information personnelle). */
+  $$("[data-booking]").forEach((a) => {
+    const link = new URL(a.href);
+    UTM.forEach((k) => { if (origin[k] && !link.searchParams.has(k)) link.searchParams.set(k, origin[k]); });
+    a.href = link.href;
+    a.addEventListener("click", () => send("call_click"));
+  });
 
   /* La route du parcours se remplit au défilement. */
   const road = $("[data-road]");
@@ -259,43 +286,42 @@
     select(tabs.find((x) => x.getAttribute("aria-selected") === "true") || tabs[0]);
   }
 
-  /* Auto-vérification indicative : tout reste sur l'appareil. */
+  /* Test d'éligibilité indicatif : tout reste sur l'appareil, et seul le comité décide. */
   const check = $("[data-check]");
   if (check) {
+    const interest = check.dataset.check === "interest";
     const out = $("[data-result]", check);
     const value = (name) => check.elements[name].value;
-    const applyLink = (program, label) => `<a class="btn small dark" data-cta="check" href="${(fr ? "/fr" : "") + "/admissions-2027/apply?program=" + program}">${label}</a>`;
-    const ask = `<a class="btn small ghost" href="https://wa.me/13022937499?text=${encodeURIComponent(t("Hello, I have a question about my eligibility.", "Bonjour, j’ai une question sur mon éligibilité."))}" rel="noopener">${t("Ask admissions", "Demander aux admissions")}</a>`;
+    const goal = (program, label, cls = "dark") => `<a class="btn small ${cls}" data-cta="check" ${interest ? `data-pick="${program}" href="#notify"`
+      : `href="${(fr ? "/fr" : "") + "/admissions-2027/apply?program=" + program}"`}>${label}</a>`;
+    const ask = `<a class="btn small dark" href="https://wa.me/13022937499?text=${encodeURIComponent(t("Hello, I have a question about my eligibility.", "Bonjour, j’ai une question sur mon éligibilité."))}" rel="noopener">${t("Write to us", "Nous écrire")}</a>`;
     const render = () => {
-      const program = value("c_program"), degree = value("c_degree"), age = value("c_age"), docs = value("c_docs");
+      const program = value("c_program"), degree = value("c_degree"), docs = value("c_docs"), research = value("c_research");
+      $$("[data-only]", check).forEach((box) => { box.hidden = box.dataset.only !== program; });
       if (program) { const tab = $("#tab-" + program); if (tab) select(tab); }
-      if (!program || !degree || !age || !docs) { out.textContent = ""; out.className = "lp-result"; return; }
-      let title, text, warn = false, actions;
-      if (age === "no") {
-        warn = true;
-        title = t("You need to be 18 to apply.", "Il faut avoir 18 ans pour candidater.");
-        text = t("Applications are open to people aged 18 or older.", "La candidature est ouverte aux personnes de 18 ans ou plus.");
-        actions = ask;
-      } else if (degree === "none") {
-        warn = true;
-        title = t("You need a previous degree.", "Il faut un diplôme antérieur.");
-        text = t("Both programs are graduate programs.", "Les deux programmes sont de niveau supérieur.");
-        actions = ask;
+      if (!program || !degree || !docs || (program === "phd" && !research)) { out.textContent = ""; out.className = "lp-result"; return; }
+      const points = [];
+      if (degree === "other") {
+        points.push(program === "phd"
+          ? t("The PhD normally asks for a master’s in a health field, an MD or a PharmD.", "Le PhD demande en principe un master en santé, un MD ou un PharmD.")
+          : t("The Master’s asks for a previous degree certificate.", "Le Master demande un diplôme antérieur."));
       } else if (program === "phd" && !["master-health", "md"].includes(degree)) {
-        warn = true;
-        title = t("The PhD may not be open to you yet.", "Le PhD n’est peut-être pas encore ouvert pour vous.");
-        text = t("It normally requires a master’s in a health field, an MD or a PharmD. Exceptional applicants may be accepted provisionally. Ask before paying, or look at the Master’s.",
-          "Il demande en principe un master en santé, un MD ou un PharmD. Des profils exceptionnels peuvent être admis à titre provisoire. Demandez avant de payer, ou regardez le Master.");
-        actions = ask + applyLink("mgph", t("Apply to the Master’s", "Candidater au Master"));
-      } else {
-        title = docs === "yes" ? t("You can start your application.", "Vous pouvez commencer.") : t("Start now, add your documents later.", "Commencez, ajoutez vos pièces ensuite.");
-        text = docs === "yes"
-          ? t("Your degree matches the usual entry level. The committee will study your complete file.", "Votre diplôme correspond au niveau d’entrée habituel. Le comité étudiera votre dossier complet.")
-          : t("Your answers are saved on this device. You pay only once your documents are attached.", "Vos réponses restent sur cet appareil. Vous ne payez qu’une fois vos pièces jointes.");
-        actions = applyLink(program, t("Start my application", "Commencer ma candidature"));
+        points.push(t("The PhD normally asks for a master’s in a health field, an MD or a PharmD. Exceptional applicants may be accepted provisionally.",
+          "Le PhD demande en principe un master en santé, un MD ou un PharmD. Des profils exceptionnels peuvent être admis à titre provisoire."));
       }
+      if (docs === "no") points.push(t("Your transcripts are required to apply. Ask the institution where you studied.", "Vos relevés de notes sont nécessaires pour candidater. Demandez-les à votre établissement."));
+      if (program === "phd" && research === "no") points.push(t("The PhD asks for a research project.", "Le PhD demande un projet de recherche."));
+      const warn = points.length > 0;
+      const title = !warn ? t("Your profile seems to match.", "Votre profil semble correspondre.")
+        : points.length > 1 ? t("A few points need checking.", "Quelques points restent à vérifier.") : t("One point needs checking.", "Un point reste à vérifier.");
+      const before = interest ? t("Write to us before you apply.", "Écrivez-nous avant de candidater.") : t("Write to us before you pay.", "Écrivez-nous avant de payer.");
+      const later = docs === "soon" ? " " + t("Keep your transcripts ready for your application.", "Gardez vos relevés prêts pour votre candidature.") : "";
+      const text = warn ? (points.length > 1 ? `</p><ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul><p>${before}` : `${points[0]} ${before}`) : t("Only the Admissions Committee can confirm it.", "Seul le comité d’admission peut le confirmer.") + later;
+      const main = interest ? t("Get notified", "Être informé de l’ouverture") : t("Start my application", "Commencer ma candidature");
+      const actions = !warn ? goal(program, main) : ask + (interest ? goal(program, main, "ghost")
+        : program === "phd" && degree !== "other" ? goal("mgph", t("Apply to the Master’s", "Candidater au Master"), "ghost") : "");
       out.className = "lp-result" + (warn ? " warn" : "");
-      out.innerHTML = `<strong>${title}</strong><p>${text}</p><div class="lp-seg">${actions}</div>`;
+      out.innerHTML = `<strong>${title}</strong>${`<p>${text}</p>`.replace("<p></p>", "")}<div class="lp-seg">${actions}</div>`;
     };
     check.addEventListener("change", render);
     check.addEventListener("submit", (e) => e.preventDefault());

@@ -3,16 +3,18 @@
 //   POST /api/apply           reçoit le dossier, ouvre la page de paiement Stripe, envoie les documents à l'équipe
 //   POST /api/stripe-webhook  Stripe confirme le paiement : message automatique au candidat et à l'équipe
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
-//   POST /api/lead            personne qui a commencé et accepté d'être recontactée
+//   POST /api/lead            personne qui a commencé et accepté d'être recontactée,
+//                             ou qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS,
   createCheckoutSession, findPaidApplication, retrieveSession, sendConversion, verifyStripeSignature, sendMail,
 } from "./shared.js";
-import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, leadNotice } from "./mails.js";
+import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, leadNotice, interestNotice, interestConfirmation } from "./mails.js";
+import { MODE } from "./campaign.js";
 
 const wantsPage = (request) => (request.headers.get("accept") || "").includes("text/html");
 
-export function createHandlers({ env = process.env, fetchImpl = fetch, now = () => Date.now() } = {}) {
+export function createHandlers({ env = process.env, fetchImpl = fetch, now = () => Date.now(), mode = MODE } = {}) {
   /* Une session ouverte depuis le lien de reprise de Stripe peut ne pas porter nos métadonnées :
      on les reprend alors sur la session d'origine. */
   const applicationMeta = async (cfg, session) => {
@@ -40,6 +42,10 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     let form;
     try { form = await request.formData(); } catch { return fail(request, cfg, 400, "invalid"); }
     if (form.get("_gotcha")) return fail(request, cfg, 400, "invalid");
+    // Mode « interest » : la campagne n'encaisse rien, même depuis une page restée ouverte ou en cache.
+    if (mode === "interest" && form.get("flow") === "2027") {
+      return fail(request, cfg, 403, "not_open", undefined, { flow: "2027", language: form.get("language") === "fr" ? "fr" : "en" });
+    }
 
     const { errors, data } = validate(form);
     const docs = await readDocuments(form);
@@ -193,10 +199,15 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
   async function lead(request) {
     const cfg = settings(env);
     if (request.method !== "POST") return json(405, { error: "method" });
-    if (!cfg.resendKey || !cfg.mailFrom || !cfg.admissionsEmail) return json(503, { error: "unavailable" });
     let form;
     try { form = await request.formData(); } catch { return json(400, { error: "invalid" }); }
-    if (form.get("_gotcha") || form.get("follow_up") !== "on") return json(400, { error: "invalid" });
+    if (!cfg.resendKey || !cfg.mailFrom || !cfg.admissionsEmail) {
+      // Sans JavaScript, le formulaire d'intérêt attend une page, pas du JSON.
+      return wantsPage(request) ? back(cfg, form.get("language"), "notify-error") : json(503, { error: "unavailable" });
+    }
+    if (form.get("_gotcha")) return json(400, { error: "invalid" });
+    if (form.get("interest") === "on") return interest(request, cfg, form);
+    if (form.get("follow_up") !== "on") return json(400, { error: "invalid" });
     const { errors, data } = validate(form);
     if (["full_name", "email", "phone", "country", "program"].some((k) => errors[k])) return json(422, { error: "invalid_fields" });
     try {
@@ -209,6 +220,41 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       return json(502, { error: "mail" });
     }
     return json(200, { ok: true });
+  }
+
+  const back = (cfg, language, anchor) =>
+    new Response(null, { status: 303, headers: { location: `${campaignUrl(cfg, language, "apply")}#${anchor}` } });
+
+  /** « Être informé de l'ouverture » : l'équipe d'abord, puis la confirmation à la personne.
+      `confirmed` dit si cet e-mail est vraiment parti : la page ne l'annonce que dans ce cas. */
+  async function interest(request, cfg, form) {
+    const { errors, data } = validate(form);
+    const fields = Object.fromEntries(["full_name", "email", "country", "program", ...(data.phone ? ["phone"] : [])]
+      .filter((k) => errors[k]).map((k) => [k, errors[k]]));
+    if (form.get("contact_consent") !== "on") fields.contact_consent = "consent";
+    if (Object.keys(fields).length) {
+      return wantsPage(request) ? back(cfg, data.language, "notify-error") : json(422, { error: "invalid_fields", fields });
+    }
+    const person = dedupeKey(data.email, data.program);
+    const day = new Date(now()).toISOString().slice(0, 10);
+    try {
+      const mail = interestNotice(data);
+      await sendMail({ cfg, fetchImpl, key: `interest-${person}-${day}-${sha256(mail.text).slice(0, 8)}`, to: cfg.admissionsEmail, replyTo: data.email, ...mail });
+    } catch (err) {
+      console.error("interest: e-mail équipe", err.message);
+      return wantsPage(request) ? back(cfg, data.language, "notify-error") : json(502, { error: "mail" });
+    }
+    let confirmed = true;
+    try {
+      // Une seule confirmation par adresse, programme et jour, quel que soit le nom saisi : le formulaire ne peut pas servir à inonder une boîte.
+      await sendMail({ cfg, fetchImpl, key: `interest-confirm-${person}-${day}`, to: data.email, replyTo: cfg.admissionsEmail,
+        ...interestConfirmation({ name: data.full_name, language: data.language, program: data.program, url: campaignUrl(cfg, data.language, data.program === "phd" ? "phd" : "master") }) });
+    } catch (err) {
+      // 409 : Resend a déjà envoyé cette confirmation aujourd'hui.
+      confirmed = err.message === "resend 409";
+      if (!confirmed) console.error("interest: confirmation", err.message);
+    }
+    return wantsPage(request) ? back(cfg, data.language, confirmed ? "notified" : "noted") : json(200, { ok: true, confirmed });
   }
 
   return { apply, webhook, status, lead };

@@ -36,10 +36,22 @@ Réglages à faire dans Vercel (Project Settings, Environment Variables), jamais
 - `ADMISSIONS_EMAIL` : adresse qui reçoit les dossiers et les documents.
 - `SITE_URL` (facultatif) : adresse de retour après paiement, `https://www.ameribridge-univ.org` par défaut.
 
-Contrôles : `npm test` (14 essais, Stripe et Resend simulés) ; `node tests/dev-server.mjs` lance le site en local avec Stripe et Resend simulés pour essayer le parcours complet sans rien envoyer ni payer.
+Contrôles : `npm test` (41 essais, Stripe et Resend simulés) ; `node tests/dev-server.mjs` lance le site en local avec Stripe et Resend simulés pour essayer le parcours complet sans rien envoyer ni payer.
 Une fois le parcours en service, désactiver l'ancien lien de paiement Stripe (il permettrait de payer sans déposer de documents).
 
 - Anglais complet ; français sur l'accueil, la préparation en anglais, la candidature et la page de confirmation.
+
+## Campagne Admissions 2027 : deux modes
+Réglage unique dans `src/campaign.py`, puis `python3 src/build.py`. Les pages et `server/campaign.js` changent ensemble.
+
+- `MODE = "interest"` : le bouton principal mène au formulaire « Être informé de l'ouverture » (programme, nom, e-mail, pays, WhatsApp facultatif, accord obligatoire). Aucun paiement, aucune pièce. `/admissions-2027/apply` montre le même formulaire, et `/api/apply` refuse les candidatures de la campagne (403 `not_open`). La vidéo n'est pas affichée : elle invite à candidater et à payer.
+- `MODE = "application"` : la candidature par étapes et les 20 $ US.
+- `BOOKING_URL` : adresse de la page de rendez-vous. Vide, aucun bouton d'appel n'apparaît.
+
+`POST /api/lead` avec `interest=on` prévient l'équipe, puis confirme à la personne (une fois par adresse, programme et jour). La page n'annonce cet e-mail que si le serveur l'a vraiment envoyé. Si les réglages Resend manquent ou si l'envoi échoue, les coordonnées partent par Formspree, sans confirmation à la personne. L'arrêt des e-mails se fait par message à contact@ameribridge-univ.org : retirer la personne de la liste à la main.
+
+Le mode ne concerne que les pages `/admissions-2027`. La candidature habituelle (`/apply.html`) n'en dépend pas.
+Mesure : l'événement `Lead` part quand les coordonnées sont arrivées, avec l'accord du visiteur et sans donnée personnelle. Identifiants publics à la génération : `AB_PIXEL_ID`, `AB_GA4_ID`.
 
 ## Événements prêts à mesurer (`window.dataLayer`)
 `view_program`, `whatsapp_click`, `register_click`, `apply_start`, `apply_submit` (envoi du dossier, avant le paiement), `apply_received` (retour de la page de paiement), `contact_start`, `contact_submit`, `interest_start`, `interest_submit`.
