@@ -230,7 +230,7 @@ def film(program):
     # La vidéo invite à candidater « aujourd'hui » et à payer 20 $ : elle contredirait le mode « interest ».
     if INTEREST:
         return ""
-    return kit.film(goal("video", program or "") + f'<p class="lp-fee">{goal_note()}</p>')
+    return kit.film(goal("video", program or "") + f'<p class="lp-fee">{goal_note()}</p>', autoplay=True)
 
 
 # ------------------------------------------------------------------ 02 découvrir

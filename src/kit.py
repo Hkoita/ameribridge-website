@@ -426,8 +426,9 @@ FILM_TRANSCRIPT = [
 ]
 
 
-def film(cta, cls=""):
-    """Vidéo de présentation (voix française) sous le héros : lecture au clic seulement, jamais automatique ;
+def film(cta, cls="", autoplay=False):
+    """Vidéo de présentation (voix française) sous le héros. Lecture au clic, ou, si `autoplay`, lecture sans le son
+    dès que la section est visible (bouton pour activer le son) ;
     sous-titres français ou anglais selon la page ; chapitres qui suivent la lecture ; transcription.
     `cta` : le bloc d'action placé à côté (bouton et mention des frais)."""
     tracks = [("fr", "-fr", "Français"), ("en", "-en", "English")]
@@ -440,14 +441,13 @@ def film(cta, cls=""):
                        for i, (at, en, fr) in enumerate(FILM_CHAPTERS))
     text = "".join(f"<p>{t(en, fr)}</p>" for en, fr in FILM_TRANSCRIPT)
     kick = t("Video · 1 min 12 · in French, English subtitles", "Vidéo · 1 min 12 · sous-titrée")
-    return f'''<section class="film{" " + cls if cls else ""}" id="video" aria-labelledby="film-title"><div class="wrap">
+    return f'''<section class="film{" " + cls if cls else ""}"{" data-autoplay" if autoplay else ""} id="video" aria-labelledby="film-title"><div class="wrap">
 <div class="film-head reveal">
 <p class="film-kick">{kick}</p>
 <h2 id="film-title">{t("The whole path, <em>in one video.</em>", "Tout le parcours, <em>en une vidéo.</em>")}</h2>
 <p class="lead">{t("The university, the two programs, the dates and how to apply, in 72 seconds.", "L’université, les deux programmes, les dates et la candidature, en 72 secondes.")}</p>
 </div>
 <div class="film-stage reveal">
-<span class="film-lanes" aria-hidden="true"><i></i><b></b></span>
 <figure class="film-player" data-film="admissions-2027-fr">
 <video controls playsinline preload="none" width="1920" height="1080" poster="{FILM}-fr-affiche.jpg"
  aria-label="{t("AmeriBridge University, Admissions 2027: presentation video, 1 min 12, in French with English subtitles", "AmeriBridge University, Admissions 2027 : vidéo de présentation, 1 min 12, sous-titrée en français")}">
@@ -457,6 +457,7 @@ def film(cta, cls=""):
 </video>
 <button type="button" class="film-play" data-film-play hidden aria-label="{t("Play the video (1 min 12, with sound and subtitles)", "Lire la vidéo (1 min 12, avec le son et les sous-titres)")}">
 <span class="film-play-icon" aria-hidden="true"></span><span>{t("Play the video", "Lire la vidéo")}</span><span class="film-play-time" aria-hidden="true">1:12</span></button>
+<button type="button" class="film-sound" data-film-sound hidden>{t("Turn on the sound", "Activer le son")}</button>
 </figure>
 </div>
 <ol class="film-chapters" aria-label="{t("Chapters", "Chapitres")}">{chapters}</ol>

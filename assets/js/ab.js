@@ -173,7 +173,8 @@
   }, { rootMargin: "0px 0px -8% 0px" });
   $$(".reveal,.wipe").forEach((el) => seen.observe(el));
 
-  /* Vidéo de présentation : bouton « Lire », chapitres qui suivent la lecture. Jamais de lecture automatique. */
+  /* Vidéo de présentation : bouton « Lire », chapitres qui suivent la lecture.
+     Sur la landing (data-autoplay) : lecture sans le son dès que la section est visible, bouton « Activer le son ». */
   $$(".film").forEach((section) => {
     const video = $("video", section), play = $("[data-film-play]", section);
     const chips = $$(".film-chapters li", section), starts = chips.map((li) => Number($("button", li).dataset.at));
@@ -190,6 +191,22 @@
     play.addEventListener("click", () => { seek(0); video.focus({ preventScroll: true }); });
     chips.forEach((li, i) => $("button", li).addEventListener("click", () => seek(starts[i] + 0.01)));
     video.addEventListener("play", start);
+    const sound = $("[data-film-sound]", section);
+    if (section.hasAttribute("data-autoplay") && sound && !calm.matches && "IntersectionObserver" in window) {
+      let auto = true; // tant que la personne n'a pas pris la main
+      const stopAuto = () => { auto = false; sound.hidden = true; };
+      sound.addEventListener("click", () => { stopAuto(); video.muted = false; video.currentTime = 0; video.play().catch(() => {}); });
+      play.addEventListener("click", () => { if (auto) { stopAuto(); video.muted = false; } });
+      chips.forEach((li) => $("button", li).addEventListener("click", () => { if (auto) { stopAuto(); video.muted = false; } }));
+      video.addEventListener("volumechange", () => { if (auto && !video.muted) stopAuto(); });
+      new IntersectionObserver(([e]) => {
+        if (!auto) return;
+        if (e.isIntersecting) {
+          video.muted = true;
+          video.play().then(() => { sound.hidden = false; }).catch(() => {});
+        } else if (!video.paused) video.pause();
+      }, { threshold: 0.5 }).observe(video);
+    }
     const strip = $(".film-chapters", section);
     let shown = -1;
     video.addEventListener("timeupdate", () => {
