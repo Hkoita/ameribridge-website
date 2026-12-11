@@ -8,6 +8,7 @@ export const TOTAL_MAX = 4 * 1024 * 1024; // tous les documents (la plateforme r
 
 /** Programmes ouverts à la candidature. La préparation en anglais du 18 janvier 2027 fait partie du parcours. */
 export const PROGRAMS = {
+  english: { name: "English Preparation program", fr: "programme de préparation en anglais", start: "", startFr: "", english: true },
   mgph: { name: "Master of Global Public Health", fr: "Master of Global Public Health (santé publique mondiale)", start: "June 18, 2027", startFr: "18 juin 2027" },
   phd: { name: "PhD in Health Sciences", fr: "PhD in Health Sciences (doctorat en sciences de la santé)", start: "June 18, 2027", startFr: "18 juin 2027" },
 };
@@ -18,10 +19,9 @@ export const DEGREES = ["Bachelor's degree", "Master's degree", "Doctor of Medic
 
 /** Pièces demandées au dépôt : [champ, obligatoire, nom du fichier envoyé à l'équipe]. */
 export const DOCUMENTS = [
-  ["cv", true, "cv"],
-  ["diplomas", true, "diplomas"],
-  ["transcripts", true, "transcripts"],
-  ["other_documents", false, "other-documents"],
+  ["cv", true, "cv-and-id"],
+  ["diplomas", true, "last-diploma"],
+  ["other_documents", false, "program-documents"],
 ];
 
 export const json = (status, body) =>
@@ -137,7 +137,7 @@ export async function readDocuments(form) {
     if (file.size > FILE_MAX) { errors[field] = "too_large"; continue; }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const kind = sniff(bytes);
-    if (!kind) { errors[field] = "type"; continue; }
+    if (kind?.ext !== "pdf") { errors[field] = "type"; continue; } // PDF uniquement
     total += bytes.length;
     files.push({ field, label, bytes, ...kind });
   }
@@ -165,7 +165,7 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
     ["line_items[0][price_data][currency]", "usd"],
     ["line_items[0][price_data][unit_amount]", String(FEE_CENTS)],
     ["line_items[0][price_data][product_data][name]", "AmeriBridge University: application fee"],
-    ["line_items[0][price_data][product_data][description]", `${program.name}. Path starting with English preparation on January 18, 2027. Non-refundable.`],
+    ["line_items[0][price_data][product_data][description]", program.english ? "English Preparation: academic and medical English, online, from January 18, 2027. Non-refundable." : `${program.name}. Path starting with English preparation on January 18, 2027. Non-refundable.`],
     ["payment_intent_data[receipt_email]", data.email],
     ["payment_intent_data[description]", `Application fee ${ref}`],
     ["payment_intent_data[metadata][ref]", ref],

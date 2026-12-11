@@ -34,7 +34,7 @@ function form(overrides = {}, files = true) {
     motivation: "I am a nurse in Dakar and I want to lead community health programs with stronger evidence.",
     application_consent: "on", language: "en", flow: "2027", submission_id: "0123456789abcdef0123456789abcdef", source: "facebook / cpc / master" };
   for (const [k, v] of Object.entries({ ...base, ...overrides })) if (v !== null) f.set(k, v);
-  if (files) for (const name of ["cv", "diplomas", "transcripts"]) f.set(name, new File([PDF], name + ".pdf"));
+  if (files) for (const name of ["cv", "diplomas"]) f.set(name, new File([PDF], name + ".pdf"));
   return f;
 }
 const post = (body, headers = {}, path = "apply") => new Request(`https://site.test/api/${path}`, { method: "POST", body, headers });

@@ -661,6 +661,8 @@ html:not(.js) .mega-btn{display:none}
 .choices{border:0;margin:0;padding:0;min-width:0}
 .choices legend{font-weight:700;font-size:.95rem;margin-bottom:8px;padding:0}
 .choice-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.choice-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.choice-row.three{grid-template-columns:1fr}}
 .choice{position:relative;display:block;cursor:pointer}
 .choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .choice-box{display:flex;flex-direction:column;gap:6px;height:100%;padding:18px 18px 16px;border:1.5px solid rgba(0,31,63,.38);border-radius:0 0 18px 0;background:#fff;transition:border-color var(--fast),background var(--fast),box-shadow var(--fast)}
@@ -679,7 +681,7 @@ html:not(.js) .mega-btn{display:none}
 .calendar-link{margin:var(--s4) 0 0;color:var(--sky)}
 .calendar-link a{color:#fff}
 .part>.full{grid-column:1/-1}
-@media (min-width:861px){.split.apply-split{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(32px,5vw,80px)}}
+.apply-solo{max-width:880px}
 
 /* ---------- Accueil : About AmeriBridge (scène carte États-Unis – Afrique) ----------
    --a, --b, --c : avancement des trois temps (0 → 1), posés par ab.js. Valeur par défaut 1 :

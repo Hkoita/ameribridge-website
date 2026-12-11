@@ -372,14 +372,14 @@
       });
     }
     const wanted = query.get("program");
-    if (wanted && ["mgph", "phd"].includes(wanted)) form.elements.program.value = wanted;
+    if (wanted && ["english", "mgph", "phd"].includes(wanted)) form.elements.program.value = wanted;
     erase.addEventListener("click", () => {
       store.del(DRAFT); store.del(PENDING);
       location.href = location.pathname;
     });
 
     const program = () => form.elements.program.value;
-    const programName = (code) => ({ mgph: "Master of Global Public Health", phd: "PhD in Health Sciences" }[code] || "");
+    const programName = (code) => ({ english: "English Preparation", mgph: "Master of Global Public Health", phd: "PhD in Health Sciences" }[code] || "");
     const aside = $("[data-aside-program]");
     const phdHint = $("[data-phd-hint]", form);
     const syncProgram = () => {

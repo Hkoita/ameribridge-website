@@ -21,9 +21,9 @@ export function studentConfirmation({ ref, name, language, program }) {
   const copy = fr ? {
     hello: `Bonjour ${name},`,
     lead: `Nous avons bien reçu votre candidature au ${p.fr} d’AmeriBridge University.`,
-    path: `Votre parcours commence par la préparation en anglais, à partir du ${PREP_START.fr}.${start}`,
+    path: p.english ? `Le programme commence le ${PREP_START.fr}.` : `Votre parcours commence par la préparation en anglais, à partir du ${PREP_START.fr}.${start}`,
     ref: "Référence",
-    received: "Reçu : vos informations, votre CV, vos diplômes, vos relevés de notes, vos éventuels autres documents et le paiement des frais de candidature (20 $ US).",
+    received: "Reçu : vos informations, votre CV et votre pièce d’identité, votre dernier diplôme, vos éventuels documents liés à la formation et le paiement des frais de candidature (20 $ US).",
     next: "Et maintenant ?",
     nextText: "La commission d’admission évalue votre dossier de candidature. Si nécessaire, elle peut solliciter un entretien d’évaluation avec vous et/ou demander des documents complémentaires avant de se prononcer sur votre admission définitive. La décision vous est communiquée par une lettre officielle d’admission. Viennent ensuite le paiement des frais de scolarité, avec un reçu officiel, puis votre inscription et votre accès à la plateforme d’apprentissage (LMS).",
     rule: "Les frais de candidature sont non remboursables. Leur paiement ne vaut pas admission.",
@@ -32,9 +32,9 @@ export function studentConfirmation({ ref, name, language, program }) {
   } : {
     hello: `Hello ${name},`,
     lead: `We have received your application to the ${p.name} at AmeriBridge University.`,
-    path: `Your path begins with English preparation, starting ${PREP_START.en}.${start}`,
+    path: p.english ? `The program starts on ${PREP_START.en}.` : `Your path begins with English preparation, starting ${PREP_START.en}.${start}`,
     ref: "Reference",
-    received: "Received: your details, your CV, your diplomas, your transcripts, any other documents you added and your application fee payment (USD 20).",
+    received: "Received: your details, your CV and ID, your last diploma, any documents related to your program you added and your application fee payment (USD 20).",
     next: "What happens next",
     nextText: "The Admissions Committee evaluates your application. If necessary, it may invite you to an evaluation interview and/or ask for additional documents before deciding on your final admission. You receive its decision in an official admission letter. Then come tuition payment, with an official receipt, and your student registration and access to the learning platform (LMS).",
     rule: "The application fee is non-refundable, and paying it is not an admission.",

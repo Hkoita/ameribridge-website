@@ -312,8 +312,9 @@ def program_cards(program):
 </div></article>''')
     return f'''<section class="lp-programs navy" id="programs"><div class="wrap">
 <div class="lp-head reveal"><h2>{t("Choose <em>your program.</em>", "Choisissez <em>votre programme.</em>")}</h2>
-<p class="lead">{either_mode(t("Two programs begin in June 2027. Your choice follows you into the form.", "Deux programmes commencent en juin 2027. Votre choix vous suit dans le formulaire."), t("Two programs are open for applications now. Your choice follows you into the application.", "Deux programmes sont ouverts à la candidature. Votre choix vous suit dans le formulaire."))}</p></div>
+<p class="lead">{either_mode(t("Two programs begin in June 2027. Your choice follows you into the form.", "Deux programmes commencent en juin 2027. Votre choix vous suit dans le formulaire."), t("Everyone starts with English on January 18, 2027. Apply for English only, or for English then one of these two programs.", "Tout le monde commence par l’anglais le 18 janvier 2027. Candidatez à l’anglais seul, ou à l’anglais puis l’un de ces deux programmes."))}</p></div>
 <div class="lp-program-grid">{"".join(out)}</div>
+<p class="lp-english-only reveal">{t("Only English for now?", "Seulement l’anglais pour l’instant ?")} {goal("english-only", "english", "more", t("Apply for English only", "Candidater à l’anglais seul"))}</p>
 </div></section>'''
 
 
@@ -347,7 +348,7 @@ def journey(program):
     steps = [
         (t("Today", "Aujourd’hui"), t("Choose your program", "Vous choisissez"),
          either_mode(t("Master’s or PhD. Leave your details: it is free.", "Master ou PhD. Vous laissez vos coordonnées : c’est gratuit."),
-                     t("Master of Global Public Health or PhD in Health Sciences.", "Master of Global Public Health ou PhD in Health Sciences."))),
+                     t("English only, or English then the Master’s or the PhD.", "Anglais seul, ou anglais puis Master ou PhD."))),
         (either_mode(t("When applications open", "À l’ouverture"), t("Today", "Aujourd’hui")), t("You apply", "Vous candidatez"),
          t("Your details, your documents and the USD 20 fee, online.", "Vos informations, vos pièces et les 20 $ US de frais, en ligne.")),
         (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("English preparation", "Préparation en anglais"), t("Academic and medical English, online, in the language of your studies.", "Anglais académique et médical, en ligne, dans la langue de vos études.")),
@@ -388,7 +389,7 @@ def requirements(program):
     return f'''<section class="lp-reqs" id="eligibility"><div class="wrap">
 <div class="lp-reqs-grid">
 <div class="reveal"><h2>{t("Can you apply? <em>Check first.</em>", "Pouvez-vous candidater ? <em>Vérifiez.</em>")}</h2>
-<p class="lead">{either_mode(t("When applications open, you send your CV, diplomas and transcripts. The other items are requested as your file is reviewed.", "À l’ouverture, vous envoyez votre CV, vos diplômes et vos relevés. Les autres pièces sont demandées pendant l’examen du dossier."), t("Applying sends your CV, diplomas and transcripts. The other items are requested as your file is reviewed.", "La candidature envoie votre CV, vos diplômes et vos relevés. Les autres pièces sont demandées pendant l’examen du dossier."))}</p>
+<p class="lead">{either_mode(t("When applications open, you send your CV with your ID and your last diploma, in PDF. The other items are requested as your file is reviewed.", "À l’ouverture, vous envoyez votre CV avec votre pièce d’identité et votre dernier diplôme, en PDF. Les autres pièces sont demandées pendant l’examen du dossier."), t("Applying sends your CV with your ID and your last diploma, in PDF. The other items are requested as your file is reviewed.", "La candidature envoie votre CV avec votre pièce d’identité et votre dernier diplôme, en PDF. Les autres pièces sont demandées pendant l’examen du dossier."))}</p>
 <div class="lp-tabs" role="tablist" aria-label="{t("Requirements by program", "Conditions par programme")}">{tabs}</div>
 {panels}
 <p><a class="more" href="{policy("admission-policy.html")}">{t("Full admission policy", "Politique d’admission complète")}<i></i></a></p></div>
@@ -457,10 +458,10 @@ def fees():
 
 # ------------------------------------------------------------------ 08 comment candidater
 def how():
-    steps = [(t("Program", "Programme"), t("Master’s or PhD. The English preparation is attached to your path.", "Master ou PhD. La préparation en anglais est rattachée à votre parcours.")),
+    steps = [(t("Program", "Programme"), t("English only, or English then a Master’s or a PhD.", "Anglais seul, ou anglais puis Master ou PhD.")),
              (t("About you", "Vous"), t("Name, e-mail, WhatsApp and country.", "Nom, e-mail, WhatsApp et pays.")),
              (t("Background", "Parcours"), t("Your degree, your work and why this program.", "Votre diplôme, votre métier et vos raisons.")),
-             (t("Documents", "Pièces"), t("CV, diplomas, transcripts. Phone photos work.", "CV, diplômes, relevés. Les photos de téléphone conviennent.")),
+             (t("Documents", "Pièces"), t("CV and ID, last diploma. PDF files.", "CV et pièce d’identité, dernier diplôme. En PDF.")),
              (t("Review", "Vérification"), t("Check your file and the fee before paying.", "Relisez votre dossier et les frais avant de payer.")),
              (t("Payment", "Paiement"), t("USD 20 on Stripe. Confirmation by e-mail with your reference.", "20 $ US sur Stripe. Confirmation par e-mail avec votre référence."))]
     items = "".join(f'<li class="reveal"><h3>{h}</h3><p>{p}</p></li>' for h, p in steps)
@@ -482,7 +483,7 @@ def notify_form(program):
         for code, name in (("mgph", "Master of Global Public Health"), ("phd", "PhD in Health Sciences")))
     agree = t("AmeriBridge University may write to me about the opening of applications and this program, by e-mail, and on WhatsApp if I give my number. I can stop at any time.",
               "AmeriBridge University peut m’écrire au sujet de l’ouverture des candidatures et de ce programme, par e-mail, et sur WhatsApp si je donne mon numéro. Je peux arrêter à tout moment.")
-    ready = t("You can start gathering your CV, diplomas and transcripts. Keep them with you for now.", "Vous pouvez déjà préparer votre CV, vos diplômes et vos relevés. Gardez-les chez vous pour l’instant.")
+    ready = t("You can start preparing your CV, your ID and your last diploma, in PDF. Keep them with you for now.", "Vous pouvez déjà préparer votre CV, votre pièce d’identité et votre dernier diplôme, en PDF. Gardez-les chez vous pour l’instant.")
     look = t("If it does not arrive, look in your spam folder.", "S’il n’arrive pas, regardez dans les indésirables.")
 
     def result(name, title, text):
@@ -509,7 +510,7 @@ def notify_form(program):
 
 def notify(program):
     steps = [(t("Choose and leave your details", "Vous laissez vos coordonnées"), t("One minute, from your phone. It is free.", "Une minute, depuis votre téléphone. C’est gratuit.")),
-             (t("Gather your documents", "Vous préparez vos documents"), t("CV, diplomas and transcripts. For the PhD, a summary of your research project.", "CV, diplômes et relevés. Pour le PhD, un résumé de votre projet de recherche.")),
+             (t("Gather your documents", "Vous préparez vos documents"), t("CV with your ID, last diploma, in PDF. For the PhD, a summary of your research project.", "CV avec pièce d’identité, dernier diplôme, en PDF. Pour le PhD, un résumé de votre projet de recherche.")),
              (t("We write to you", "Nous vous écrivons"), t("By e-mail, when applications open.", "Par e-mail, à l’ouverture des candidatures.")),
              (t("You decide", "Vous décidez"), t("Applying stays your choice, with every fee known.", "Candidater reste votre choix, tous frais connus."))]
     items = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in steps)
@@ -781,13 +782,12 @@ def funnel():
         f'<small>{t("The question you want to study and why it matters, 50 characters at least.", "La question que vous voulez étudier et son intérêt, 50 caractères au moins.")}</small></div>',
     ]))
     four = step(4, t("Your documents", "Vos pièces"), "".join([
-        field("cv", t("Your up-to-date CV", "Votre CV à jour"), "file", full=True, hint=docs_hint),
-        field("diplomas", t("Your diplomas", "Vos diplômes"), "file", full=True, hint=multi_hint),
-        field("transcripts", t("Your transcripts", "Vos relevés de notes"), "file", full=True, hint=multi_hint),
-        field("other_documents", t("Another relevant document", "Un autre document utile"), "file", full=True, required=False, hint=t("Certificate or attestation. One file.", "Certificat ou attestation. Un seul fichier.")),
+        field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card, together in one PDF. Up to 3 MB.", "Votre CV à jour et votre passeport ou carte d’identité, réunis dans un seul PDF. 3 Mo maximum.")),
+        field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma, in one PDF. Up to 3 MB.", "Votre diplôme le plus récent, en un seul PDF. 3 Mo maximum.")),
+        field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Any document related to the program you apply to (certificates, attestations…), together in one PDF. Up to 3 MB.", "Tout document en rapport avec la formation demandée (certificats, attestations…), réunis dans un seul PDF. 3 Mo maximum.")),
         f'<div class="full lp-meter" data-meter><div><i></i></div><p class="data" aria-live="polite">{t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.")}</p></div>',
-    ]), t("Phone photos are fine and are made lighter automatically. Your files go to the admissions team only.",
-          "Les photos de téléphone conviennent et sont allégées automatiquement. Vos fichiers vont à l’équipe des admissions uniquement."))
+    ]), t("PDF files only. Your files go to the admissions team only.",
+          "Fichiers PDF uniquement. Vos fichiers vont à l’équipe des admissions uniquement."))
     five = step(5, either(t("Check, then pay", "Vérifiez, puis payez"), t("Check, then send", "Vérifiez, puis envoyez")), f'''<dl class="facts full lp-review" data-review></dl>
 <p class="full prep-note" data-when="closed">{t("Nothing is charged today. Your application is complete once your documents and the non-refundable USD 20 fee are received. Our team will contact you.", "Rien n’est débité aujourd’hui. Votre candidature est complète une fois vos pièces et les 20 $ US de frais, non remboursables, reçus. Notre équipe vous contactera.")}</p>
 <div class="full lp-bill" data-when="open">

@@ -23,13 +23,13 @@ function fakeWorld() {
 }
 
 const LETTER = "I am a nurse in Dakar and I want to lead community health programs with stronger evidence.";
-function formWith(overrides = {}, { cv = PDF, diplomas = JPG, transcripts = PDF, other = null, skip = [] } = {}) {
+function formWith(overrides = {}, { cv = PDF, diplomas = PDF, other = null, skip = [] } = {}) {
   const f = new FormData();
   const base = { program: "mgph", full_name: "Awa Diallo", email: "Awa@Example.com", phone: "+221 77 123 45 67", country: "Senegal",
     highest_degree: "Bachelor's degree", profession: "Nurse", english_level: "Intermediate", motivation: LETTER,
     application_consent: "on", language: "en" };
   for (const [k, v] of Object.entries({ ...base, ...overrides })) if (v !== null) f.set(k, v);
-  const files = { cv: [cv, "cv.pdf"], diplomas: [diplomas, "diplomas.jpg"], transcripts: [transcripts, "transcripts.pdf"] };
+  const files = { cv: [cv, "cv.pdf"], diplomas: [diplomas, "diploma.pdf"] };
   if (other) files.other_documents = [other, "certificate.pdf"];
   for (const [name, [bytes, file]] of Object.entries(files)) if (!skip.includes(name)) f.set(name, new File([bytes], file));
   return f;
@@ -57,7 +57,7 @@ test("dossier complet : Stripe ouvert, documents envoyés à l'équipe, rien n'e
   const mail = JSON.parse(calls[1].init.body);
   assert.deepEqual(mail.to, ["team@example.test"]);
   assert.equal(mail.reply_to, "awa@example.com");
-  assert.deepEqual(mail.attachments.map((a) => a.filename), [`${body.ref}-cv.pdf`, `${body.ref}-diplomas.jpg`, `${body.ref}-transcripts.pdf`]);
+  assert.deepEqual(mail.attachments.map((a) => a.filename), [`${body.ref}-cv-and-id.pdf`, `${body.ref}-last-diploma.pdf`]);
   assert.match(mail.subject, /Master of Global Public Health/);
   assert.match(mail.text, /Profession: Nurse/);
   assert.match(mail.text, /Motivation:\nI am a nurse/);
@@ -98,8 +98,8 @@ test("refus : programme absent, pièce manquante, type faux, fichier trop lourd,
   const cases = [
     [formWith({}, { skip: ["cv"] }), "cv", "required"],
     [formWith({}, { skip: ["diplomas"] }), "diplomas", "required"],
-    [formWith({}, { skip: ["transcripts"] }), "transcripts", "required"],
-    [formWith({ program: "english" }), "program", "required"],
+    [formWith({}, { diplomas: JPG }), "diplomas", "type"],
+    [formWith({ program: "toefl" }), "program", "required"],
     [formWith({ program: null }), "program", "required"],
     [formWith({ highest_degree: "None" }), "highest_degree", "required"],
     [formWith({ motivation: "Hi" }), "motivation", "too_short"],
@@ -120,7 +120,7 @@ test("refus : programme absent, pièce manquante, type faux, fichier trop lourd,
 test("documents trop lourds ensemble", async () => {
   const big = (b) => { const a = new Uint8Array(2.5 * 1024 * 1024); a.set(b); return a; };
   const { fetchImpl } = fakeWorld();
-  const res = await createHandlers({ env: ENV, fetchImpl }).apply(post(formWith({}, { cv: big(PDF), diplomas: big(JPG) })));
+  const res = await createHandlers({ env: ENV, fetchImpl }).apply(post(formWith({}, { cv: big(PDF), diplomas: big(PDF) })));
   assert.equal(res.status, 422);
   assert.equal((await res.json()).fields.cv, "total_too_large");
 });
@@ -131,8 +131,8 @@ test("autre document facultatif joint s'il est fourni", async () => {
   const body = await res.json();
   assert.equal(res.status, 200);
   const mail = JSON.parse(calls[1].init.body);
-  assert.equal(mail.attachments.length, 4);
-  assert.equal(mail.attachments[3].filename, `${body.ref}-other-documents.pdf`);
+  assert.equal(mail.attachments.length, 3);
+  assert.equal(mail.attachments[2].filename, `${body.ref}-program-documents.pdf`);
 });
 
 test("champ piège rempli : refusé sans rien appeler", async () => {
@@ -257,4 +257,13 @@ test("les clés collées avec des espaces ou des retours à la ligne sont nettoy
   const msg = redact('Headers.append: "Bearer sk_test_51UjOVORt4ug7kgVw8Er" is invalid; re_2hsLYPtiXYZ; whsec_abcdefgh');
   assert.ok(!/sk_test_51|re_2hs|whsec_abc/.test(msg), msg);
   assert.equal(redact("resend 401"), "resend 401");
+});
+
+test("anglais seul : candidature acceptée, Stripe et e-mail parlent de la préparation en anglais", async () => {
+  const { calls, fetchImpl } = fakeWorld();
+  const res = await createHandlers({ env: ENV, fetchImpl }).apply(post(formWith({ program: "english" })));
+  assert.equal(res.status, 200);
+  const stripe = new URLSearchParams(calls[0].init.body);
+  assert.match(stripe.get("line_items[0][price_data][product_data][description]"), /^English Preparation/);
+  assert.match(JSON.parse(calls[1].init.body).subject, /English Preparation/);
 });

@@ -241,8 +241,8 @@
       sending: "Sending…", fail: "Your request was not sent. Check your connection and try again, or write to us on WhatsApp.",
       agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.", choose: "Choose a program.",
       tooShort: "Write a few sentences: at least 50 characters.",
-      badType: "Use a JPG, PNG or PDF file.", tooBig: "This file is larger than 3 MB. Send a photo instead of a scan, or make the PDF lighter.",
-      totalBig: "Your files together are larger than 4 MB. Send photos instead of scans, or make the PDFs lighter.",
+      badType: "Use a PDF file.", tooBig: "This file is larger than 3 MB. Make the PDF lighter, then add it again.",
+      totalBig: "Your files together are larger than 4 MB. Make the PDFs lighter, then add them again.",
       sendingDocs: "Sending your documents…", opening: "Opening the secure payment page…",
       unavailable: "Online applications are not available right now. Please write to us on WhatsApp.",
       payment_unavailable: "The payment page could not be opened and nothing was sent. Please try again in a moment, or write to us on WhatsApp.",
@@ -256,8 +256,8 @@
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
       agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.", choose: "Choisissez un programme.",
       tooShort: "Écrivez quelques phrases : 50 caractères au moins.",
-      badType: "Utilisez un fichier JPG, PNG ou PDF.", tooBig: "Ce fichier dépasse 3 Mo. Envoyez une photo plutôt qu’un scan, ou allégez le PDF.",
-      totalBig: "Vos fichiers ensemble dépassent 4 Mo. Envoyez des photos plutôt que des scans, ou allégez les PDF.",
+      badType: "Utilisez un fichier PDF.", tooBig: "Ce fichier dépasse 3 Mo. Allégez le PDF, puis ajoutez-le à nouveau.",
+      totalBig: "Vos fichiers ensemble dépassent 4 Mo. Allégez les PDF, puis ajoutez-les à nouveau.",
       sendingDocs: "Envoi de vos documents…", opening: "Ouverture de la page de paiement sécurisée…",
       unavailable: "La candidature en ligne n’est pas disponible pour le moment. Écrivez-nous sur WhatsApp.",
       payment_unavailable: "La page de paiement n’a pas pu s’ouvrir et rien n’a été envoyé. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
@@ -267,7 +267,7 @@
       already_paid: "Un paiement est déjà enregistré pour cette adresse et ce programme. Ne payez pas à nouveau : consultez votre boîte ou écrivez-nous sur WhatsApp.",
       cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas complète. Vous pouvez la renvoyer, ou nous écrire sur WhatsApp." },
   }[lang];
-  const FILE_MAX = 3 * 1024 * 1024, TOTAL_MAX = 4 * 1024 * 1024, KINDS = ["image/jpeg", "image/png", "application/pdf"];
+  const FILE_MAX = 3 * 1024 * 1024, TOTAL_MAX = 4 * 1024 * 1024, KINDS = ["application/pdf"];
   const size = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB");
 
   /* Une photo de téléphone pèse souvent plus de 3 Mo : on la réduit avant l'envoi (2200 px, JPEG). */
@@ -413,7 +413,7 @@
               .forEach((n) => text.set(n, form.elements[n]?.value || ""));
             ["application_consent", "marketing_consent"].forEach((n) => { const box = form.elements[n]; if (box) text.set(n, box.checked ? "yes" : "no"); });
             text.set("application_type", "Application without documents (online upload unavailable)");
-            text.set("_subject", "Application details only: " + (form.elements.program?.value === "phd" ? "PhD in Health Sciences" : "Master of Global Public Health"));
+            text.set("_subject", "Application details only: " + ({ english: "English Preparation", mgph: "Master of Global Public Health", phd: "PhD in Health Sciences" }[form.elements.program?.value] || "Master of Global Public Health"));
             const sent = await fetch(form.dataset.fallback, { method: "POST", body: text, headers: { Accept: "application/json" } });
             if (!sent.ok) throw new Error(String(sent.status));
             track("apply_fallback");
@@ -445,7 +445,7 @@
           /* « Être informé » : si nos e-mails ne sont pas réglés ou en panne, les coordonnées partent par le formulaire habituel. */
           if (res.status < 500 || !form.dataset.fallback) throw new Error(String(res.status));
           body.set("application_type", "Notify when applications open");
-          body.set("_subject", "Interest: " + (form.elements.program?.value === "phd" ? "PhD in Health Sciences" : "Master of Global Public Health"));
+          body.set("_subject", "Interest: " + ({ english: "English Preparation", mgph: "Master of Global Public Health", phd: "PhD in Health Sciences" }[form.elements.program?.value] || "Master of Global Public Health"));
           const sent = await fetch(form.dataset.fallback, { method: "POST", body, headers: { Accept: "application/json" } });
           if (!sent.ok) throw new Error(String(sent.status));
         }

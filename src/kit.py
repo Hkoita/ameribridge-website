@@ -375,7 +375,7 @@ def field(name, label, kind="text", required=True, full=False, extra="", hint=""
             f'<option value="{html.escape(v)}">{label_}</option>' for v, label_ in options)
         control = f'<select id="{name}" name="{name}"{req}>{opts}</select>'
     elif kind == "file":
-        control = f'<input id="{name}" name="{name}" type="file" accept="image/jpeg,image/png,application/pdf"{req} {extra}>'
+        control = f'<input id="{name}" name="{name}" type="file" accept="application/pdf,.pdf"{req} {extra}>'
     elif kind == "textarea":
         control = f'<textarea id="{name}" name="{name}" maxlength="{maxlength}"{req} {extra}></textarea>'
     else:

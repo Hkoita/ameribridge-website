@@ -141,8 +141,8 @@ def faq_items():
          t("The application fee is USD 20, non-refundable. Tuition for the Master’s and the PhD is USD 250 per credit. University fees and the payment terms are on the Admissions page.",
            "Les frais de candidature sont de 20 $ US, non remboursables. La scolarité du Master et du PhD est de 250 $ US par crédit. Les frais universitaires et les modalités de paiement sont sur la page Admissions.")),
         (t("How do I apply?", "Comment candidater ?"),
-         t("Choose your program, fill in the online form, add your CV, your diplomas, your transcripts and any other relevant document, write your motivation letter, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process, confirmed by an automatic e-mail.",
-           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV, vos diplômes, vos relevés de notes et tout autre document pertinent, rédigez votre lettre de motivation, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours, confirmé par un e-mail automatique.")),
+         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write your motivation letter, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process, confirmed by an automatic e-mail.",
+           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), rédigez votre lettre de motivation, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours, confirmé par un e-mail automatique.")),
         (t("Is applying the same as admission?", "Candidater, est-ce être admis ?"),
          t("No. Your application is evaluated by the Admissions Committee first. Admission is confirmed by an official letter.",
            "Non. Votre dossier est d’abord évalué par le comité d’admission. L’admission est confirmée par une lettre officielle.")),
@@ -263,19 +263,24 @@ def home():
 
 # ---------------------------------------------------------------- candidature
 def program_choice():
-    cards = []
-    for o in OFFERS:
-        name = catalog.BY_SLUG[o["slug"]]["name"]
-        start = t(*o["facts"][2][1])
-        cards.append(
-            f'<label class="choice"><input type="radio" name="program" value="{o["code"]}" required>'
-            f'<span class="choice-box"><span class="data">{t(*o["level"])}</span><strong>{name}</strong>'
-            f'<span>{t("Program starts:", "Début du programme :")} {start}</span></span></label>')
-    return (f'<fieldset class="field full choices" id="program-field"><legend class="vh">{t("Your program", "Votre programme")}</legend>'
-            f'<div class="choice-row">{"".join(cards)}</div></fieldset>'
-            f'<div class="prep-note full" role="note"><span class="n" aria-hidden="true">1</span>'
-            f'<p><strong>{t("Your path begins with English preparation on January 18, 2027.", "Votre parcours commence par la préparation en anglais le 18 janvier 2027.")}</strong> '
-            f'{t("It is part of your path to the program you choose: academic and medical English, online, from January to June 2027.", "Elle fait partie de votre parcours vers le programme choisi : anglais académique et médical, en ligne, de janvier à juin 2027.")}</p></div>')
+    """Tout le monde commence par l'anglais le 18 janvier 2027 ; on choisit ensuite d'en rester là ou de continuer."""
+    master = catalog.BY_SLUG["master-global-public-health"]["name"]
+    phd = catalog.BY_SLUG["phd-health-sciences"]["name"]
+    paths = [("english", t("English only", "Anglais seul"), t("English Preparation", "Préparation en anglais"),
+              t("January 18 to June 2027, online", "Du 18 janvier à juin 2027, en ligne")),
+             ("mgph", t("English, then Master’s", "Anglais, puis Master"), master,
+              t("Master starts June 18, 2027", "Début du Master : 18 juin 2027")),
+             ("phd", t("English, then PhD", "Anglais, puis PhD"), phd,
+              t("PhD starts June 18, 2027", "Début du PhD : 18 juin 2027"))]
+    cards = "".join(
+        f'<label class="choice"><input type="radio" name="program" value="{code}" required>'
+        f'<span class="choice-box"><span class="data">{level}</span><strong>{name}</strong><span>{when}</span></span></label>'
+        for code, level, name, when in paths)
+    return (f'<div class="prep-note full" role="note"><span class="n" aria-hidden="true">1</span>'
+            f'<p><strong>{t("Everyone starts with English on January 18, 2027.", "Tout le monde commence par l’anglais le 18 janvier 2027.")}</strong> '
+            f'{t("Choose English only, or English followed by a Master’s or a PhD.", "Choisissez l’anglais seul, ou l’anglais suivi d’un Master ou d’un PhD.")}</p></div>'
+            f'<fieldset class="field full choices" id="program-field"><legend class="vh">{t("Your program", "Votre programme")}</legend>'
+            f'<div class="choice-row three">{cards}</div></fieldset>')
 
 
 def committee_note():
@@ -292,8 +297,6 @@ def register_form():
                ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
                ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
     send_label = t("<span>Send my application and pay <span class='nowrap'>(USD 20)</span></span>", "<span>Envoyer ma candidature et payer <span class='nowrap'>(20 $ US)</span></span>")
-    docs_hint = t("A clear photo or scan. JPG, PNG or PDF, up to 3 MB.", "Une photo ou un scan lisible. JPG, PNG ou PDF, 3 Mo maximum.")
-    multi_hint = t("Several pages? Put them together in one PDF. JPG, PNG or PDF, up to 3 MB.", "Plusieurs pages ? Réunissez-les dans un seul PDF. JPG, PNG ou PDF, 3 Mo maximum.")
     return f'''<div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
 {hidden([("language", kit.LANG), ("source", "")])}
@@ -317,11 +320,10 @@ def register_form():
 </div>
 <div class="part full" role="group" aria-labelledby="part-3">
 <h3 class="part-title" id="part-3"><span class="n" aria-hidden="true">3</span>{t("Your documents", "Vos documents")}</h3>
-{field("cv", t("Your up-to-date CV", "Votre curriculum vitae (CV) à jour"), "file", full=True, hint=docs_hint)}
-{field("diplomas", t("Copies of your diplomas", "Copies de vos diplômes"), "file", full=True, hint=multi_hint)}
-{field("transcripts", t("Copies of your transcripts", "Copies de vos relevés de notes"), "file", full=True, hint=multi_hint)}
-{field("other_documents", t("Any other relevant document", "Tout autre document pertinent"), "file", full=True, required=False, hint=t("Certificates, training certificates, professional certificates, or anything else related to the program you apply to. One file, JPG, PNG or PDF, up to 3 MB.", "Certificats, attestations de formation, attestations professionnelles ou tout autre document en rapport avec la formation demandée. Un seul fichier, JPG, PNG ou PDF, 3 Mo maximum."))}
-<p class="full data">{t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.")}</p>
+{field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card, together in one PDF. Up to 3 MB.", "Votre CV à jour et votre passeport ou carte d’identité, réunis dans un seul PDF. 3 Mo maximum."))}
+{field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma, in one PDF. Up to 3 MB.", "Votre diplôme le plus récent, en un seul PDF. 3 Mo maximum."))}
+{field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Any document related to the program you apply to (certificates, attestations…), together in one PDF. Up to 3 MB.", "Tout document en rapport avec la formation demandée (certificats, attestations…), réunis dans un seul PDF. 3 Mo maximum."))}
+<p class="full data">{t("PDF files only. All files together: 4 MB at most.", "Fichiers PDF uniquement. Tous les fichiers ensemble : 4 Mo au maximum.")}</p>
 <p class="full prep-note">{committee_note()}</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">
@@ -345,22 +347,9 @@ def register_form():
 
 
 def apply_page():
-    need = [t("Your up-to-date curriculum vitae (CV)", "Votre curriculum vitae (CV) à jour"),
-            t("Copies of your diplomas", "Les copies de vos diplômes"),
-            t("Copies of your transcripts", "Les copies de vos relevés de notes"),
-            t("Any other relevant document related to the program (certificates, training certificates, professional certificates, etc.)", "Tout autre document pertinent en rapport avec la formation demandée (certificats, attestations de formation, attestations professionnelles, etc.)"),
-            t("A motivation letter, written in the form", "Une lettre de motivation, rédigée dans le formulaire"),
-            t("For the PhD: a short summary of your research project", "Pour le PhD : un court résumé de votre projet de recherche"),
-            t("The USD 20 application fee, on a secure Stripe page", "Les frais de candidature de 20 $ US, sur une page sécurisée Stripe")]
-    items = "".join(f"<li>{x}</li>" for x in need)
-    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Apply to <em>your program.</em>", "Candidatez à <em>votre programme.</em>")}</h1>
-<p class="lead">{t("Master of Global Public Health or PhD in Health Sciences. One application: your program, your documents, the application fee.", "Master of Global Public Health ou PhD in Health Sciences. Une seule candidature : votre programme, vos documents, les frais de candidature.")}</p><span class="tail" aria-hidden="true"></span></div></header>
-<section class="sec mist" id="register"><div class="wrap split top-align apply-split">
-<div><h2>{t("What you <em>need.</em>", "Ce qu’il vous <em>faut.</em>")}</h2>
-<ul class="marks">{items}</ul>
-<p class="prep-note">{committee_note()}</p>
-<p><a class="more" href="/admissions.html#process">{t("The seven steps of admission", "Les sept étapes de l’admission (en anglais)")}<i></i></a></p>
-<p>{t("Prefer to talk first?", "Vous préférez d’abord échanger ?")} <a href="{wa_url()}" rel="noopener">WhatsApp {PHONE}</a></p></div>
+    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Apply. <em>Start with English.</em>", "Candidatez. <em>Commencez par l’anglais.</em>")}</h1>
+<p class="lead">{t("English only, or English then a Master’s or a PhD. One form, three PDF documents, USD 20.", "Anglais seul, ou anglais puis Master ou PhD. Un formulaire, trois documents PDF, 20 $ US.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+<section class="sec mist" id="register"><div class="wrap apply-solo">
 {register_form()}
 </div></section>'''
     return page("apply.html",
@@ -389,7 +378,7 @@ def english_program():
 
 <section class="sec"><div class="wrap split top-align">
 <div class="reveal"><h2>{t("The essentials", "L’essentiel")}</h2>
-<p class="lead">{t("The preparation is part of your path to a program. You apply to the Master of Global Public Health or the PhD in Health Sciences, not to the preparation alone.", "La préparation fait partie de votre parcours vers un programme. Vous candidatez au Master of Global Public Health ou au PhD in Health Sciences, pas à la préparation seule.")}</p>
+<p class="lead">{t("You can apply to the English preparation alone, or to the preparation followed by the Master of Global Public Health or the PhD in Health Sciences.", "Vous pouvez candidater à la préparation en anglais seule, ou à la préparation suivie du Master of Global Public Health ou du PhD in Health Sciences.")}</p>
 <p>{t("For the PhD, Advanced English 2 and 3 are core courses for non-native English speakers without a graduate degree in English.", "Pour le PhD, Advanced English 2 et 3 font partie des cours obligatoires pour les non-anglophones sans diplôme de troisième cycle en anglais.")}</p></div>
 <div class="reveal">{prep_facts()}</div></div></section>
 

@@ -90,6 +90,7 @@ body.lp{padding-bottom:0}
 /* ---------- 03 Programmes ---------- */
 .lp-programs{padding-block:clamp(72px,10vw,var(--s7))}
 .lp-program-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+.lp-english-only{margin-top:var(--s4);font-size:1.12rem;color:#fff}.lp-english-only .more{color:var(--gold);margin-left:6px}
 .lp-program{display:flex;flex-direction:column;background:var(--navy-2);border-radius:0 0 clamp(56px,8vw,128px) 0;overflow:hidden}
 .lp-program-photo{position:relative;aspect-ratio:4/3;overflow:hidden}
 .lp-program-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
