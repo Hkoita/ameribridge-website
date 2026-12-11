@@ -115,8 +115,8 @@ export function validate(form) {
   if (!DEGREES.includes(data.highest_degree)) errors.highest_degree = "required";
   if (data.profession.length < 2) errors.profession = "required";
   if (!LEVELS.includes(data.english_level)) errors.english_level = "required";
-  if (data.motivation.length < 50) errors.motivation = data.motivation ? "too_short" : "required";
-  if (data.program === "phd" && data.research_summary.length < 50) errors.research_summary = data.research_summary ? "too_short" : "required";
+  if (data.motivation.length < 20) errors.motivation = data.motivation ? "too_short" : "required";
+  if (data.program === "phd" && data.research_summary.length < 20) errors.research_summary = data.research_summary ? "too_short" : "required";
   if (data.program !== "phd") data.research_summary = "";
   if (form.get("application_consent") !== "on") errors.application_consent = "consent";
   return { errors, data };

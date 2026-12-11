@@ -404,7 +404,7 @@
       if (el.required && !v) return true;
       if (el.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return true;
       if (el.type === "tel" && v && (v.replace(/\D/g, "").length < 7 || v.length > 24)) return true;
-      if (el.tagName === "TEXTAREA" && el.required && v.length < 50) return true;
+      if (el.tagName === "TEXTAREA" && el.required && v.length < 20) return true;
       return false;
     };
     const message = (el) => {
@@ -412,7 +412,7 @@
       if (el.type === "file") return t("Add this document.", "Ajoutez ce document.");
       if (el.type === "email" && el.value.trim()) return t("Enter a valid email address, like name@example.com.", "Saisissez une adresse e-mail valide, comme nom@exemple.com.");
       if (el.type === "tel" && el.value.trim()) return t("Enter your number with the country code, like +221 77 123 45 67.", "Saisissez votre numéro avec l’indicatif, comme +221 77 123 45 67.");
-      if (el.tagName === "TEXTAREA" && el.value.trim()) return t("Write a few sentences: at least 50 characters.", "Écrivez quelques phrases : 50 caractères au moins.");
+      if (el.tagName === "TEXTAREA" && el.value.trim()) return t("Write at least one short sentence (20 characters).", "Écrivez au moins une courte phrase (20 caractères).");
       return t("This field is required.", "Ce champ est obligatoire.");
     };
     const note = (el, text) => {

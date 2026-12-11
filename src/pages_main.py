@@ -315,8 +315,8 @@ def register_form():
 {field("highest_degree", t("Your highest degree", "Votre diplôme le plus élevé"), "select", options=degrees)}
 {field("profession", t("Your profession", "Votre profession"), extra='autocomplete="organization-title"', hint=t("For example: nurse, pharmacist, physician, researcher.", "Par exemple : infirmier, pharmacien, médecin, chercheur."))}
 {field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels)}
-{field("motivation", t("Motivation letter", "Lettre de motivation"), "textarea", full=True, maxlength=3000, hint=t("Why this program, and what you want to do with it. 50 to 3,000 characters.", "Pourquoi ce programme, et ce que vous voulez en faire. De 50 à 3 000 caractères."))}
-<div class="field full" data-for="phd"><label for="research_summary">{t("Your research project, in brief", "Votre projet de recherche, en bref")} <small>({t("PhD only", "PhD uniquement")})</small></label><textarea id="research_summary" name="research_summary" maxlength="3000"></textarea><small>{t("The question you want to study and why it matters. 50 to 3,000 characters.", "La question que vous voulez étudier et pourquoi elle compte. De 50 à 3 000 caractères.")}</small></div>
+{field("motivation", t("Motivation letter", "Lettre de motivation"), "textarea", full=True, maxlength=3000, hint=t("Why this program? One or two sentences are enough.", "Pourquoi ce programme ? Une ou deux phrases suffisent."))}
+<div class="field full" data-for="phd"><label for="research_summary">{t("Your research project, in brief", "Votre projet de recherche, en bref")} <small>({t("PhD only", "PhD uniquement")})</small></label><textarea id="research_summary" name="research_summary" maxlength="3000"></textarea><small>{t("The question you want to study, in one or two sentences.", "La question que vous voulez étudier, en une ou deux phrases.")}</small></div>
 </div>
 <div class="part full" role="group" aria-labelledby="part-3">
 <h3 class="part-title" id="part-3"><span class="n" aria-hidden="true">3</span>{t("Your documents", "Vos documents")}</h3>

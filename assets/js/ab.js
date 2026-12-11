@@ -240,7 +240,7 @@
       phone: "Enter your number with the country code, like +221 77 123 45 67.", consent: "Please tick this box so we can contact you.",
       sending: "Sending…", fail: "Your request was not sent. Check your connection and try again, or write to us on WhatsApp.",
       agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.", choose: "Choose a program.",
-      tooShort: "Write a few sentences: at least 50 characters.",
+      tooShort: "Write at least one short sentence (20 characters).",
       badType: "Use a PDF file.", tooBig: "This file is larger than 3 MB. Make the PDF lighter, then add it again.",
       totalBig: "Your files together are larger than 4 MB. Make the PDFs lighter, then add them again.",
       sendingDocs: "Sending your documents…", opening: "Opening the secure payment page…",
@@ -255,7 +255,7 @@
       phone: "Saisissez votre numéro avec l’indicatif du pays, comme +221 77 123 45 67.", consent: "Cochez cette case pour que nous puissions vous contacter.",
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
       agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.", choose: "Choisissez un programme.",
-      tooShort: "Écrivez quelques phrases : 50 caractères au moins.",
+      tooShort: "Écrivez au moins une courte phrase (20 caractères).",
       badType: "Utilisez un fichier PDF.", tooBig: "Ce fichier dépasse 3 Mo. Allégez le PDF, puis ajoutez-le à nouveau.",
       totalBig: "Vos fichiers ensemble dépassent 4 Mo. Allégez les PDF, puis ajoutez-les à nouveau.",
       sendingDocs: "Envoi de vos documents…", opening: "Ouverture de la page de paiement sécurisée…",
@@ -323,7 +323,7 @@
       if (el.required && !v) return el.type === "checkbox" ? (applying ? T.agree : T.consent) : T.required;
       if (el.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return T.email;
       if (el.type === "tel" && v && (v.replace(/\D/g, "").length < 7 || v.length > 24)) return T.phone;
-      if (el.tagName === "TEXTAREA" && el.required && applying && v.length < 50) return T.tooShort;
+      if (el.tagName === "TEXTAREA" && el.required && applying && v.length < 20) return T.tooShort;
       return "";
     };
     const check = (el) => show(el, message(el));

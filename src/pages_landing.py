@@ -776,10 +776,10 @@ def funnel():
         field("profession", t("Your profession", "Votre profession"), extra='autocomplete="organization-title"', hint=t("Nurse, pharmacist, physician, researcher…", "Infirmier, pharmacien, médecin, chercheur…")),
         field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels, hint=t("All levels can apply.", "Tous les niveaux peuvent candidater.")),
         field("motivation", t("Why this program?", "Pourquoi ce programme ?"), "textarea", full=True, maxlength=3000,
-              hint=t("Your motivation letter: a few sentences, 50 characters at least.", "Votre lettre de motivation : quelques phrases, 50 caractères au moins.")),
+              hint=t("One or two sentences are enough.", "Une ou deux phrases suffisent.")),
         f'<div class="field full" data-for="phd"><label for="research_summary">{t("Your research project, in brief", "Votre projet de recherche, en bref")}</label>'
         f'<textarea id="research_summary" name="research_summary" maxlength="3000"></textarea>'
-        f'<small>{t("The question you want to study and why it matters, 50 characters at least.", "La question que vous voulez étudier et son intérêt, 50 caractères au moins.")}</small></div>',
+        f'<small>{t("The question you want to study, in one or two sentences.", "La question que vous voulez étudier, en une ou deux phrases.")}</small></div>',
     ]))
     four = step(4, t("Your documents", "Vos pièces"), "".join([
         field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card, together in one PDF. Up to 3 MB.", "Votre CV à jour et votre passeport ou carte d’identité, réunis dans un seul PDF. 3 Mo maximum.")),
