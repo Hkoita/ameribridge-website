@@ -141,8 +141,8 @@ def faq_items():
          t("The application fee is USD 20, non-refundable. Tuition for the Master’s and the PhD is USD 250 per credit. University fees and the payment terms are on the Admissions page.",
            "Les frais de candidature sont de 20 $ US, non remboursables. La scolarité du Master et du PhD est de 250 $ US par crédit. Les frais universitaires et les modalités de paiement sont sur la page Admissions.")),
         (t("How do I apply?", "Comment candidater ?"),
-         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write your motivation letter, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process, confirmed by an automatic e-mail.",
-           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), rédigez votre lettre de motivation, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours, confirmé par un e-mail automatique.")),
+         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write a few words on your motivation, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process, confirmed by an automatic e-mail.",
+           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), écrivez quelques mots sur votre motivation, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours, confirmé par un e-mail automatique.")),
         (t("Is applying the same as admission?", "Candidater, est-ce être admis ?"),
          t("No. Your application is evaluated by the Admissions Committee first. Admission is confirmed by an official letter.",
            "Non. Votre dossier est d’abord évalué par le comité d’admission. L’admission est confirmée par une lettre officielle.")),
@@ -315,7 +315,7 @@ def register_form():
 {field("highest_degree", t("Your highest degree", "Votre diplôme le plus élevé"), "select", options=degrees)}
 {field("profession", t("Your profession", "Votre profession"), extra='autocomplete="organization-title"', hint=t("For example: nurse, pharmacist, physician, researcher.", "Par exemple : infirmier, pharmacien, médecin, chercheur."))}
 {field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels)}
-{field("motivation", t("Motivation letter", "Lettre de motivation"), "textarea", full=True, maxlength=3000, hint=t("Why this program? One or two sentences are enough.", "Pourquoi ce programme ? Une ou deux phrases suffisent."))}
+{field("motivation", t("Motivation", "Motivation"), "textarea", full=True, maxlength=3000, hint=t("Why this program? One or two sentences are enough.", "Pourquoi ce programme ? Une ou deux phrases suffisent."))}
 <div class="field full" data-for="phd"><label for="research_summary">{t("Your research project, in brief", "Votre projet de recherche, en bref")} <small>({t("PhD only", "PhD uniquement")})</small></label><textarea id="research_summary" name="research_summary" maxlength="3000"></textarea><small>{t("The question you want to study, in one or two sentences.", "La question que vous voulez étudier, en une ou deux phrases.")}</small></div>
 </div>
 <div class="part full" role="group" aria-labelledby="part-3">
