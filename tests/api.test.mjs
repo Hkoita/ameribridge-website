@@ -241,3 +241,20 @@ test("e-mail en panne : 500 pour que Stripe réessaie", async () => {
   const res = await createHandlers({ env: ENV, fetchImpl: async () => new Response("{}", { status: 500 }), now: () => NOW }).webhook(hook(raw, sign(raw)));
   assert.equal(res.status, 500);
 });
+
+test("les clés collées avec des espaces ou des retours à la ligne sont nettoyées, et jamais écrites dans les journaux", async () => {
+  const { settings, redact } = await import("../server/shared.js");
+  const cfg = settings({
+    STRIPE_SECRET_KEY: "\n \n sk_test_abc123DEF456 \n", RESEND_API_KEY: "  re_abc123_DEF456\n", STRIPE_WEBHOOK_SECRET: " whsec_abc123 ",
+    MAIL_FROM: " AmeriBridge University <admissions@ameribridge-univ.org> ", ADMISSIONS_EMAIL: " contact@ameribridge-univ.org\n",
+  });
+  assert.equal(cfg.stripeKey, "sk_test_abc123DEF456");
+  assert.equal(cfg.resendKey, "re_abc123_DEF456");
+  assert.equal(cfg.webhookSecret, "whsec_abc123");
+  assert.equal(cfg.mailFrom, "AmeriBridge University <admissions@ameribridge-univ.org>");
+  assert.equal(cfg.admissionsEmail, "contact@ameribridge-univ.org");
+  assert.deepEqual(cfg.missing, []);
+  const msg = redact('Headers.append: "Bearer sk_test_51UjOVORt4ug7kgVw8Er" is invalid; re_2hsLYPtiXYZ; whsec_abcdefgh');
+  assert.ok(!/sk_test_51|re_2hs|whsec_abc/.test(msg), msg);
+  assert.equal(redact("resend 401"), "resend 401");
+});

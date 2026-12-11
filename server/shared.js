@@ -32,18 +32,24 @@ export const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u0008
 export const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+/** Une clé d'API ne contient jamais d'espace : on retire ceux qu'un copier-coller ajoute (retours à la ligne compris). */
+const secret = (value) => String(value ?? "").replace(/\s+/g, "");
+
+/** Masque toute clé d'API qui apparaîtrait dans un message d'erreur, avant de l'écrire dans les journaux. */
+export const redact = (text) => String(text ?? "").replace(/\b(sk|rk|pk|whsec|re)_[A-Za-z0-9_]{6,}/g, "$1_***");
+
 /** Réglages lus dans l'environnement. `missing` liste ce qu'il reste à configurer. */
 export function settings(env = process.env) {
   const cfg = {
-    stripeKey: env.STRIPE_SECRET_KEY || "",
-    webhookSecret: env.STRIPE_WEBHOOK_SECRET || "",
-    resendKey: env.RESEND_API_KEY || "",
-    mailFrom: env.MAIL_FROM || "",
-    admissionsEmail: env.ADMISSIONS_EMAIL || "",
+    stripeKey: secret(env.STRIPE_SECRET_KEY),
+    webhookSecret: secret(env.STRIPE_WEBHOOK_SECRET),
+    resendKey: secret(env.RESEND_API_KEY),
+    mailFrom: String(env.MAIL_FROM ?? "").trim(),
+    admissionsEmail: String(env.ADMISSIONS_EMAIL ?? "").trim(),
     siteUrl: (env.SITE_URL || "https://www.ameribridge-univ.org").replace(/\/$/, ""),
     // Mesure publicitaire côté serveur : facultative, et seulement avec l'accord du candidat.
     metaPixelId: env.META_PIXEL_ID || "",
-    metaToken: env.META_CAPI_TOKEN || "",
+    metaToken: secret(env.META_CAPI_TOKEN),
     metaVersion: env.META_API_VERSION || "v26.0",
   };
   cfg.missing = Object.entries({

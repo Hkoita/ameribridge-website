@@ -7,7 +7,7 @@
 //                             ou qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS,
-  createCheckoutSession, findPaidApplication, retrieveSession, sendConversion, verifyStripeSignature, sendMail,
+  redact, createCheckoutSession, findPaidApplication, retrieveSession, sendConversion, verifyStripeSignature, sendMail,
 } from "./shared.js";
 import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, leadNotice, interestNotice, interestConfirmation } from "./mails.js";
 import { MODE } from "./campaign.js";
@@ -62,7 +62,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     try {
       session = await createCheckoutSession({ cfg, fetchImpl, ref, data });
     } catch (err) {
-      console.error("apply: Stripe", ref, err.message);
+      console.error("apply: Stripe", ref, redact(err.message));
       return fail(request, cfg, 502, "payment_unavailable", undefined, data);
     }
     const attachments = docs.files.map((f) => {
@@ -80,7 +80,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       });
     } catch (err) {
       // Sans l'envoi des documents, on n'envoie pas le candidat payer.
-      console.error("apply: e-mail", ref, err.message);
+      console.error("apply: e-mail", ref, redact(err.message));
       return fail(request, cfg, 502, "documents_not_sent", undefined, data);
     }
     if (campaign) {
@@ -89,7 +89,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
         const pending = paymentPending({ ref, name: data.full_name, language: data.language, program: data.program, url: session.url });
         await sendMail({ cfg, fetchImpl, key: `pending-${ref}-${sha256(session.url).slice(0, 12)}`, to: data.email, replyTo: cfg.admissionsEmail, ...pending });
       } catch (err) {
-        console.error("apply: e-mail d'attente", ref, err.message);
+        console.error("apply: e-mail d'attente", ref, redact(err.message));
       }
     }
     if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: session.url } });
@@ -114,7 +114,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       try {
         session = { ...session, metadata: await applicationMeta(cfg, session) };
       } catch (err) {
-        console.error("webhook: session d'origine", session.recovered_from, err.message);
+        console.error("webhook: session d'origine", session.recovered_from, redact(err.message));
         return json(500, { error: "stripe" }); // Stripe réessaie plus tard
       }
     }
@@ -131,13 +131,13 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       const team = adminPaid({ ref, meta, amount: session.amount_total, sessionId: session.id, mode: event.livemode ? "live" : "test" });
       await sendMail({ cfg, fetchImpl, key: `paid-${ref}`, to: cfg.admissionsEmail, replyTo: email, ...team });
     } catch (err) {
-      console.error("webhook: e-mail", ref, err.message);
+      console.error("webhook: e-mail", ref, redact(err.message));
       return json(500, { error: "mail" }); // Stripe réessaie plus tard
     }
     try {
       await sendConversion({ cfg, fetchImpl, session, email, time: Math.floor(now() / 1000) });
     } catch (err) {
-      console.error("webhook: mesure", ref, err.message); // jamais bloquant
+      console.error("webhook: mesure", ref, redact(err.message)); // jamais bloquant
     }
     return json(200, { ok: true });
   }
@@ -160,7 +160,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     try {
       await sendMail({ cfg, fetchImpl, key: `${failed ? "failed" : "expired"}-${meta.ref}`, to: email, replyTo: cfg.admissionsEmail, ...mail });
     } catch (err) {
-      console.error("webhook: relance", meta.ref, err.message);
+      console.error("webhook: relance", meta.ref, redact(err.message));
       return json(500, { error: "mail" });
     }
     return json(200, { ok: true });
@@ -177,7 +177,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       session = await retrieveSession({ cfg, fetchImpl, id });
       meta = await applicationMeta(cfg, session);
     } catch (err) {
-      console.error("status: Stripe", err.message);
+      console.error("status: Stripe", redact(err.message));
       return json(502, { error: "unreachable" });
     }
     if (meta.kind !== "application") return json(404, { error: "unknown" });
@@ -216,7 +216,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       await sendMail({ cfg, fetchImpl, key: `lead-${dedupeKey(data.email, data.program)}-${day}-${sha256(mail.text).slice(0, 8)}`,
         to: cfg.admissionsEmail, replyTo: data.email, ...mail });
     } catch (err) {
-      console.error("lead: e-mail", err.message);
+      console.error("lead: e-mail", redact(err.message));
       return json(502, { error: "mail" });
     }
     return json(200, { ok: true });
@@ -241,7 +241,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       const mail = interestNotice(data);
       await sendMail({ cfg, fetchImpl, key: `interest-${person}-${day}-${sha256(mail.text).slice(0, 8)}`, to: cfg.admissionsEmail, replyTo: data.email, ...mail });
     } catch (err) {
-      console.error("interest: e-mail équipe", err.message);
+      console.error("interest: e-mail équipe", redact(err.message));
       return wantsPage(request) ? back(cfg, data.language, "notify-error") : json(502, { error: "mail" });
     }
     let confirmed = true;
@@ -252,7 +252,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     } catch (err) {
       // 409 : Resend a déjà envoyé cette confirmation aujourd'hui.
       confirmed = err.message === "resend 409";
-      if (!confirmed) console.error("interest: confirmation", err.message);
+      if (!confirmed) console.error("interest: confirmation", redact(err.message));
     }
     return wantsPage(request) ? back(cfg, data.language, confirmed ? "notified" : "noted") : json(200, { ok: true, confirmed });
   }

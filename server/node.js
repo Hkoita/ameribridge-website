@@ -1,5 +1,6 @@
 // Passerelle entre les fonctions Node de la plateforme (req, res) et des gestionnaires qui lisent une Request web.
 import { Readable } from "node:stream";
+import { redact } from "./shared.js";
 
 export function nodeAdapter(handle) {
   return async function (req, res) {
@@ -17,7 +18,7 @@ export function nodeAdapter(handle) {
       response.headers.forEach((value, name) => res.setHeader(name, value));
       res.end(Buffer.from(await response.arrayBuffer()));
     } catch (err) {
-      console.error("function error", err?.message);
+      console.error("function error", redact(err?.message));
       res.statusCode = 500;
       res.setHeader("content-type", "application/json");
       res.end('{"error":"server"}');
