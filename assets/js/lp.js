@@ -106,8 +106,9 @@
     box.className = "lp-consent";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", t("Measurement choices", "Choix de mesure"));
-    box.innerHTML = `<p>${t("Allow Meta and Google cookies to measure our ads? The page works either way.",
-      "Autoriser les cookies Meta et Google pour mesurer nos annonces ? La page fonctionne aussi sans.")}
+    const who = [cfg.pixel && "Meta", cfg.ga4 && "Google"].filter(Boolean); // ne nommer que les outils réglés
+    box.innerHTML = `<p>${t(`Allow ${who.join(" and ")} cookies to measure our ads? The page works either way.`,
+      `Autoriser les cookies ${who.join(" et ")} pour mesurer nos annonces ? La page fonctionne aussi sans.`)}
       <a href="${cfg.policy}">${t("Cookie policy", "Cookies")}</a></p>
       <div><button type="button" class="btn" data-no>${t("Refuse", "Refuser")}</button><button type="button" class="btn" data-yes>${t("Accept", "Accepter")}</button></div>`;
     const choose = (value) => {

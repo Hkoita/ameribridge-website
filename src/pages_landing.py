@@ -24,7 +24,7 @@ BASE = "admissions-2027"
 VARIANTS = {None: "", "mgph": "master", "phd": "phd"}
 
 # Identifiants publics de mesure (pas des secrets). Vides : aucun outil tiers n'est chargé, aucun bandeau.
-PIXEL_ID = os.environ.get("AB_PIXEL_ID", "")
+PIXEL_ID = os.environ.get("AB_PIXEL_ID", "1677582444058749")  # « AmeriBridge - site web »
 GA4_ID = os.environ.get("AB_GA4_ID", "")
 
 
