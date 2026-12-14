@@ -27,6 +27,10 @@ VARIANTS = {None: "", "mgph": "master", "phd": "phd"}
 PIXEL_ID = os.environ.get("AB_PIXEL_ID", "1677582444058749")  # « AmeriBridge - site web »
 GA4_ID = os.environ.get("AB_GA4_ID", "")
 
+# Numéro d'enregistrement dans le Delaware et registre officiel.
+DE_FILE_NUMBER = "10590745"
+DE_REGISTRY = "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx"
+
 
 def path(sub="", query=""):
     p = ("/fr/" if kit.LANG == "fr" else "/") + BASE + (f"/{sub}" if sub else "")
@@ -200,27 +204,25 @@ def hero(program):
         "phd": t("A PhD in Health Sciences, <em>from your own country.</em>",
                  "Un PhD in Health Sciences, <em>depuis votre pays.</em>"),
     }
-    def pick(code, name):
+    def pick(code, name, meaning):
         to = f'data-pick="{code}" href="#notify"' if INTEREST else f'href="{apply_url(code)}"'
-        return f'<a data-cta="hero-{code}" {to}>{name}<i aria-hidden="true"></i></a>'
+        small = f"<small>{meaning}</small>" if meaning else ""
+        return f'<a data-cta="hero-{code}" {to}><span>{name}{small}</span><i aria-hidden="true"></i></a>'
 
     if program is None:
         offer = (f'<ul class="lp-picks" aria-label="{either_mode(t("Programs starting in 2027", "Programmes de 2027"), t("Programs open for applications", "Programmes ouverts à la candidature"))}">'
-                 + "".join(f'<li>{pick(code, name)}</li>' for code, name in (("mgph", "Master of Global Public Health"), ("phd", "PhD in Health Sciences"))) + '</ul>')
+                 + "".join(f'<li>{pick(*entry)}</li>' for entry in (("mgph", "Master of Global Public Health", t("", "Santé publique mondiale")), ("phd", "PhD in Health Sciences", t("", "Doctorat en sciences de la santé")))) + '</ul>')
     else:
-        facts = {"mgph": t("U.S. online university · Master’s · 36\u00a0credit\u00a0hours", "Université américaine en ligne · Master · 36\u00a0crédits"),
-                 "phd": t("U.S. online university · Doctorate · research, three years minimum", "Université américaine en ligne · Doctorat · recherche, trois ans minimum")}[program]
+        facts = {"mgph": t("U.S. online university · Master’s · 36\u00a0credit\u00a0hours", "Santé publique mondiale · université américaine en ligne · Master, 36\u00a0crédits"),
+                 "phd": t("U.S. online university · Doctorate · research, three years minimum", "Doctorat en sciences de la santé · université américaine en ligne · trois ans minimum")}[program]
         offer = f'<p class="lp-offer">{facts}</p>'
     return f'''<section class="lp-hero {"is-" + program if program else "is-all"}" data-hero>
 {hero_art(program)}
 <div class="lp-hero-copy">
 <h1>{titles[program]}</h1>
 {offer}
-<p class="lp-date"><span>{t("English preparation starts January 18, 2027", "La préparation en anglais commence le 18 janvier 2027")}</span>
-<span>{t("Your program begins June 18, 2027", "Votre programme commence le 18 juin 2027")}</span></p>
 <div class="lp-actions">{goal("hero", program or "", "btn lp-main")}
-{booking("hero", "lp-second") or f'<a class="lp-second" href="#eligibility">{t("Check your eligibility", "Vérifier mon éligibilité")}</a>'}</div>
-<p class="lp-fee">{goal_note()}</p>
+{booking("hero", "lp-second") or f'<a class="btn ghost lp-ask" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}</a>'}</div>
 </div>
 </section>'''
 
@@ -230,15 +232,15 @@ def film(program):
     # La vidéo invite à candidater « aujourd'hui » et à payer 20 $ : elle contredirait le mode « interest ».
     if INTEREST:
         return ""
-    return kit.film(goal("video", program or "") + f'<p class="lp-fee">{goal_note()}</p>', autoplay=True)
+    return kit.film(goal("video", program or ""), autoplay=True)
 
 
 # ------------------------------------------------------------------ 02 découvrir
 def discover():
     rows = [(t("Based in", "Siège"), t("Wilmington, Delaware, United States", "Wilmington, Delaware, États-Unis")),
+            (t("Registration", "Registre"), t(f"State of Delaware, file no. {DE_FILE_NUMBER}", f"État du Delaware, n° {DE_FILE_NUMBER}")),
             (t("Status", "Statut"), t("In its launch phase", "En phase de lancement")),
-            (t("Study", "Études"), t("Online, with international learners in mind", "En ligne, pensées pour des étudiants internationaux")),
-            (t("Fields", "Domaines"), t("Health sciences, public health, research", "Sciences de la santé, santé publique, recherche"))]
+            (t("Study", "Études"), t("Online, with international learners in mind", "En ligne, pensées pour des étudiants internationaux"))]
     facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows)
     return f'''<section class="lp-discover" id="discover">
 <div class="lp-bridge wipe">{img("bridge", (800, 1600, 2400), "(max-width: 900px) 100vw, 55vw", t("A long road bridge crossing deep blue water, seen from above", "Un long pont routier traversant une eau bleu profond, vu du ciel"))}
@@ -318,48 +320,26 @@ def program_cards(program):
 </div></section>'''
 
 
-# ------------------------------------------------------------------ 04 pourquoi
-def why():
-    points = [
-        (t("You study where you live", "Vous étudiez là où vous vivez"),
-         t("The university is online. No relocation to the United States is needed to follow your courses.", "L’université est en ligne. Suivre vos cours ne demande pas de partir aux États-Unis.")),
-        (t("An American academic framework", "Un cadre académique américain"),
-         t("Credit hours, an admissions committee, written policies and an academic calendar you can read before applying.", "Des crédits, un comité d’admission, des règles écrites et un calendrier académique consultables avant de candidater.")),
-        (t("Built around health", "Pensé pour la santé"),
-         t("Epidemiology, biostatistics, health systems, ethics and research methods at the center.", "Épidémiologie, biostatistiques, systèmes de santé, éthique et méthodes de recherche au centre.")),
-        (t("Research with supervision", "Une recherche encadrée"),
-         t("A supervised dissertation in the Master’s; supervisors and progress reviews in the PhD.", "Un mémoire encadré au Master ; des directeurs et des bilans réguliers au PhD.")),
-        (t("English comes first, with you", "L’anglais d’abord, avec vous"),
-         t("Your path opens with academic and medical English from January 18, 2027, before your program.", "Votre parcours s’ouvre par l’anglais académique et médical dès le 18 janvier 2027, avant votre programme.")),
-    ]
-    items = "".join(f'<li class="reveal"><h3>{h}</h3><p>{p}</p></li>' for h, p in points)
-    return f'''<section class="lp-why mist" id="why">
-<div class="lp-why-photo">{img("night", (640, 1080), "(max-width: 900px) 100vw, 42vw", t("A man wearing headphones studying on his laptop in the evening", "Un homme au casque qui étudie le soir sur son ordinateur"))}
-{lanes((1080, 1350), ((-80, 1180), 0, [("L", 820), ("A", -90), ("L", 1400)]), 12)}</div>
-<div class="lp-why-text"><h2 class="reveal">{t("Why AmeriBridge <em>fits your life.</em>", "Pourquoi AmeriBridge <em>s’adapte à votre vie.</em>")}</h2>
-<ul class="lp-points">{items}</ul></div>
-</section>'''
-
-
 # ------------------------------------------------------------------ 05 parcours
 def journey(program):
     which = {"mgph": "Master of Global Public Health", "phd": "PhD in Health Sciences",
              None: t("Master’s or PhD", "Master ou PhD")}[program]
     steps = [
-        (t("Today", "Aujourd’hui"), t("Choose your program", "Vous choisissez"),
-         either_mode(t("Master’s or PhD. Leave your details: it is free.", "Master ou PhD. Vous laissez vos coordonnées : c’est gratuit."),
-                     t("English only, or English then the Master’s or the PhD.", "Anglais seul, ou anglais puis Master ou PhD."))),
-        (either_mode(t("When applications open", "À l’ouverture"), t("Today", "Aujourd’hui")), t("You apply", "Vous candidatez"),
-         t("Your details, your documents and the USD 20 fee, online.", "Vos informations, vos pièces et les 20 $ US de frais, en ligne.")),
-        (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("English preparation", "Préparation en anglais"), t("Academic and medical English, online, in the language of your studies.", "Anglais académique et médical, en ligne, dans la langue de vos études.")),
-        (t("Before the program", "Avant le programme"), t("Meet the requirements", "Vous remplissez les conditions"), t("Complete your file, show your English level, attend your interview.", "Vous complétez le dossier, justifiez votre anglais, passez l’entretien.")),
-        (t("June 18, 2027", "18 juin 2027"), t("Join your program", "Vous intégrez"), t(f"{which}, once admission is granted.", f"{which}, une fois l’admission accordée.")),
+        (t("Today", "Aujourd’hui"), t("You apply", "Vous candidatez"),
+         either_mode(t("Leave your details: it is free.", "Vous laissez vos coordonnées : c’est gratuit."),
+                     t("Online, with the USD 20 application fee.", "En ligne, avec 20 $ US de frais de candidature."))),
+        (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("English preparation", "Préparation en anglais"),
+         t("Academic and medical English, online.", "Anglais académique et médical, en ligne.")),
+        (t("June 18, 2027", "18 juin 2027"), t("Your program", "Votre programme"),
+         t(f"{which}, once admission is granted.", f"{which}, une fois l’admission accordée.")),
     ]
     items = "".join(f'<li><p class="when">{w}</p><h3>{h}</h3><p>{p}</p></li>' for w, h, p in steps)
-    return f'''<section class="lp-journey navy" id="journey"><div class="wrap">
-<div class="lp-head reveal"><h2>{t("From today <em>to your first course.</em>", "D’aujourd’hui <em>à votre premier cours.</em>")}</h2>
-<p class="lead">{t("English is the first stretch of the road. The program is the destination.", "L’anglais est la première portion du chemin. Le programme est la destination.")}</p></div>
+    return f'''<section class="lp-journey mist on-light" id="journey"><div class="wrap">
+<div class="lp-head reveal"><p class="lp-tag">{t("For health professionals", "Pour les soignants et les professionnels de santé")}</p>
+<h2>{t("Your path, <em>step by step.</em>", "Votre parcours, <em>étape par étape.</em>")}</h2></div>
 <ol class="lp-road" data-road>{items}</ol>
+<div class="lp-faculty reveal"><h3>{t("Your professors", "Vos professeurs")}</h3>
+<p>{t("Faculty who also teach at leading U.S. universities, including Northwestern.", "Des professeurs qui enseignent aussi à Northwestern et dans d’autres grandes universités américaines.")}</p></div>
 <p class="lp-note reveal">{t("The English preparation does not guarantee admission. The admissions committee decides after reviewing your complete file.",
                              "La préparation en anglais ne garantit pas l’admission. Le comité d’admission décide après examen de votre dossier complet.")}</p>
 </div></section>'''
@@ -383,9 +363,11 @@ def requirements(program):
         tabs += (f'<button type="button" role="tab" id="tab-{code}" aria-controls="panel-{code}" aria-selected="{str(on).lower()}" '
                  f'tabindex="{0 if on else -1}">{names[code]}</button>')
         specific = "".join(f"<li><strong>{x}</strong></li>" for x in own[code])
-        rest = "".join(f"<li>{x}</li>" for x in common)
+        first = "".join(f"<li>{x}</li>" for x in (common[0], common[2]))
+        rest = "".join(f"<li>{x}</li>" for x in (common[1], *common[3:]))
         panels += (f'<div class="lp-panel" role="tabpanel" id="panel-{code}" aria-labelledby="tab-{code}" data-panel="{code}">'
-                   f'<h3 class="lp-panel-title">{names[code]}</h3><ul class="marks">{specific}{rest}</ul></div>')
+                   f'<h3 class="lp-panel-title">{names[code]}</h3><ul class="marks">{specific}{first}</ul>'
+                   f'<details class="lp-more"><summary>{t("All the documents requested", "Toutes les pièces demandées")}</summary><ul class="marks">{rest}</ul></details></div>')
     return f'''<section class="lp-reqs" id="eligibility"><div class="wrap">
 <div class="lp-reqs-grid">
 <div class="reveal"><h2>{t("Can you apply? <em>Check first.</em>", "Pouvez-vous candidater ? <em>Vérifiez.</em>")}</h2>
@@ -432,7 +414,11 @@ def fees():
     if INTEREST:
         later.insert(0, (t("Application fee", "Frais de candidature"), t("USD 20 once", "20 $ US une fois"),
                          t("When applications open. Non-refundable. It does not guarantee admission.", "À l’ouverture des candidatures. Non remboursables. Ils ne garantissent pas l’admission.")))
-    rows = "".join(f'<tr><th scope="row">{a}<span>{c}</span></th><td>{b}</td></tr>' for a, b, c in later)
+    def table(entries):
+        return "".join(f'<tr><th scope="row">{a}<span>{c}</span></th><td>{b}</td></tr>' for a, b, c in entries)
+    small = {t("Technology fee", "Frais de technologie"), t("Library fee", "Frais de bibliothèque"), t("Graduation fee", "Frais de diplôme")}
+    rows = table(x for x in later if x[0] not in small)
+    other = table(x for x in later if x[0] in small)
     now = either_mode(f'''<p class="lp-now-label">{t("To pay today", "À payer aujourd’hui")}</p>
 <p class="lp-now-sum">{t("Nothing", "Rien")}</p>
 <p>{t("Being notified is free and without commitment. No card, no documents.", "Être informé est gratuit et sans engagement. Ni carte, ni documents.")}</p>''', f'''<p class="lp-now-label">{t("Required to apply", "Obligatoire pour candidater")}</p>
@@ -448,30 +434,13 @@ def fees():
 <div class="actions">{goal("fees", cls="btn dark")}</div></div>
 <div class="lp-later reveal"><h3>{either_mode(t("Later, if you apply and enroll", "Plus tard, si vous candidatez puis vous inscrivez"), t("Later, if you enroll", "Plus tard, si vous vous inscrivez"))}</h3>
 <table><tbody>{rows}</tbody></table>
+<details class="lp-more"><summary>{t("Other fees: technology, library, graduation", "Autres frais : technologie, bibliothèque, diplôme")}</summary><table><tbody>{other}</tbody></table></details>
 <details class="lp-more"><summary>{t("Refunds of tuition and fees", "Remboursement de la scolarité et des frais")}</summary>
 <ul class="marks"><li>{t("Within 7 days of the course start date: full refund of tuition and related fees, excluding the non-refundable enrolment fee.", "Dans les 7 jours suivant le début du cours : remboursement intégral de la scolarité et des frais liés, hors frais d’inscription non remboursables.")}</li>
 <li>{t("Days 8 to 14: refund less the enrolment fee and any library fees.", "Du 8e au 14e jour : remboursement diminué des frais d’inscription et de bibliothèque.")}</li>
 <li>{t("After 14 days: no refund.", "Après 14 jours : aucun remboursement.")}</li></ul>
 <p><a class="more" href="{policy("payment-refunds.html")}">{t("Payment and refund policy", "Politique de paiement et de remboursement")}<i></i></a></p></details>
 </div></div></div></section>'''
-
-
-# ------------------------------------------------------------------ 08 comment candidater
-def how():
-    steps = [(t("Program", "Programme"), t("English only, or English then a Master’s or a PhD.", "Anglais seul, ou anglais puis Master ou PhD.")),
-             (t("About you", "Vous"), t("Name, e-mail, WhatsApp and country.", "Nom, e-mail, WhatsApp et pays.")),
-             (t("Background", "Parcours"), t("Your degree, your work and why this program.", "Votre diplôme, votre métier et vos raisons.")),
-             (t("Documents", "Pièces"), t("CV and ID, last diploma. PDF files.", "CV et pièce d’identité, dernier diplôme. En PDF.")),
-             (t("Review", "Vérification"), t("Check your file and the fee before paying.", "Relisez votre dossier et les frais avant de payer.")),
-             (t("Payment", "Paiement"), t("USD 20 on Stripe. Confirmation by e-mail with your reference.", "20 $ US sur Stripe. Confirmation par e-mail avec votre référence."))]
-    items = "".join(f'<li class="reveal"><h3>{h}</h3><p>{p}</p></li>' for h, p in steps)
-    return f'''<section class="lp-how mist" id="how"><div class="wrap">
-<div class="lp-head reveal"><h2>{t("Apply from your phone <em>in six steps.</em>", "Candidatez depuis votre téléphone <em>en six étapes.</em>")}</h2>
-<p class="lead">{t("Your answers are saved on your device as you go, so you can stop and come back.", "Vos réponses sont enregistrées sur votre appareil au fur et à mesure : vous pouvez vous arrêter et revenir.")}</p></div>
-<ol class="lp-steps">{items}</ol>
-<div class="actions reveal">{goal("how", cls="btn dark")}
-<a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}{t("Ask a question first", "Poser une question avant")}</a></div>
-</div></section>'''
 
 
 # ------------------------------------------------------------------ 08 bis être informé (mode « interest »)
@@ -545,6 +514,7 @@ def trust():
 <div class="lp-trust-grid">
 <div class="reveal"><h3>{t("A real address and real contacts", "Une adresse et des contacts réels")}</h3>
 <address>AmeriBridge University<br>{"<br>".join(ADDRESS)}</address>
+<p>{t(f"Registered in the State of Delaware, file no. {DE_FILE_NUMBER}.", f"Enregistrée dans l’État du Delaware, n° {DE_FILE_NUMBER}.")}</p>
 <ul class="lp-contacts"><li><a href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp {PHONE}</a></li>
 <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
 <li>{t("Monday to Friday. Reply within 24 to 48 hours.", "Du lundi au vendredi. Réponse sous 24 à 48 heures.")}</li></ul></div>
@@ -560,8 +530,8 @@ def questions(program):
          t("AmeriBridge University is an online university based in Wilmington, Delaware, in the United States. It is in its launch phase.",
            "AmeriBridge University est une université en ligne basée à Wilmington, dans le Delaware (États-Unis). Elle est en phase de lancement.")),
         (t("Will my degree be recognized in my country?", "Mon diplôme sera-t-il reconnu dans mon pays ?"),
-         t("We do not promise accreditation, recognition or equivalence. If recognition matters for your job or your country, check with the competent authority and ask admissions for current institutional documents before applying.",
-           "Nous ne promettons ni accréditation, ni reconnaissance, ni équivalence. Si la reconnaissance compte pour votre emploi ou votre pays, vérifiez auprès de l’autorité compétente et demandez aux admissions les documents institutionnels à jour avant de candidater.")),
+         t("It depends on your country and your employer. AmeriBridge is in its launch phase: we do not promise accreditation, recognition or equivalence. Before applying, check with the competent authority and ask us for the current institutional documents.",
+           "Cela dépend de votre pays et de votre employeur. AmeriBridge est en phase de lancement : nous ne promettons ni accréditation, ni reconnaissance, ni équivalence. Avant de candidater, vérifiez auprès de l’autorité compétente et demandez-nous les documents officiels à jour.")),
         (t("Which programs can I apply to now?", "À quels programmes puis-je candidater ?"),
          t("The Master of Global Public Health and the PhD in Health Sciences.", "Le Master of Global Public Health et le PhD in Health Sciences.")),
         (t("Do I have to speak English already?", "Faut-il déjà parler anglais ?"),
@@ -593,6 +563,10 @@ def questions(program):
                      t("USD 20, by card in US dollars on Stripe, when applications open. It is non-refundable and does not guarantee admission. Tuition and fees follow the published refund schedule.",
                        "20 $ US, par carte, en dollars américains, sur Stripe, à l’ouverture. Ils ne sont pas remboursables et ne garantissent pas l’admission. La scolarité suit le barème de remboursement publié."))
         items.pop()
+    registry = f'<a href="{DE_REGISTRY}" target="_blank" rel="noopener">{t("Delaware’s official registry", "le registre officiel du Delaware")}</a>'
+    items.insert(1, (t("Is AmeriBridge officially registered?", "AmeriBridge est-elle officiellement enregistrée ?"),
+                     t(f"Yes. AmeriBridge University Inc has been registered with the Delaware Secretary of State since April 20, 2026, file number {DE_FILE_NUMBER}. You can check it on {registry}. This registration confirms that the organization exists; it is not an accreditation.",
+                       f"Oui. AmeriBridge University Inc est enregistrée auprès du Secrétaire d’État du Delaware depuis le 20 avril 2026, sous le numéro {DE_FILE_NUMBER}. Vous pouvez le vérifier sur {registry}. Cet enregistrement confirme que l’organisme existe ; ce n’est pas une accréditation.")))
     out = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
     return f'''<section class="lp-faq" id="faq"><div class="wrap lp-faq-grid">
 <div class="reveal"><h2>{t("Straight <em>answers.</em>", "Des réponses <em>nettes.</em>")}</h2>
@@ -635,13 +609,12 @@ def landing(program=None):
     body = f'''{top(VARIANTS[program], program)}
 <main id="main" data-landing="{program or "all"}">
 {hero(program)}
+{journey(program)}
 {film(program)}{discover()}
 {program_cards(program)}
-{why()}
-{journey(program)}
 {requirements(program)}
 {fees()}
-{notify(program) if INTEREST else how()}
+{notify(program) if INTEREST else ""}
 {trust()}
 {faq_html}
 {final(program)}

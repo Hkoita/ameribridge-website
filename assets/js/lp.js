@@ -175,7 +175,7 @@
       entries.forEach((e) => busy[e.isIntersecting ? "add" : "delete"](e.target));
       refresh();
     });
-    $$(".lp-main, .film-cta .btn, .lp-now .btn, .lp-how .actions .btn, .lp-notify .formbox, .lp-final .actions").forEach((el) => watch.observe(el));
+    $$(".lp-main, .film-cta .btn, .lp-now .btn, .lp-notify .formbox, .lp-final .actions").forEach((el) => watch.observe(el));
     document.addEventListener("ab:consent", () => setTimeout(refresh));
     refresh();
   }

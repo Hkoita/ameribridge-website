@@ -30,32 +30,32 @@ body.lp{padding-bottom:0}
 .lp-art .cut{z-index:2}
 .lp-art.tall{inset:0 0 auto 0;height:var(--art)}
 .lp-art.tall img{object-position:50% 0}
-.lp-art.tall::after{content:"";position:absolute;z-index:3;inset:60% 0 -2px 0;background:linear-gradient(rgba(0,31,63,0),rgba(0,31,63,.78) 50%,var(--navy) 100%)}
+.lp-art.tall::after{content:"";position:absolute;z-index:3;inset:52% 0 -2px 0;background:linear-gradient(rgba(0,31,63,0),rgba(0,31,63,.82) 46%,var(--navy) 92%)}
 .lp-art.wide{display:none}
-.lp-hero-copy{position:relative;z-index:4;padding:calc(var(--art)*.84) var(--gutter) var(--s4)}
-.lp-hero h1{font-size:clamp(2.45rem,11.2vw,4.4rem);margin-bottom:var(--s2);text-shadow:0 2px 28px rgba(0,31,63,.55)}
+.lp-hero-copy{position:relative;z-index:4;padding:calc(var(--art)*.68) var(--gutter) var(--s5)}
+.lp-hero h1{font-size:clamp(2.2rem,10.2vw,4.4rem);margin-bottom:var(--s2);text-shadow:0 2px 28px rgba(0,31,63,.55)}
 .lp-hero h1 em{color:var(--sky)}
 .lp-picks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-dark)}
 .lp-picks li{border-bottom:1px solid var(--line-dark)}
 .lp-picks a{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:46px;font-weight:700;font-size:1.04rem;line-height:1.2;text-decoration:none}
+.lp-picks span{display:flex;flex-direction:column;padding-block:5px}.lp-picks small{font-weight:400;font-size:.82rem;color:var(--sky)}
 .lp-picks i{flex:none;width:26px;height:7px;border-top:4px solid var(--teal);border-bottom:2px solid var(--gold);transition:width var(--element) var(--ease)}
 .lp-picks a:hover i,.lp-picks a:focus-visible i{width:56px}
 .lp-offer{margin:0;padding-block:10px;border-block:1px solid var(--line-dark);font-weight:700;line-height:1.3}
-.lp-date{display:flex;flex-direction:column;gap:2px;margin:var(--s2) 0 0;font-size:.95rem;line-height:1.35;color:var(--sky);font-weight:600}
-.lp-date span:last-child{color:#fff;font-weight:400}
-.lp-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:var(--s2)}
+.lp-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:var(--s3)}
 .lp-main{min-height:58px;font-size:1.1rem}
+.lp-ask{min-height:48px;font-size:.98rem}
 .lp-second{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:700;text-decoration:underline}
-.lp-fee{margin:0;font-family:var(--mono);font-size:.76rem;line-height:1.5;color:#C9D6E6;text-align:center}
-.js .lp-hero h1,.js .lp-hero .lp-picks,.js .lp-hero .lp-offer,.js .lp-hero .lp-date{animation:lp-rise var(--title) var(--ease) both}
+.js .lp-hero h1,.js .lp-hero .lp-picks,.js .lp-hero .lp-offer{animation:lp-rise var(--title) var(--ease) both}
 .js .lp-hero .lp-picks,.js .lp-hero .lp-offer{animation-delay:90ms}
-.js .lp-hero .lp-date{animation-delay:160ms}
 .js .lp-hero .lanes path{animation:draw var(--route) var(--ease) 250ms both}
 .js .lp-hero .lanes .g{animation-delay:380ms}
 /* Le texte du héros est lisible dès la première image (connexions lentes) : seul un léger mouvement l’accompagne. */
 @keyframes lp-rise{from{transform:translateY(18px)}}
-@media (max-width:899px) and (max-height:700px){.lp-hero-copy{padding-top:calc(var(--art)*.7)}.is-phd .lp-hero-copy{padding-top:calc(var(--art)*.74)}.lp-hero h1{font-size:clamp(2.2rem,9.6vw,3rem)}.lp-date span:last-child{display:none}}
-@media (min-width:600px) and (max-width:899px){.lp-hero{--art:82vw}.lp-art.tall img{object-position:50% 12%}.lp-actions{flex-direction:row;align-items:center;gap:var(--s3)}.lp-fee{text-align:left;margin-top:var(--s2)}}
+@media (max-width:899px) and (max-height:700px){.lp-hero h1{font-size:clamp(2.2rem,9.6vw,3rem)}}
+/* Écran court mais large : on remonte la photo pour garder le visage dégagé et le titre visible. */
+@media (min-width:480px) and (max-width:599px) and (max-height:700px){.lp-hero,.lp-hero.is-phd{--art:96vw}.lp-art.tall img{object-position:50% 60%}.lp-art.tall .lanes{transform:translateY(-18vw)}.lp-hero-copy{padding-top:61vw}.lp-hero h1{font-size:2.75rem}}
+@media (min-width:600px) and (max-width:899px){.lp-hero,.lp-hero.is-phd{--art:82vw}.lp-art.tall img{object-position:50% 12%}.lp-hero-copy{padding-top:65vw}.lp-actions{flex-direction:row;align-items:center;gap:var(--s3)}}
 @media (min-width:900px){
   .lp-hero{min-height:clamp(640px,100svh,920px);justify-content:center}
   .lp-art.tall{display:none}
@@ -67,11 +67,11 @@ body.lp{padding-bottom:0}
   .lp-picks a{min-height:52px;font-size:1.16rem}
   .lp-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3)}
   .lp-main{min-width:250px}
-  .lp-fee{text-align:left;margin-top:var(--s2)}
 }
 
 /* ---------- Têtes de section ---------- */
 .lp-head{max-width:880px;margin-bottom:var(--s5)}
+.lp-tag{display:inline-block;margin:0 0 var(--s3);padding:10px 18px;background:var(--gold);color:var(--navy);font-weight:700;font-size:1.05rem;line-height:1.25;border-radius:0 0 18px 0}
 .lp-head h2{font-size:clamp(2.4rem,6.4vw,5.4rem);margin-bottom:var(--s3)}
 .lp-head .lead{max-width:56ch;margin:0}
 
@@ -93,6 +93,7 @@ body.lp{padding-bottom:0}
 .lp-english-only{margin-top:var(--s4);font-size:1.12rem;color:#fff}.lp-english-only .more{color:var(--gold);margin-left:6px}
 .lp-program{display:flex;flex-direction:column;background:var(--navy-2);border-radius:0 0 clamp(56px,8vw,128px) 0;overflow:hidden}
 .lp-program-photo{position:relative;aspect-ratio:4/3;overflow:hidden}
+@media (max-width:599px){.lp-program-photo{aspect-ratio:16/9}}
 .lp-program-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .lp-program.mgph .lp-program-photo img{object-position:70% 40%}
 .lp-program.phd .lp-program-photo img{object-position:55% 40%}
@@ -150,11 +151,18 @@ body.lp{padding-bottom:0}
 .lp-road .when{margin:0 0 4px;font-family:var(--mono);font-size:.82rem;color:var(--sky)}
 .lp-road h3{margin-bottom:6px}
 .lp-road p{margin:0;max-width:44ch;color:#D5DFEB;line-height:1.45}
-.lp-road li:nth-child(3) h3{color:var(--gold)}
-.lp-note{margin:var(--s5) 0 0;padding-top:var(--s3);border-top:1px solid var(--line-dark);max-width:70ch;color:#C9D6E6;font-size:.95rem}
+.lp-road li:nth-child(2) h3{color:var(--deep)}
+.lp-road::before{border-color:rgba(0,31,63,.12)}
+.lp-road li::before{background:var(--navy)}
+.lp-road .when{color:var(--deep);font-size:.86rem}
+.lp-road p{color:var(--slate)}
+.lp-faculty{margin-top:var(--s5);padding:var(--s4) var(--s3);background:#fff;border-radius:0 0 40px 0}
+.lp-faculty h3{margin:0 0 var(--s1)}
+.lp-faculty p{margin:0;max-width:52ch;font-size:1.12rem;line-height:1.35}
+.lp-note{margin:var(--s4) 0 0;max-width:70ch;color:var(--slate);font-size:.9rem;line-height:1.45}
 @media (min-width:1000px){
-  .lp-road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s3);padding:56px 0 0}
-  .lp-road::before,.lp-road::after{right:0;bottom:auto;width:auto;height:21px;border:0;border-top:12px solid rgba(255,255,255,.14);border-bottom:6px solid rgba(255,255,255,.14)}
+  .lp-road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);padding:56px 0 0}
+  .lp-road::before,.lp-road::after{right:0;bottom:auto;width:auto;height:21px;border:0;border-top:12px solid rgba(0,31,63,.12);border-bottom:6px solid rgba(0,31,63,.12)}
   .lp-road::after{border-top-color:var(--teal);border-bottom-color:var(--gold);clip-path:inset(0 calc((1 - var(--p))*100%) 0 0)}
   .lp-road li{padding:0}
   .lp-road li::before{left:0;top:-62px;width:14px;height:33px;transform:scaleY(.55)}
@@ -395,8 +403,9 @@ html:not(.js) .lp-nav [data-back],html:not(.js) .lp-nav [data-next]{display:none
 .lp-consent div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lp-consent .btn{--bg:var(--navy);--fg:#fff;min-height:40px;padding:0 12px;font-size:.94rem}
 @media (min-width:761px){.lp-consent{left:20px;right:auto}}
+@media (max-width:760px){.lp-consent{top:calc(8px + env(safe-area-inset-top));bottom:auto;padding:10px 12px}.lp-consent p{margin-bottom:8px;font-size:.8rem}}
 
 @media (prefers-reduced-motion:reduce){
-  .js .lp-hero h1,.js .lp-hero .lp-picks,.js .lp-hero .lp-offer,.js .lp-hero .lp-date,.js .lp-hero .lanes path,.js .lp-form .lp-step.on{animation:none}
+  .js .lp-hero h1,.js .lp-hero .lp-picks,.js .lp-hero .lp-offer,.js .lp-hero .lanes path,.js .lp-form .lp-step.on{animation:none}
   .js .lp-program.reveal:not(.in) .lanes path{stroke-dashoffset:0}
 }
