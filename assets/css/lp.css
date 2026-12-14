@@ -409,3 +409,10 @@ html:not(.js) .lp-nav [data-back],html:not(.js) .lp-nav [data-next]{display:none
   .js .lp-hero h1,.js .lp-hero .lp-picks,.js .lp-hero .lp-offer,.js .lp-hero .lanes path,.js .lp-form .lp-step.on{animation:none}
   .js .lp-program.reveal:not(.in) .lanes path{stroke-dashoffset:0}
 }
+
+/* ---------- Accueil : même premier écran que la campagne, sous l'en-tête du site ---------- */
+.home-hero h1,.home-hero~.lp-journey h2{line-height:.93;letter-spacing:-.03em}
+.home-hero~.lp-journey h3{line-height:1.02}
+@media (min-width:900px){.home-hero{min-height:clamp(600px,calc(100svh - 116px),860px)}.home-hero .lp-hero-copy{padding-top:var(--s5)}}
+/* Sans lp.js sur l’accueil, les trois repères sont affichés atteints. */
+.home-hero~.lp-journey .lp-road li::before{background:var(--gold);transform:none}

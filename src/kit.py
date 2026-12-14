@@ -40,6 +40,18 @@ def url(page, anchor=""):
     return target + (f"#{anchor}" if anchor else "")
 
 
+# Numéro d'enregistrement dans le Delaware et registre officiel.
+DE_FILE_NUMBER = "10590745"
+DE_REGISTRY = "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx"
+
+
+def registration_faq():
+    registry = f'<a href="{DE_REGISTRY}" target="_blank" rel="noopener">{t("the official state registry", "le registre officiel de l’État")}</a>'
+    return (t("Is AmeriBridge officially registered?", "AmeriBridge est-elle officiellement enregistrée ?"),
+            t(f"Yes. AmeriBridge University Inc has been registered with the Delaware Secretary of State since April 20, 2026, file number {DE_FILE_NUMBER}. You can check it on {registry}. This registration confirms that the organization exists; it is not an accreditation.",
+              f"Oui. AmeriBridge University Inc est enregistrée auprès du Secrétaire d’État du Delaware depuis le 20 avril 2026, sous le numéro {DE_FILE_NUMBER}. Vous pouvez le vérifier sur {registry}. Cet enregistrement confirme que l’organisme existe ; ce n’est pas une accréditation."))
+
+
 def register_url(program=""):
     """Page de candidature ; le programme peut y être déjà choisi."""
     return url("apply.html") + (f"?program={program}" if program else "")
@@ -303,7 +315,7 @@ def footer(page=""):
     return f'''<footer class="foot"><div class="wrap">
 <div class="cols">
 <div><img src="/assets/img/logo-white.svg" width="200" height="53" alt="AmeriBridge University" loading="lazy">
-<p>{t("An American online university in its launch phase.", "Une université américaine en ligne, en phase de lancement.")}</p></div>
+<p>{t("An American online university in its launch phase.", "Une université américaine en ligne, en phase de lancement.")}<br>{t("Registered in the State of Delaware, file no.", "Enregistrée dans l’État du Delaware, n°")} {DE_FILE_NUMBER}</p></div>
 <div><h2>{t("Academics", "Formations")}</h2><ul>{studies}
 <li><a href="{url("admissions.html")}">Admissions</a></li></ul></div>
 <div><h2>{t("University", "Université")}</h2><ul>
@@ -322,7 +334,7 @@ def footer(page=""):
 <div class="dock"><a class="btn reg" href="{register_url()}">{cta_label(page)}</a><a class="float" href="{wa_url()}" rel="noopener" aria-label="{t("Write to us on WhatsApp", "Écrivez-nous sur WhatsApp")}">{wa_icon()}</a></div>'''
 
 
-def page(name, title, description, body, key="", preload="", robots=""):
+def page(name, title, description, body, key="", preload="", robots="", styles=""):
     path = ("fr/" if LANG == "fr" else "") + ("" if name == "index.html" else name)
     alternates = ""
     if name in FR_PAGES:
@@ -350,7 +362,7 @@ def page(name, title, description, body, key="", preload="", robots=""):
 <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>{preload}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=PT+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/css/ab.css">
+<link rel="stylesheet" href="/assets/css/ab.css">{styles}
 <script>document.documentElement.classList.add("js")</script>
 <script src="/assets/js/ab.js" defer></script>
 </head>

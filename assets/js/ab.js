@@ -247,7 +247,7 @@
       entries.forEach((e) => blockers[e.isIntersecting ? "add" : "delete"](e.target));
       dock.classList.toggle("away", blockers.size > 0);
     });
-    $$("form.form, .foot").forEach((el) => watch.observe(el));
+    $$("form.form, .foot, .home-hero .lp-actions").forEach((el) => watch.observe(el));
   }
 
   /* Formulaires. Contact et intérêt : Formspree. Candidature : /api/apply, puis page de paiement Stripe.

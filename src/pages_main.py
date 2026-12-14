@@ -2,84 +2,27 @@
 from kit import *  # noqa: F401,F403
 import kit
 from about_home import about_section
+from pages_landing import hero_art, journey
 
-# Voies de chaque diapositive, dans le repère de l'image (jamais sur un visage ni sous un texte).
-HERO_ROUTES = [
-    # ordinateur (2400 × 1350), mobile (1080 × 1350)
-    (((-60, 1180), 0, [("L", 2180), ("A", -90), ("L", 1180)]), ((-600, 950), 0, [("L", 1462), ("A", -90), ("L", 960)])),
-    (((-60, 1190), 0, [("L", 2070), ("A", -90), ("L", 70), ("A", 90), ("L", 300)]), ((-600, 965), 0, [("L", 1390), ("A", -90), ("L", 20), ("A", 90), ("L", 180)])),
-    (((-60, 1170), 0, [("L", 1960), ("A", -90), ("L", 230), ("A", 90), ("L", 360)]), ((-600, 950), 0, [("L", 1270), ("A", -90), ("L", 100), ("A", 90), ("L", 280)])),
-    (((-60, 1190), 0, [("L", 2220), ("A", -90), ("L", 1220)]), ((-600, 965), 0, [("L", 1492), ("A", -90), ("L", 980)])),
-]
-
-
-def slide_data():
-    return [
-        dict(title=t("Your public health Master’s <em>starts with English.</em>", "Votre Master en santé publique <em>commence par l’anglais.</em>"),
-             text=t("Master of Global Public Health, online. English preparation from January 18, 2027, then the Master from June 18, 2027.",
-                    "Master of Global Public Health, en ligne. Préparation en anglais dès le 18 janvier 2027, puis le Master dès le 18 juin 2027."),
-             data=t("Applications open", "Candidatures ouvertes"),
-             a=(register_url("mgph"), t("Apply", "Candidater")),
-             b=(url("master-global-public-health.html"), t("Discover the Master’s", "Découvrir le Master"))),
-        dict(title=t("A doctorate in <em>health sciences.</em>", "Un doctorat en <em>sciences de la santé.</em>"),
-             text=t("PhD in Health Sciences, for holders of a health science master’s, doctors (MD) and pharmacists (PharmD). Starts June 18, 2027.",
-                    "PhD in Health Sciences, pour les titulaires d’un master en santé, les médecins (MD) et les pharmaciens (PharmD). Début le 18 juin 2027."),
-             data=t("Applications open", "Candidatures ouvertes"),
-             a=(register_url("phd"), t("Apply", "Candidater")),
-             b=(url("phd-health-sciences.html"), t("Discover the PhD", "Découvrir le PhD"))),
-        dict(title=t("January: English. <em>June: your program.</em>", "Janvier : l’anglais. <em>Juin : votre programme.</em>"),
-             text=t("From January to June 2027, you prepare the academic and medical English your program is taught in.",
-                    "De janvier à juin 2027, vous préparez l’anglais académique et médical dans lequel votre programme est enseigné."),
-             data=t("January 18 → June 18, 2027", "18 janvier → 18 juin 2027"),
-             a=(register_url(), t("Apply", "Candidater")),
-             b=(url("index.html", "path"), t("See your path", "Voir le parcours"))),
-        dict(title=t("An American <em>online</em> university.", "Une université américaine <em>en ligne.</em>"),
-             text=t("Health sciences, public health and research, studied from where you are.",
-                    "Sciences de la santé, santé publique et recherche, étudiées d’où vous êtes."),
-             data="Wilmington, Delaware",
-             a=(url("about.html"), t("Discover AmeriBridge", "Découvrir AmeriBridge")),
-             b=(url("programs.html"), t("All programs", "Toutes les formations"))),
-    ]
-
-
-def hero():
-    blank = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-    media = "(max-width: 899px), (max-aspect-ratio: 1/1)"
-    out, dots = [], []
-    for k, (s, (desk, mob)) in enumerate(zip(slide_data(), HERO_ROUTES), 1):
-        def layer(cut, alt):
-            suffix = "-cut" if cut else ""
-            m = f"/assets/img/hero-{k}-m{suffix}"
-            d = f"/assets/img/hero-{k}-d{suffix}"
-            lazy = k > 1
-            attr = "data-srcset" if lazy else "srcset"
-            src = f'src="{blank}" data-src="{d}-1600.webp"' if lazy else f'src="{d}-1600.webp"'
-            priority = ' fetchpriority="high"' if k == 1 else ""
-            return (f'<picture><source media="{media}" {attr}="{m}-720.webp 720w, {m}-1080.webp 1080w" sizes="100vw">'
-                    f'<img {src} {attr}="{d}-1600.webp 1600w, {d}-2400.webp 2400w" sizes="100vw" alt="{alt}"{priority}></picture>')
-        art = (f'<div class="art">{layer(False, "")}'
-               f'{lanes((2400, 1350), desk, 8, 120, "desk", "xMaxYMax slice")}'
-               f'{lanes((1080, 1350), mob, 9, 110, "mob", "xMidYMax slice")}'
-               f'{layer(True, "")}</div>')
-        tag = "h1" if k == 1 else "h2"
-        (ha, la), (hb, lb) = s["a"], s["b"]
-        out.append(
-            f'<div class="slide{" on" if k == 1 else ""}" role="group" aria-roledescription="slide" aria-label="{k} / 4">{art}'
-            f'<div class="copy"><{tag}>{s["title"]}</{tag}><p class="lead">{s["text"]}</p><p class="data">{s["data"]}</p>'
-            f'<div class="actions"><a class="btn" href="{ha}">{la}</a><a class="btn ghost" href="{hb}">{lb}</a></div></div></div>')
-        dots.append(f'<button type="button" aria-current="{"true" if k == 1 else "false"}" '
-                    f'aria-label="{t("Show slide", "Afficher la diapositive")} {k}"><span></span></button>')
-    chevron = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="{}"/></svg>'
-    controls = (
-        f'<div class="controls">'
-        f'<button type="button" class="prev" aria-label="{t("Previous slide", "Diapositive précédente")}">{chevron.format("M10.5 1.5 4 8l6.500 6.5 1.5-1.5L7 8l5-5z")}</button>'
-        f'<div class="dots">{"".join(dots)}</div>'
-        f'<button type="button" class="next" aria-label="{t("Next slide", "Diapositive suivante")}">{chevron.format("M5.500 1.500 12 8l-6.500 6.500L4 13l5-5-5-5z")}</button>'
-        f'<button type="button" class="play" data-pause="{t("Pause slideshow", "Mettre en pause")}" data-play="{t("Play slideshow", "Reprendre le défilement")}" aria-label="{t("Pause slideshow", "Mettre en pause")}">'
-        f'<svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>'
-        f'<svg class="i-play" viewBox="0 0 16 16" aria-hidden="true" style="display:none"><path d="M4 2l10 6-10 6z"/></svg></button></div>')
-    return (f'<section class="hero" aria-roledescription="carousel" aria-label="{t("AmeriBridge highlights", "À la une")}">'
-            f'<div class="slides">{"".join(out)}</div>{controls}</section>')
+def home_hero():
+    """Le même premier écran que la page Admissions 2027 : visage dégagé, titre dessous, peu de texte."""
+    programs = (("mgph", "Master of Global Public Health", t("", "Santé publique mondiale")),
+                ("phd", "PhD in Health Sciences", t("", "Doctorat en sciences de la santé")))
+    picks = ""
+    for code, name, meaning in programs:
+        small = f"<small>{meaning}</small>" if meaning else ""
+        picks += f'<li><a href="{register_url(code)}"><span>{name}{small}</span><i aria-hidden="true"></i></a></li>'
+    title = t("Study at a U.S. university. <em>From your own country.</em>",
+              "Étudiez dans une université américaine. <em>Depuis votre pays.</em>")
+    return f'''<section class="lp-hero is-all home-hero">
+{hero_art(None)}
+<div class="lp-hero-copy">
+<h1>{title}</h1>
+<ul class="lp-picks" aria-label="{t("Programs open for applications", "Programmes ouverts à la candidature")}">{picks}</ul>
+<div class="lp-actions"><a class="btn lp-main" href="{register_url()}">{t("Start your application", "Commencer ma candidature")}</a>
+<a class="btn ghost lp-ask" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}</a></div>
+</div>
+</section>'''
 
 
 def steps():
@@ -121,7 +64,7 @@ def steps_section(anchor="steps"):
 
 
 def faq_items():
-    return [
+    items = [
         (t("Which programs can I apply to?", "À quels programmes puis-je candidater ?"),
          t("The Master of Global Public Health and the PhD in Health Sciences. Applications are open for both.",
            "Au Master of Global Public Health et au PhD in Health Sciences. Les candidatures sont ouvertes pour les deux.")),
@@ -147,6 +90,8 @@ def faq_items():
          t("No. Your application is evaluated by the Admissions Committee first. Admission is confirmed by an official letter.",
            "Non. Votre dossier est d’abord évalué par le comité d’admission. L’admission est confirmée par une lettre officielle.")),
     ]
+    items.insert(1, registration_faq())
+    return items
 
 
 def faq_section(title=None):
@@ -225,21 +170,8 @@ def prep_facts():
 
 
 def home():
-    learner = layered("learner", t("A smiling learner holding a phone and notebooks", "Une apprenante souriante avec son téléphone et ses cahiers"),
-                      ((-60, 700), 0, [("L", 900), ("A", -90), ("L", 760)]))
-    film_cta = (f'<a class="btn" href="{register_url()}">{t("Apply now", "Candidater")}</a>'
-                f'<p class="data">{t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables")}</p>')
-    body = hero() + film(film_cta, "film-home") + offers_section() + about_section() + path_section() + f'''
-<section class="sec mist" id="english"><div class="wrap split">
-<div class="reveal"><h2>{t("English, <em>the first step.</em>", "L’anglais, <em>la première étape.</em>")}</h2>
-<p class="lead">{t("Your program is taught in English. The preparation gives you the language of your studies before your program begins.", "Votre programme est enseigné en anglais. La préparation vous donne la langue de vos études avant le début de votre programme.")}</p>
-{prep_facts()}
-<div class="actions"><a class="btn dark" href="{url("english-program.html")}">{t("See the preparation", "Voir la préparation")}</a><a class="btn" href="{register_url()}">{t("Apply", "Candidater")}</a></div></div>
-{learner}
-</div></section>
-
-{steps_section()}
-
+    film_cta = f'<a class="btn" href="{register_url()}">{t("Apply now", "Candidater")}</a>'
+    body = home_hero() + journey(None, "path") + film(film_cta, "film-home") + offers_section() + about_section() + f'''
 <section class="band">{img("bridge", (800, 1600, 2400), "100vw", t("A long bridge crossing deep blue water, seen from above", "Un long pont franchissant une eau bleu profond, vu du ciel"))}
 <div class="wrap"><h2>{t("One bridge between <em>where you are</em> and where you want to go.", "Un pont entre <em>là où vous êtes</em> et là où vous voulez aller.")}</h2></div></section>
 
@@ -257,8 +189,9 @@ def home():
                 t("Apply to the Master of Global Public Health or the PhD in Health Sciences, online. Your path begins with English preparation on January 18, 2027.",
                   "Candidatez au Master of Global Public Health ou au PhD in Health Sciences, en ligne. Votre parcours commence par une préparation en anglais le 18 janvier 2027."),
                 body, "home",
-                '\n<link rel="preload" as="image" imagesrcset="/assets/img/hero-1-d-1600.webp 1600w, /assets/img/hero-1-d-2400.webp 2400w" imagesizes="100vw" media="(min-width: 900px) and (min-aspect-ratio: 1/1)" fetchpriority="high">'
-                '\n<link rel="preload" as="image" imagesrcset="/assets/img/hero-1-m-720.webp 720w, /assets/img/hero-1-m-1080.webp 1080w" imagesizes="100vw" media="(max-width: 899px), (max-aspect-ratio: 1/1)" fetchpriority="high">')
+                '\n<link rel="preload" as="image" imagesrcset="/assets/img/lp-femme-640.webp 640w, /assets/img/lp-femme-1080.webp 1080w" imagesizes="100vw" media="(max-width: 899px)" fetchpriority="high">'
+                '\n<link rel="preload" as="image" imagesrcset="/assets/img/lp-duo-1280.webp 1280w, /assets/img/lp-duo-2200.webp 2200w" imagesizes="100vw" media="(min-width: 900px)" fetchpriority="high">',
+                styles='\n<link rel="stylesheet" href="/assets/css/lp.css">')
 
 
 # ---------------------------------------------------------------- candidature

@@ -27,9 +27,7 @@ VARIANTS = {None: "", "mgph": "master", "phd": "phd"}
 PIXEL_ID = os.environ.get("AB_PIXEL_ID", "1677582444058749")  # « AmeriBridge - site web »
 GA4_ID = os.environ.get("AB_GA4_ID", "")
 
-# Numéro d'enregistrement dans le Delaware et registre officiel.
-DE_FILE_NUMBER = "10590745"
-DE_REGISTRY = "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx"
+from kit import DE_FILE_NUMBER, registration_faq
 
 
 def path(sub="", query=""):
@@ -321,7 +319,7 @@ def program_cards(program):
 
 
 # ------------------------------------------------------------------ 05 parcours
-def journey(program):
+def journey(program, anchor="journey"):
     which = {"mgph": "Master of Global Public Health", "phd": "PhD in Health Sciences",
              None: t("Master’s or PhD", "Master ou PhD")}[program]
     steps = [
@@ -334,7 +332,7 @@ def journey(program):
          t(f"{which}, once admission is granted.", f"{which}, une fois l’admission accordée.")),
     ]
     items = "".join(f'<li><p class="when">{w}</p><h3>{h}</h3><p>{p}</p></li>' for w, h, p in steps)
-    return f'''<section class="lp-journey mist on-light" id="journey"><div class="wrap">
+    return f'''<section class="lp-journey mist on-light" id="{anchor}"><div class="wrap">
 <div class="lp-head reveal"><p class="lp-tag">{t("For health professionals", "Pour les soignants et les professionnels de santé")}</p>
 <h2>{t("Your path, <em>step by step.</em>", "Votre parcours, <em>étape par étape.</em>")}</h2></div>
 <ol class="lp-road" data-road>{items}</ol>
@@ -563,10 +561,7 @@ def questions(program):
                      t("USD 20, by card in US dollars on Stripe, when applications open. It is non-refundable and does not guarantee admission. Tuition and fees follow the published refund schedule.",
                        "20 $ US, par carte, en dollars américains, sur Stripe, à l’ouverture. Ils ne sont pas remboursables et ne garantissent pas l’admission. La scolarité suit le barème de remboursement publié."))
         items.pop()
-    registry = f'<a href="{DE_REGISTRY}" target="_blank" rel="noopener">{t("Delaware’s official registry", "le registre officiel du Delaware")}</a>'
-    items.insert(1, (t("Is AmeriBridge officially registered?", "AmeriBridge est-elle officiellement enregistrée ?"),
-                     t(f"Yes. AmeriBridge University Inc has been registered with the Delaware Secretary of State since April 20, 2026, file number {DE_FILE_NUMBER}. You can check it on {registry}. This registration confirms that the organization exists; it is not an accreditation.",
-                       f"Oui. AmeriBridge University Inc est enregistrée auprès du Secrétaire d’État du Delaware depuis le 20 avril 2026, sous le numéro {DE_FILE_NUMBER}. Vous pouvez le vérifier sur {registry}. Cet enregistrement confirme que l’organisme existe ; ce n’est pas une accréditation.")))
+    items.insert(1, registration_faq())
     out = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items)
     return f'''<section class="lp-faq" id="faq"><div class="wrap lp-faq-grid">
 <div class="reveal"><h2>{t("Straight <em>answers.</em>", "Des réponses <em>nettes.</em>")}</h2>

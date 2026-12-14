@@ -828,15 +828,14 @@ html:not(.js) .mega-btn{display:none}
 .film-sound::before{content:"";position:absolute;inset:7px;background:var(--navy);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='m16 9 6 6m0-6-6 6' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='m16 9 6 6m0-6-6 6' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .film-sound::after{content:"";position:absolute;inset:-7px}
 .film-sound[hidden]{display:none}
-.film-play{position:absolute;left:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:0 24px 0 8px;border:0;border-radius:999px;background:var(--gold);color:var(--navy);font:700 1.05rem/1 var(--sans);cursor:pointer;box-shadow:0 14px 34px rgba(0,10,25,.4);transition:transform var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+.film-play{position:absolute;left:clamp(10px,2vw,20px);bottom:clamp(10px,2vw,20px);display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 4px;border:0;border-radius:999px;background:var(--gold);color:var(--navy);font:700 .8rem/1 var(--sans);cursor:pointer;box-shadow:0 4px 12px rgba(0,10,25,.35);transition:transform var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+.film-play::after{content:"";position:absolute;inset:-5px}
 .film-play:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 18px 40px rgba(0,10,25,.45)}
 .film-play:active{transform:scale(.98)}
 .film-play:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.film-play-icon{flex:none;position:relative;width:42px;height:42px;border-radius:50%;background:var(--navy)}
-.film-play-icon::after{content:"";position:absolute;left:16px;top:12px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--gold)}
-.film-play-icon::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--navy);animation:film-ring 2.4s var(--ease) infinite}
-.film-play-time{font-family:var(--mono);font-weight:400;font-size:.86rem;opacity:.8}
-@keyframes film-ring{0%{transform:scale(.85);opacity:.7}70%,100%{transform:scale(1.35);opacity:0}}
+.film-play-icon{flex:none;position:relative;width:26px;height:26px;border-radius:50%;background:var(--navy)}
+.film-play-icon::after{content:"";position:absolute;left:10px;top:8px;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent var(--gold)}
+.film-play-time{font-family:var(--mono);font-weight:400;font-size:.72rem;opacity:.8}
 .film-chapters{display:flex;gap:6px;list-style:none;margin:var(--s2) 0 0;padding:0 0 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
 .film-chapters::-webkit-scrollbar{display:none}
 .film-chapters li{flex:1 0 auto;scroll-snap-align:start}
@@ -854,7 +853,7 @@ html:not(.js) .film-chapters{display:none}
 .film-transcript{margin-top:var(--s4);border-top:1px solid var(--line);max-width:880px}
 .film-transcript summary{display:flex;align-items:center;min-height:48px;font-weight:700;cursor:pointer}
 .film-transcript p{margin:0 0 12px;line-height:1.45;color:var(--slate);max-width:70ch}
-@media (max-width:480px){.film-play{min-height:48px;font-size:.96rem;gap:10px}.film-play-icon{width:36px;height:36px}.film-play-icon::after{left:14px;top:10px;border-width:8px 0 8px 13px}.film-play-time{display:none}
+@media (max-width:480px){.film-play-time{display:none}
 }
 @media (min-width:700px){.film-cta{flex-direction:row;align-items:center;gap:var(--s3)}.film-cta .btn{flex:none;min-width:280px}.film-cta p{text-align:left}}
 @media (min-width:1100px){
@@ -882,4 +881,3 @@ html:not(.js) .film-chapters{display:none}
   .js .film-chapters li{transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(.8s + var(--i,0) * 70ms)}
   .js .film-stage.reveal:not(.in)~.film-chapters li{opacity:0;transform:translateY(10px)}
 }
-@media (prefers-reduced-motion:reduce){.film-play-icon::before{animation:none;opacity:0}}

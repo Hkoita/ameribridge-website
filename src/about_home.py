@@ -10,7 +10,7 @@ Les contours sont simplifiés à la main (projection équirectangulaire) : une �
 """
 import math
 
-from kit import t, url, img
+from kit import t, url, img, DE_FILE_NUMBER
 
 W, H = 1660, 900
 
@@ -126,6 +126,7 @@ def about_section():
     line2 = t("A global vision.", "Une vision internationale.")
     facts = [
         (t("Based in", "Siège"), t("Wilmington, Delaware, U.S.", "Wilmington, Delaware, États-Unis")),
+        (t("Registration", "Registre"), t(f"State of Delaware, file no. {DE_FILE_NUMBER}", f"État du Delaware, n° {DE_FILE_NUMBER}")),
         (t("Programs", "Diplômes"), t("Certificates · Master’s · Doctorate", "Certificats · Master · Doctorat")),
         (t("Fields", "Domaines"), t("Public health · Health sciences · Research", "Santé publique · Sciences de la santé · Recherche")),
         (t("Format", "Format"), t("Online, from where you are", "En ligne, depuis chez vous")),
