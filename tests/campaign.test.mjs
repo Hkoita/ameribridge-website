@@ -160,17 +160,10 @@ const prospect = (over = {}) => {
   return post(f, {}, "lead");
 };
 
-test("prospect : seulement avec l'accord, envoyé à l'équipe uniquement", async () => {
+test("prospect : l'ancienne demande « recontactez-moi » est refusée, aucun e-mail", async () => {
   const w = world();
-  const res = await make(w).lead(prospect());
-  assert.equal(res.status, 200);
-  assert.equal(w.mails().length, 1);
-  assert.deepEqual(w.mails()[0].to, ["team@example.test"]);
-  assert.match(w.mails()[0].subject, /Prospect/);
-  assert.doesNotMatch(w.mails()[0].text, /Motivation/);
-  for (const over of [{ follow_up: null }, { _gotcha: "bot" }]) assert.equal((await make(w).lead(prospect(over))).status, 400);
-  assert.equal((await make(w).lead(prospect({ email: "x" }))).status, 422);
-  assert.equal(w.mails().length, 1);
+  for (const over of [{}, { follow_up: null }, { _gotcha: "bot" }]) assert.equal((await make(w).lead(prospect(over))).status, 400);
+  assert.equal(w.mails().length, 0);
 });
 
 // ---------------------------------------------------------------- webhook

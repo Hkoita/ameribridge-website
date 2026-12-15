@@ -161,27 +161,6 @@ export function paymentFailed({ ref, name, language, url }) {
   });
 }
 
-/** Pour l'équipe : une personne a commencé et accepté d'être recontactée. */
-export function leadNotice(d) {
-  const text = [
-    "Someone started an application and agreed to be contacted by e-mail or WhatsApp if they do not finish.",
-    "Check first that no application with this e-mail has arrived since.",
-    "",
-    `Program: ${programName(d.program)}`,
-    `Name: ${d.full_name}`,
-    `E-mail: ${d.email}`,
-    `WhatsApp / phone: ${d.phone}`,
-    `Country of residence: ${d.country}`,
-    `Language: ${d.language}`,
-    `Came from: ${d.source || "-"}`,
-  ].join("\n");
-  return {
-    subject: `Prospect (not yet applied), ${programName(d.program)}: ${d.full_name}`,
-    text,
-    html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
-  };
-}
-
 // ---------------------------------------------------------------- mode « Intérêt »
 /** Pour l'équipe : une personne demande à être informée de l'ouverture des candidatures. */
 export function interestNotice(d) {

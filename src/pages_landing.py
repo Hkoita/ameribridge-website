@@ -735,8 +735,6 @@ def funnel():
         field("email", t("E-mail address", "Adresse e-mail"), "email", extra='autocomplete="email" inputmode="email" autocapitalize="off"', hint=either(t("Your confirmation is sent here.", "Votre confirmation arrive ici."), t("Our team uses it to contact you.", "Notre équipe s’en sert pour vous contacter."))),
         field("phone", t("WhatsApp number", "Numéro WhatsApp"), "tel", extra='autocomplete="tel" inputmode="tel"', hint=t("Start with your country code: +221…", "Commencez par l’indicatif : +221…")),
         field("country", t("Country of residence", "Pays de résidence"), extra='autocomplete="country-name"', full=True),
-        f'<div class="consent-wrap full lp-follow" data-when="open"><label class="consent"><input type="checkbox" id="follow_up" name="follow_up">'
-        f'<span>{t("Optional: if I do not finish, AmeriBridge may contact me by e-mail or WhatsApp to help me complete my application.", "Facultatif : si je ne termine pas, AmeriBridge peut me contacter par e-mail ou WhatsApp pour m’aider à finir ma candidature.")}</span></label></div>',
     ]))
     three = step(3, t("Your background", "Votre parcours"), "".join([
         field("highest_degree", t("Your highest degree", "Votre diplôme le plus élevé"), "select", options=degrees, full=True),

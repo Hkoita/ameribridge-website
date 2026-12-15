@@ -3,13 +3,12 @@
 //   POST /api/apply           reçoit le dossier, ouvre la page de paiement Stripe, envoie les documents à l'équipe
 //   POST /api/stripe-webhook  Stripe confirme le paiement : message automatique au candidat et à l'équipe
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
-//   POST /api/lead            personne qui a commencé et accepté d'être recontactée,
-//                             ou qui demande à être informée de l'ouverture (mode « interest »)
+//   POST /api/lead            personne qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS,
   redact, createCheckoutSession, findPaidApplication, retrieveSession, sendConversion, verifyStripeSignature, sendMail,
 } from "./shared.js";
-import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, leadNotice, interestNotice, interestConfirmation } from "./mails.js";
+import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
 import { MODE } from "./campaign.js";
 
 const wantsPage = (request) => (request.headers.get("accept") || "").includes("text/html");
@@ -207,19 +206,8 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     }
     if (form.get("_gotcha")) return json(400, { error: "invalid" });
     if (form.get("interest") === "on") return interest(request, cfg, form);
-    if (form.get("follow_up") !== "on") return json(400, { error: "invalid" });
-    const { errors, data } = validate(form);
-    if (["full_name", "email", "phone", "country", "program"].some((k) => errors[k])) return json(422, { error: "invalid_fields" });
-    try {
-      const mail = leadNotice(data);
-      const day = new Date(now()).toISOString().slice(0, 10);
-      await sendMail({ cfg, fetchImpl, key: `lead-${dedupeKey(data.email, data.program)}-${day}-${sha256(mail.text).slice(0, 8)}`,
-        to: cfg.admissionsEmail, replyTo: data.email, ...mail });
-    } catch (err) {
-      console.error("lead: e-mail", redact(err.message));
-      return json(502, { error: "mail" });
-    }
-    return json(200, { ok: true });
+    // Plus de message « j'ai commencé, recontactez-moi » : seul le mode « Intérêt » est accepté ici.
+    return json(400, { error: "invalid" });
   }
 
   const back = (cfg, language, anchor) =>

@@ -339,7 +339,7 @@
       if (box.textContent.trim() && box.classList.contains("bad")) box.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }).observe(box, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] }));
     const DRAFT = "ab-draft", PENDING = "ab-pending";
-    const SAVED = ["program", "full_name", "email", "phone", "country", "follow_up", "highest_degree", "profession", "english_level", "motivation", "research_summary", "marketing_consent"];
+    const SAVED = ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "marketing_consent"];
     const LABELS = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification")];
     /* closed : paiement en ligne pas encore réglé, on ne demande ni pièces ni paiement. */
     let current = 1, closed = false;
@@ -497,21 +497,6 @@
       });
     };
 
-    /* Prospect : seulement si la case « me recontacter » est cochée, et une seule fois. */
-    let leadSent = "";
-    const lead = () => {
-      if (closed || !form.elements.follow_up.checked) return;
-      const key = form.elements.email.value.trim().toLowerCase() + "|" + program();
-      if (key === leadSent) return;
-      leadSent = key;
-      const body = new FormData();
-      ["full_name", "email", "phone", "country", "program", "language", "source", "_gotcha"].forEach((n) => body.set(n, form.elements[n]?.value || ""));
-      body.set("follow_up", "on");
-      fetch("/api/lead", { method: "POST", body, headers: { Accept: "application/json" } })
-        .then((r) => { if (r.ok) send("lead", { program: program() }); })
-        .catch(() => { leadSent = ""; });
-    };
-
     const go = (n, quiet) => {
       current = Math.max(1, Math.min(5, n));
       if (closed && current === 4) current = 5;
@@ -537,7 +522,6 @@
     const advance = () => {
       if (!stepOk(current)) return;
       if (current === 1) send("program_selected", { program: program() });
-      if (current === 2) lead();
       const to = closed && current === 3 ? 5 : current + 1;
       history.pushState({ step: to }, "");
       go(to);
