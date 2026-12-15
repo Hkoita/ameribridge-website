@@ -356,7 +356,7 @@ PHD = dict(
     photo="d-phd", alt="A person working on a laptop beside a tall window",
     hook="Become an independent researcher and leader in health.",
     overview="A post-master’s doctorate built on coursework and research, training independent researchers and leaders to generate new knowledge, address complex health problems and promote evidence-based practice and innovation.",
-    facts=[("Degree", "Doctorate (PhD)"), ("Duration", "Three years minimum"), ("Entry", "Master’s in a health science field, MD or PharmD"), ("Path", "English preparation from January 18, 2027"), ("Program starts", "June 18, 2027")],
+    facts=[("Degree", "Doctorate (PhD)"), ("Duration", "Three years minimum"), ("Entry", "Master’s in a health science field"), ("Path", "English preparation from January 18, 2027"), ("Program starts", "June 18, 2027")],
     fields=["Public health", "Biomedical science", "Clinical research", "Health policy"],
     outcomes=["Master research design, statistics, data interpretation and methodology.",
               "Produce original research culminating in a dissertation.",

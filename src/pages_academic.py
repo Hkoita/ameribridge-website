@@ -190,7 +190,7 @@ def program_page(slug):
 
     # Admission, et débouchés quand les documents en parlent
     if category == "doctoral":
-        entry = ('<p class="lead">A master’s degree in a relevant health science field, a Doctor of Medicine (MD) or a Doctor of Pharmacy (PharmD) is required.</p>'
+        entry = ('<p class="lead">A master’s degree in a relevant health science field is required.</p>'
                  f'<p>The application also includes a research proposal. <a href="/admissions.html#requirements">Full PhD prerequisites</a></p>')
     else:
         entry = marks(ADMISSION_LIST) + '<p><a href="/admissions.html#requirements">All admission requirements</a></p>'

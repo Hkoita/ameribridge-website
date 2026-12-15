@@ -279,7 +279,7 @@ def program_cards(program):
             photo=("microscope", (800, 1600), t("A researcher looking into a microscope", "Une chercheuse penchée sur un microscope")),
             facts=[(t("Degree", "Diplôme"), t("Doctorate by coursework and research", "Doctorat : cours et recherche")),
                    (t("Duration", "Durée"), t("Three years minimum", "Trois ans minimum")),
-                   (t("Entry", "Accès"), t("Master’s in a health field, MD or PharmD, and a research project", "Master en santé, MD ou PharmD, et un projet de recherche")),
+                   (t("Entry", "Accès"), t("Master’s in a health field and a research project", "Master en santé et un projet de recherche")),
                    (t("Tuition", "Scolarité"), t(f"USD {per_credit} per credit hour", f"{per_credit} $ US par crédit")),
                    (t("Starts", "Rentrée"), t("June 18, 2027, after English preparation from January 18", "18 juin 2027, après la préparation en anglais dès le 18 janvier"))],
             more_title=t("What the doctorate asks of you", "Ce que le doctorat exige"),
@@ -351,7 +351,7 @@ def requirements(program):
               t("CV, motivation letter, two recommendation letters, ID or passport, financial declaration", "CV, lettre de motivation, deux lettres de recommandation, pièce d’identité ou passeport, déclaration financière"),
               t("An online interview with the Admissions Committee", "Un entretien en ligne avec le comité d’admission")]
     own = {"mgph": [t("A previous degree certificate and official transcripts", "Un diplôme antérieur et vos relevés officiels")],
-           "phd": [t("A master’s degree in a health field, an MD or a PharmD", "Un master dans un domaine de la santé, un MD ou un PharmD"),
+           "phd": [t("A master’s degree in a health field", "Un master dans un domaine de la santé"),
                    t("A research project proposal approved by a doctoral supervisor", "Un projet de recherche approuvé par un directeur de thèse")]}
     names = {"mgph": t("Master’s", "Master"), "phd": "PhD"}
     active = program or "mgph"
@@ -629,8 +629,8 @@ def landing(program=None):
                 "Candidatez en ligne à une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Frais : 20 $ US."),
         "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Apply now: USD 20 application fee.",
                   "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Candidatez : 20 $ US de frais."),
-        "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s, MD or PharmD required. Apply now.",
-                 "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master, MD ou PharmD requis."),
+        "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s required. Apply now.",
+                 "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master requis."),
     }
     if INTEREST:
         titles |= {
@@ -642,8 +642,8 @@ def landing(program=None):
                     "Étudiez dans une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Soyez informé de l’ouverture : c’est gratuit."),
             "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Get notified when applications open: it is free.",
                       "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Soyez informé de l’ouverture : c’est gratuit."),
-            "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s, MD or PharmD required. Get notified when applications open.",
-                     "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master, MD ou PharmD requis. Soyez informé de l’ouverture."),
+            "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s required. Get notified when applications open.",
+                     "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master requis. Soyez informé de l’ouverture."),
         }
     share = "lp-share-phd.jpg" if program == "phd" else "lp-share.jpg"
     first = "lp-chercheur" if program == "phd" else "lp-duo"
@@ -738,7 +738,7 @@ def funnel():
     ]))
     three = step(3, t("Your background", "Votre parcours"), "".join([
         field("highest_degree", t("Your highest degree", "Votre diplôme le plus élevé"), "select", options=degrees, full=True),
-        f'<p class="full lp-hint" data-phd-hint hidden role="status">{t("The PhD normally requires a master’s in a health field, an MD or a PharmD. Exceptional applicants may be accepted provisionally. You can ask admissions before paying.", "Le PhD demande en principe un master en santé, un MD ou un PharmD. Des profils exceptionnels peuvent être admis à titre provisoire. Vous pouvez interroger les admissions avant de payer.")}</p>',
+        f'<p class="full lp-hint" data-phd-hint hidden role="status">{t("The PhD normally requires a master’s in a health field. Exceptional applicants may be accepted provisionally. You can ask admissions before paying.", "Le PhD demande en principe un master en santé. Des profils exceptionnels peuvent être admis à titre provisoire. Vous pouvez interroger les admissions avant de payer.")}</p>',
         field("profession", t("Your profession", "Votre profession"), extra='autocomplete="organization-title"', hint=t("Nurse, pharmacist, physician, researcher…", "Infirmier, pharmacien, médecin, chercheur…")),
         field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels, hint=t("All levels can apply.", "Tous les niveaux peuvent candidater.")),
         field("motivation", t("Why this program?", "Pourquoi ce programme ?"), "textarea", full=True, maxlength=3000,

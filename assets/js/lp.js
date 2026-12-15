@@ -304,11 +304,11 @@
       const points = [];
       if (degree === "other") {
         points.push(program === "phd"
-          ? t("The PhD normally asks for a master’s in a health field, an MD or a PharmD.", "Le PhD demande en principe un master en santé, un MD ou un PharmD.")
+          ? t("The PhD normally asks for a master’s in a health field.", "Le PhD demande en principe un master en santé.")
           : t("The Master’s asks for a previous degree certificate.", "Le Master demande un diplôme antérieur."));
-      } else if (program === "phd" && !["master-health", "md"].includes(degree)) {
-        points.push(t("The PhD normally asks for a master’s in a health field, an MD or a PharmD. Exceptional applicants may be accepted provisionally.",
-          "Le PhD demande en principe un master en santé, un MD ou un PharmD. Des profils exceptionnels peuvent être admis à titre provisoire."));
+      } else if (program === "phd" && degree !== "master-health") {
+        points.push(t("The PhD normally asks for a master’s in a health field. Exceptional applicants may be accepted provisionally.",
+          "Le PhD demande en principe un master en santé. Des profils exceptionnels peuvent être admis à titre provisoire."));
       }
       if (docs === "no") points.push(t("Your transcripts are required to apply. Ask the institution where you studied.", "Vos relevés de notes sont nécessaires pour candidater. Demandez-les à votre établissement."));
       if (program === "phd" && research === "no") points.push(t("The PhD asks for a research project.", "Le PhD demande un projet de recherche."));
