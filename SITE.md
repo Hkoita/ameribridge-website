@@ -30,7 +30,7 @@ Fonctionnement :
 
 Réglages à faire dans Vercel (Project Settings, Environment Variables), jamais dans le dépôt :
 - `STRIPE_SECRET_KEY` : clé secrète Stripe (clé `sk_test_` pour un essai, `sk_live_` en production).
-- `STRIPE_WEBHOOK_SECRET` : secret de signature du point de terminaison Stripe `https://www.ameribridge-univ.org/api/stripe-webhook`, événement `checkout.session.completed`.
+- `STRIPE_WEBHOOK_SECRET` : secret de signature du point de terminaison Stripe `https://www.ameribridge-univ.org/api/stripe-webhook`. Événements écoutés : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` et `payment_intent.payment_failed` (carte ou portefeuille refusé : message d'aide immédiat avec le lien pour réessayer).
 - `RESEND_API_KEY` : clé Resend ; le domaine `ameribridge-univ.org` doit être vérifié chez Resend (enregistrements DNS).
 - `MAIL_FROM` : expéditeur, par exemple `AmeriBridge University <adresse@ameribridge-univ.org>` (domaine vérifié).
 - `ADMISSIONS_EMAIL` : adresse qui reçoit les dossiers et les documents.

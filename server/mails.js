@@ -149,15 +149,20 @@ export function paymentReminder({ ref, name, language, url }) {
   });
 }
 
-export function paymentFailed({ ref, name, language, url }) {
+/** Paiement refusé. Avec `retry`, le lien rouvre la même page de paiement (les documents sont déjà reçus). */
+export function paymentFailed({ ref, name, language, url, retry = false }) {
   const fr = language === "fr";
   return note({
     fr, ref, name, link: url,
     subject: fr ? `Le paiement n’a pas abouti (${ref})` : `The payment did not go through (${ref})`,
-    label: fr ? "Revenir à ma candidature" : "Back to my application",
-    lines: fr
-      ? ["Votre paiement des frais de candidature n’a pas abouti, et votre candidature n’est pas encore complète.", "Vérifiez que votre carte autorise les paiements internationaux en ligne, ou essayez une autre carte. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
-      : ["Your application fee payment did not go through, so your application is not complete yet.", "Check that your card allows online international payments, or try another card. If you were charged, do not pay again: write to us."],
+    label: retry ? (fr ? "Réessayer le paiement" : "Try the payment again") : (fr ? "Revenir à ma candidature" : "Back to my application"),
+    lines: retry
+      ? (fr
+        ? ["Votre paiement des frais de candidature n’a pas abouti, et votre candidature n’est pas encore complète.", "Vos documents sont bien arrivés : il ne manque que le paiement. Vérifiez que votre carte ou votre portefeuille a les fonds nécessaires et autorise les paiements internationaux en ligne, ou essayez un autre moyen de paiement.", "Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
+        : ["Your application fee payment did not go through, so your application is not complete yet.", "Your documents have arrived: only the payment is missing. Check that your card or wallet has enough funds and allows international online payments, or try another payment method.", "If you were charged, do not pay again: write to us."])
+      : (fr
+        ? ["Votre paiement des frais de candidature n’a pas abouti, et votre candidature n’est pas encore complète.", "Vérifiez que votre carte autorise les paiements internationaux en ligne, ou essayez une autre carte. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
+        : ["Your application fee payment did not go through, so your application is not complete yet.", "Check that your card allows online international payments, or try another card. If you were charged, do not pay again: write to us."]),
   });
 }
 

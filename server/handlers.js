@@ -1,12 +1,13 @@
 // Candidature en ligne : réception du dossier (formulaire + documents) puis confirmation du paiement.
 //
 //   POST /api/apply           reçoit le dossier, ouvre la page de paiement Stripe, envoie les documents à l'équipe
-//   POST /api/stripe-webhook  Stripe confirme le paiement : message automatique au candidat et à l'équipe
+//   POST /api/stripe-webhook  Stripe confirme le paiement : message automatique au candidat et à l'équipe ;
+//                             paiement refusé (payment_intent.payment_failed) : message d'aide avec le lien pour réessayer
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
 //   POST /api/lead            personne qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS,
-  redact, createCheckoutSession, findPaidApplication, retrieveSession, sendConversion, verifyStripeSignature, sendMail,
+  redact, createCheckoutSession, findPaidApplication, retrieveSession, sessionForIntent, sendConversion, verifyStripeSignature, sendMail,
 } from "./shared.js";
 import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
 import { MODE } from "./campaign.js";
@@ -104,6 +105,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       return json(400, { error: "signature" });
     }
     const event = JSON.parse(raw);
+    if (event.type === "payment_intent.payment_failed") return declined(cfg, event.data?.object);
     const paid = ["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type);
     let session = event.data?.object;
     if (["checkout.session.expired", "checkout.session.async_payment_failed"].includes(event.type)) {
@@ -137,6 +139,38 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       await sendConversion({ cfg, fetchImpl, session, email, time: Math.floor(now() / 1000) });
     } catch (err) {
       console.error("webhook: mesure", ref, redact(err.message)); // jamais bloquant
+    }
+    return json(200, { ok: true });
+  }
+
+  /** Carte ou portefeuille refusé : la page de paiement reste ouverte, donc un message d'aide part tout de suite,
+      avec le lien pour réessayer. Un seul message par candidature (même clé d'envoi), même après deux refus de suite. */
+  async function declined(cfg, intent) {
+    const meta = intent?.metadata || {};
+    // Seuls les paiements de la campagne portent une empreinte (dedupe) : les autres paiements du compte ne nous concernent pas.
+    if (!intent?.id || !meta.ref || !meta.dedupe || !cfg.stripeKey) return json(200, { ignored: true });
+    let session;
+    try {
+      session = await sessionForIntent({ cfg, fetchImpl, id: intent.id });
+    } catch (err) {
+      console.error("webhook: session du paiement refusé", meta.ref, redact(err.message));
+      return json(500, { error: "stripe" }); // Stripe réessaie plus tard
+    }
+    const sm = session?.metadata || {};
+    if (!session || session.status !== "open" || session.payment_status === "paid"
+      || sm.kind !== "application" || sm.flow !== "2027" || sm.ref !== meta.ref) {
+      return json(200, { ignored: true });
+    }
+    const email = intent.receipt_email || session.customer_details?.email || session.customer_email || sm.email;
+    if (!email || await findPaidApplication({ cfg, fetchImpl, dedupe: meta.dedupe })) return json(200, { ignored: true });
+    const page = `${campaignUrl(cfg, sm.language, "apply")}?program=${sm.program}`;
+    const mail = paymentFailed({ ref: sm.ref, name: sm.full_name, language: sm.language, url: session.url || page, retry: true });
+    try {
+      await sendMail({ cfg, fetchImpl, key: `failed-${sm.ref}`, to: email, replyTo: cfg.admissionsEmail, ...mail });
+    } catch (err) {
+      if (err.message === "resend 409") return json(200, { ignored: true, already: true }); // déjà envoyé
+      console.error("webhook: refus de paiement", sm.ref, redact(err.message));
+      return json(500, { error: "mail" });
     }
     return json(200, { ok: true });
   }

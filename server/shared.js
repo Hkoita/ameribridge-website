@@ -235,6 +235,17 @@ export async function retrieveSession({ cfg, fetchImpl, id }) {
   return res.json();
 }
 
+/** La session de paiement qui porte un paiement (PaymentIntent) donné.
+    Après un refus de carte, la page de paiement reste ouverte : son lien permet de réessayer. */
+export async function sessionForIntent({ cfg, fetchImpl, id }) {
+  const res = await fetchImpl(`https://api.stripe.com/v1/checkout/sessions?payment_intent=${encodeURIComponent(id)}&limit=1`, {
+    method: "GET", headers: { authorization: `Bearer ${cfg.stripeKey}` },
+  });
+  if (!res.ok) throw new Error(`stripe ${res.status}`);
+  const body = await res.json();
+  return Array.isArray(body.data) ? body.data[0] || null : null;
+}
+
 // ---------------------------------------------------------------- Meta (API de conversions)
 /** Confirme le paiement des frais côté serveur. Envoyé seulement avec l'accord du candidat.
     Jamais de document, de carte, de nom, de diplôme ni de profession : l'adresse e-mail est hachée. */

@@ -11,10 +11,13 @@ const ENV = {
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 1, 2, 3]);
 const NOW = 1_800_000_000_000;
 
-function world({ paidBefore = false, searchStatus = 200, session = null, mailStatus = () => 200, metaStatus = 200 } = {}) {
+const OPEN_SESSION = () => ({ id: "cs_test_abc123", url: "https://checkout.stripe.test/pay/cs_test_abc123", status: "open", payment_status: "unpaid", metadata: META });
+
+function world({ paidBefore = false, searchStatus = 200, session = null, mailStatus = () => 200, metaStatus = 200, intentSession = OPEN_SESSION(), listStatus = 200 } = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
+    if (url.includes("/checkout/sessions?payment_intent=")) return new Response(JSON.stringify({ data: intentSession ? [intentSession] : [] }), { status: listStatus });
     if (url.includes("/payment_intents/search")) return new Response(JSON.stringify({ data: paidBefore ? [{ id: "pi_1" }] : [] }), { status: searchStatus });
     if (url.includes("/checkout/sessions/")) return session ? new Response(JSON.stringify(session), { status: 200 }) : new Response("{}", { status: 404 });
     if (url.includes("stripe.com")) return new Response(JSON.stringify({ id: "cs_test_abc123", url: "https://checkout.stripe.test/pay/cs_test_abc123" }), { status: 200 });
@@ -204,6 +207,68 @@ test("paiement échoué : message d'aide qui interdit de payer deux fois", async
   assert.equal(w.mails()[0].key, "failed-AB-ABCDEFGH");
   assert.match(w.mails()[0].text, /do not pay again/);
   assert.match(w.mails()[0].text, /admissions-2027\/apply\?program=mgph/);
+});
+
+// Carte ou portefeuille refusé : Stripe garde la page ouverte et envoie payment_intent.payment_failed.
+const declinedEvent = (object = {}) => {
+  const raw = JSON.stringify({ id: "evt_2", type: "payment_intent.payment_failed", livemode: true, data: { object: {
+    id: "pi_test_1", receipt_email: "awa@example.com", metadata: { ref: "AB-ABCDEFGH", dedupe: "a".repeat(32) }, ...object } } });
+  return new Request("https://site.test/api/stripe-webhook", { method: "POST", body: raw, headers: { "stripe-signature": sign(raw) } });
+};
+
+test("carte refusée : message d'aide tout de suite, avec le lien de la même page de paiement", async () => {
+  const w = world();
+  const res = await make(w).webhook(declinedEvent());
+  assert.equal(res.status, 200);
+  assert.equal(w.mails().length, 1);
+  const [mail] = w.mails();
+  assert.equal(mail.key, "failed-AB-ABCDEFGH");
+  assert.deepEqual(mail.to, ["awa@example.com"]);
+  assert.match(mail.subject, /did not go through/);
+  assert.ok(mail.text.includes("https://checkout.stripe.test/pay/cs_test_abc123"), "le lien rouvre la même page de paiement");
+  assert.match(mail.text, /Try the payment again/);
+  assert.match(mail.text, /documents have arrived/);
+  assert.match(mail.text, /do not pay again/);
+  assert.equal(mail.attachments, undefined);
+});
+
+test("carte refusée : en français, message en français", async () => {
+  const w = world({ intentSession: { ...OPEN_SESSION(), metadata: { ...META, language: "fr" } } });
+  await make(w).webhook(declinedEvent());
+  assert.match(w.mails()[0].subject, /Le paiement n’a pas abouti/);
+  assert.match(w.mails()[0].text, /Réessayer le paiement/);
+});
+
+test("carte refusée : rien si déjà payé, page fermée, session inconnue ou paiement étranger à la campagne", async () => {
+  const cases = [
+    [world({ paidBefore: true }), {}],
+    [world({ intentSession: { ...OPEN_SESSION(), status: "expired" } }), {}],
+    [world({ intentSession: { ...OPEN_SESSION(), status: "complete", payment_status: "paid" } }), {}],
+    [world({ intentSession: null }), {}],
+    [world({ intentSession: { ...OPEN_SESSION(), metadata: {} } }), {}],
+    [world({ intentSession: { ...OPEN_SESSION(), metadata: { ...META, flow: undefined } } }), {}],
+    [world(), { metadata: { ref: "AB-ABCDEFGH" } }],
+    [world(), { metadata: {} }],
+  ];
+  for (const [w, object] of cases) {
+    const res = await make(w).webhook(declinedEvent(object));
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).ignored, true);
+    assert.equal(w.mails().length, 0);
+  }
+});
+
+test("carte refusée deux fois de suite : un seul message (Resend refuse le doublon)", async () => {
+  const res = await make(world({ mailStatus: () => 409 })).webhook(declinedEvent());
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).already, true);
+});
+
+test("carte refusée : Stripe ou Resend en panne = 500, pour que Stripe réessaie", async () => {
+  const a = world({ listStatus: 500 });
+  assert.equal((await make(a).webhook(declinedEvent())).status, 500);
+  assert.equal(a.mails().length, 0);
+  assert.equal((await make(world({ mailStatus: () => 500 })).webhook(declinedEvent())).status, 500);
 });
 
 test("conversion Meta : après paiement confirmé, avec accord, e-mail haché, sans donnée sensible", async () => {
