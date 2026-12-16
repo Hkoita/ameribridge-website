@@ -2,11 +2,14 @@
   "name": "ameribridge-website",
   "private": true,
   "type": "module",
-  "description": "Site statique AmeriBridge University. Les fonctions de api/ portent la candidature en ligne (documents, paiement Stripe, e-mails).",
+  "description": "Site statique AmeriBridge University. Les fonctions de api/ portent la candidature en ligne (documents au coffre Vercel Blob, paiement Stripe, e-mails).",
   "scripts": {
     "test": "node --test tests/"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
   }
 }

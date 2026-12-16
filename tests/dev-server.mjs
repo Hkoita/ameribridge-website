@@ -57,8 +57,16 @@ const fakeFetch = async (url, init) => {
   if (url.includes("graph.facebook.com")) { console.log("meta (simulé)", init.body.replace(/"access_token":"[^"]*",/, "")); return reply({}); }
   throw new Error("appel inattendu " + url);
 };
-const handlers = createHandlers({ env: ENV, fetchImpl: fakeFetch });
-const api = { "/api/apply": nodeAdapter(handlers.apply), "/api/stripe-webhook": nodeAdapter(handlers.webhook),
+// Coffre simulé, en mémoire. /_vault-log liste les fichiers ; /_vault-down le met en panne (ou le répare).
+const stored = new Map();
+let vaultDown = false;
+const vault = {
+  uploadTarget: async (path) => ({ url: `${BASE}/_vault?path=${encodeURIComponent(path)}`, headers: { "x-content-type": "application/pdf" } }),
+  write: async (path, body) => { if (vaultDown) throw new Error("vault down"); stored.set(path, Buffer.from(body)); },
+  read: async (path) => { if (vaultDown) throw new Error("vault down"); return stored.get(path) || null; },
+};
+const handlers = createHandlers({ env: ENV, fetchImpl: fakeFetch, vault });
+const api = { "/api/upload": nodeAdapter(handlers.upload), "/api/apply": nodeAdapter(handlers.apply), "/api/stripe-webhook": nodeAdapter(handlers.webhook),
   "/api/status": nodeAdapter(handlers.status), "/api/lead": nodeAdapter(handlers.lead) };
 const notify = (type, id) => {
   const raw = JSON.stringify({ id: "evt_" + Date.now(), type, livemode: false, data: { object: asObject(id, sessions.get(id)) } });
@@ -69,6 +77,15 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
   if (api[url.pathname]) return api[url.pathname](req, res);
+  if (url.pathname === "/_vault" && req.method === "PUT") {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    if (vaultDown) { res.statusCode = 503; return res.end("{}"); }
+    stored.set(url.searchParams.get("path"), Buffer.concat(chunks));
+    return res.end("{}");
+  }
+  if (url.pathname === "/_vault-down") { vaultDown = !vaultDown; return res.end(String(vaultDown)); }
+  if (url.pathname === "/_vault-log") { res.setHeader("content-type", "application/json"); return res.end(JSON.stringify([...stored].map(([path, b]) => [path, b.length]))); }
   if (url.pathname === "/_mail-log") { res.setHeader("content-type", "application/json"); return res.end(JSON.stringify(mails)); }
   const sid = url.searchParams.get("s");
   const session = sessions.get(sid);

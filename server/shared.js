@@ -1,5 +1,5 @@
 // Briques communes de la candidature en ligne : réglages, contrôles, appels Stripe et Resend.
-// Aucune dépendance : fetch et node:crypto suffisent.
+// Stripe et Resend sont appelés avec fetch ; seule dépendance du site : le coffre (vault.js).
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const FEE_CENTS = 2000; // 20 $ US, frais de candidature non remboursables
@@ -182,6 +182,8 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
     ["metadata[profession]", data.profession],
     ["metadata[english_level]", data.english_level],
     ["metadata[source]", data.source],
+    // Dossier du coffre où le webhook retrouvera les documents.
+    ...(data.vault ? [["metadata[vault]", data.vault]] : []),
   ];
   if (campaign) {
     pairs.push(

@@ -258,10 +258,10 @@
       sending: "Sending…", fail: "Your request was not sent. Check your connection and try again, or write to us on WhatsApp.",
       agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.", choose: "Choose a program.",
       tooShort: "Write at least one short sentence (20 characters).",
-      badType: "Use a PDF or a photo (JPG, PNG).", tooBig: "This PDF is over 4 MB. Take photos of its pages instead: we turn them into one light PDF.",
+      badType: "Use a PDF or a photo (JPG, PNG).", tooBig: "This PDF is over {max} MB. Take photos of its pages instead: we turn them into one light PDF.",
       totalBig: "Your documents together are over 4 MB. Replace the largest PDF with photos of its pages: we make them lighter.",
       unreadable: "This photo could not be read. Try a JPG or PNG photo, or a PDF.", mix: "Choose one PDF, or one or several photos, not both.",
-      tooMany: "Too many pages to stay under 4 MB. Remove some pages.", preparing: "Preparing your photos…",
+      tooMany: "Too many pages to stay under {max} MB. Remove some pages.", preparing: "Preparing your photos…",
       pages: (n) => (n > 1 ? `${n} pages` : "1 page"), addPage: "Add a page", remove: "Remove",
       sendingDocs: "Sending your documents…", finishing: "Almost done…", opening: "Opening the secure payment page…",
       unavailable: "Online applications are not available right now. Please write to us on WhatsApp.",
@@ -276,10 +276,10 @@
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
       agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.", choose: "Choisissez un programme.",
       tooShort: "Écrivez au moins une courte phrase (20 caractères).",
-      badType: "Utilisez un PDF ou une photo (JPG, PNG).", tooBig: "Ce PDF dépasse 4 Mo. Photographiez plutôt ses pages : nous en faisons un seul PDF léger.",
+      badType: "Utilisez un PDF ou une photo (JPG, PNG).", tooBig: "Ce PDF dépasse {max} Mo. Photographiez plutôt ses pages : nous en faisons un seul PDF léger.",
       totalBig: "Vos pièces ensemble dépassent 4 Mo. Remplacez le PDF le plus lourd par des photos de ses pages : nous les allégeons.",
       unreadable: "Cette photo n’a pas pu être lue. Essayez une photo JPG ou PNG, ou un PDF.", mix: "Choisissez un seul PDF, ou une ou plusieurs photos, pas les deux.",
-      tooMany: "Trop de pages pour rester sous 4 Mo. Retirez-en quelques-unes.", preparing: "Préparation de vos photos…",
+      tooMany: "Trop de pages pour rester sous {max} Mo. Retirez-en quelques-unes.", preparing: "Préparation de vos photos…",
       pages: (n) => (n > 1 ? `${n} pages` : "1 page"), addPage: "Ajouter une page", remove: "Retirer",
       sendingDocs: "Envoi de vos documents…", finishing: "Presque terminé…", opening: "Ouverture de la page de paiement sécurisée…",
       unavailable: "La candidature en ligne n’est pas disponible pour le moment. Écrivez-nous sur WhatsApp.",
@@ -290,7 +290,7 @@
       already_paid: "Un paiement est déjà enregistré pour cette adresse et ce programme. Ne payez pas à nouveau : consultez votre boîte ou écrivez-nous sur WhatsApp.",
       cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas soumise. Renvoyez-la pour revenir au paiement, ou écrivez-nous sur WhatsApp." },
   }[lang];
-  const TOTAL_MAX = 4 * 1024 * 1024; // la plateforme refuse 4,5 Mo par envoi
+  const TOTAL_MAX = 4 * 1024 * 1024; // envoi classique : la plateforme refuse 4,5 Mo par requête
   const size = (n) => {
     const fr = lang === "fr";
     return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + (fr ? " Ko" : " KB") : (n / 1048576).toFixed(1).replace(".", fr ? "," : ".") + (fr ? " Mo" : " MB");
@@ -361,10 +361,10 @@
   const isPhoto = (file) => file.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp)$/i.test(file.name);
 
   /* Envoi avec avancement réel : fetch ne le donne pas, XMLHttpRequest si. */
-  const upload = (url, body, progress) => new Promise((done, fail) => {
+  const upload = (url, body, progress, method = "POST", headers = { Accept: "application/json" }) => new Promise((done, fail) => {
     const x = new XMLHttpRequest();
-    x.open("POST", url);
-    x.setRequestHeader("Accept", "application/json");
+    x.open(method, url);
+    Object.entries(headers).forEach(([name, value]) => x.setRequestHeader(name, value));
     x.upload.onprogress = (e) => { if (e.lengthComputable) progress(e.loaded / e.total); };
     x.onload = () => {
       let data = {};
@@ -414,6 +414,15 @@
     };
     const check = (el) => show(el, message(el));
     const total = () => Object.values(docs).reduce((n, f) => n + f.size, 0);
+    /* Coffre relié (/api/upload) : chaque document part seul, jusqu'à 10 Mo. Sinon, 4 Mo pour tout le dossier. */
+    let vault = null;
+    const vaultReady = !applying ? Promise.resolve() : fetch("/api/upload", { headers: { Accept: "application/json" }, signal: window.AbortSignal?.timeout?.(8000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => { if (v?.available) { vault = v; form.dataset.vault = String(v.fileMax); form.dispatchEvent(new CustomEvent("ab:docs")); } })
+      .catch(() => {});
+    const docMax = () => (vault ? vault.fileMax : TOTAL_MAX);
+    const overTotal = () => !vault && total() > TOTAL_MAX;
+    const limit = (text) => text.replace("{max}", String(Math.round(docMax() / 1048576)));
 
     form.addEventListener("input", (e) => {
       if (!started) { started = true; track(kind + "_start"); }
@@ -471,7 +480,8 @@
             built.push([input, file]);
             sum += file.size;
           }
-          if (sum <= TOTAL_MAX) { built.forEach(([input, file]) => { docs[input.name] = file; paint(input); }); return true; }
+          const fits = vault ? built.every(([, file]) => file.size <= vault.fileMax) : sum <= TOTAL_MAX;
+          if (fits) { built.forEach(([input, file]) => { docs[input.name] = file; paint(input); }); return true; }
         }
         return false;
       };
@@ -481,6 +491,7 @@
         const name = input.name;
         input.dataset.busy = "1";
         working = working.then(async () => {
+          await vaultReady;
           const before = { doc: docs[name], pages: photos[name] };
           delete docError[name];
           if (!more) { delete docs[name]; delete photos[name]; }
@@ -488,12 +499,12 @@
           try {
             if (!files.length) await fit();
             else if (files.length === 1 && isPdf(files[0]) && !more) {
-              if (files[0].size > TOTAL_MAX) docError[name] = T.tooBig;
+              if (files[0].size > docMax()) docError[name] = limit(T.tooBig);
               else { docs[name] = files[0]; if (!(await fit())) docError[name] = T.totalBig; }
             } else if (files.every(isPhoto)) {
               input.closest(".field").querySelector(".picked").textContent = T.preparing;
               photos[name] = [...(more ? before.pages || [] : []), ...files];
-              if (!(await fit())) docError[name] = T.tooMany;
+              if (!(await fit())) docError[name] = limit(T.tooMany);
             } else docError[name] = files.some(isPdf) ? T.mix : T.badType;
           } catch (err) { docError[name] = T.unreadable; }
           if (docError[name]) {
@@ -504,7 +515,7 @@
           delete input.dataset.busy;
           paint(input);
           show(input, docError[name] || "");
-          if (!docError[name] && total() > TOTAL_MAX) show(input, T.totalBig);
+          if (!docError[name] && overTotal()) show(input, T.totalBig);
           form.dispatchEvent(new CustomEvent("ab:docs"));
         });
       };
@@ -545,12 +556,37 @@
       addEventListener("pageshow", (e) => { if (e.persisted) reset(label); });
     }
 
+    /* Dépôt direct dans le coffre : chaque PDF part seul, puis le formulaire sans les fichiers.
+       Renvoie null si le coffre ne répond pas, pour repasser par l'envoi classique. */
+    async function viaVault(body, progress) {
+      const fields = new FormData();
+      for (const [name, value] of body) if (typeof value === "string") fields.append(name, value);
+      fields.set("vault_files", Object.keys(docs).join(","));
+      try {
+        const asked = await fetch("/api/upload", { method: "POST", body: fields, headers: { Accept: "application/json" } });
+        const plan = await asked.json().catch(() => ({}));
+        if (!asked.ok) return ["invalid_fields", "already_paid", "not_open"].includes(plan.error) ? { ok: false, status: asked.status, data: plan } : null;
+        const all = total() || 1;
+        let sent = 0;
+        for (const file of plan.files) {
+          const doc = docs[file.field];
+          const put = await upload(file.url, doc, (ratio) => progress((sent + ratio * doc.size) / all), "PUT", file.headers);
+          if (!put.ok) return null;
+          sent += doc.size;
+        }
+        progress(1);
+        fields.set("vault", plan.id);
+      } catch (err) { return null; }
+      const res = await upload(form.action, fields, () => {});
+      return res.data.error === "documents_not_sent" ? null : res;
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (form.elements._gotcha?.value) return;
       await working;
       const bad = [...form.elements].filter((el) => el.willValidate && !el.dataset.more && !(el.type === "radio" && el !== form.elements.program?.[0]) && !check(el));
-      if (!bad.length && applying && total() > TOTAL_MAX) { show($("input[type=file]", form), T.totalBig); bad.push($("input[type=file]", form)); }
+      if (!bad.length && applying && overTotal()) { show($("input[type=file]", form), T.totalBig); bad.push($("input[type=file]", form)); }
       /* La candidature par étapes (lp.js) affiche d'abord l'étape du champ à corriger. */
       if (bad.length) { form.dispatchEvent(new CustomEvent("ab:invalid", { detail: bad[0] })); bad[0].focus(); return; }
       button.disabled = true;
@@ -565,11 +601,15 @@
         let res = null, data = {};
         if (applying && !closed) {
           button.classList.add("uploading");
-          res = await upload(form.action, body, (ratio) => {
+          const progress = (ratio) => {
             const percent = Math.round(ratio * 100);
             button.style.setProperty("--sent", percent + "%");
             button.textContent = ratio < 1 ? `${T.sendingDocs} ${percent}${lang === "fr" ? " " : ""}%` : T.finishing;
-          });
+          };
+          res = vault ? await viaVault(body, progress) : null;
+          if (!res) { // pas de coffre, ou en panne : envoi classique, si le dossier tient dans une requête
+            res = total() > TOTAL_MAX ? { ok: false, data: { error: "documents_not_sent" } } : await upload(form.action, body, progress);
+          }
           data = res.data;
         } else if (!closed) {
           res = await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" } });
@@ -596,7 +636,7 @@
           }
           if (!res.ok) {
             const fields = data.fields || {};
-            const text = { required: T.required, email: T.email, phone: T.phone, consent: T.agree, too_large: T.tooBig, type: T.badType, total_too_large: T.totalBig, too_short: T.tooShort };
+            const text = { required: T.required, email: T.email, phone: T.phone, consent: T.agree, too_large: limit(T.tooBig), type: T.badType, total_too_large: T.totalBig, too_short: T.tooShort };
             const one = (name) => { const el = form.elements[name]; return el instanceof RadioNodeList ? el[0] : el; };
             Object.entries(fields).forEach(([name, c]) => { const el = one(name); if (el) show(el, name === "program" ? T.pick : c === "required" && el.type === "file" ? T.noFile : text[c] || T.required); });
             const firstBad = Object.keys(fields).map(one).find(Boolean);

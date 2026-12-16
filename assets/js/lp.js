@@ -436,7 +436,7 @@
         note(el, wrong ? message(el) : "");
         if (wrong) first = first || el;
       });
-      if (n === 4 && !first && total() > 4 * 1048576) first = $("input[type=file]", steps[3]);
+      if (n === 4 && !first && !form.dataset.vault && total() > 4 * 1048576) first = $("input[type=file]", steps[3]);
       if (first) { first.focus(); first.closest(".field, .consent-wrap")?.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }); }
       return !first;
     };
@@ -447,6 +447,14 @@
     const mb = (n) => (n / 1048576).toFixed(1).replace(".", fr ? "," : ".");
     const showMeter = () => {
       const sum = total();
+      // Coffre relié (annoncé par ab.js) : la limite vaut pour chaque document, plus de total à surveiller.
+      const perFile = Boolean(form.dataset.vault);
+      $("div", meter).hidden = perFile;
+      if (perFile) {
+        meter.classList.remove("over");
+        $("p", meter).textContent = t("10 MB per document at most.", "10 Mo au maximum par document.");
+        return;
+      }
       $("i", meter).style.transform = `scaleX(${Math.min(1, sum / (4 * 1048576))})`;
       meter.classList.toggle("over", sum > 4 * 1048576);
       $("p", meter).textContent = !sum

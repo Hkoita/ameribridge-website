@@ -749,7 +749,7 @@ def funnel():
         field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card: one PDF, or photos of each page.", "Votre CV à jour et votre passeport ou carte d’identité : un seul PDF, ou des photos de chaque page.")),
         field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma: one PDF, or a photo of each page.", "Votre diplôme le plus récent : un PDF, ou une photo de chaque page.")),
         field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Certificates or attestations related to your program: one PDF, or photos.", "Certificats ou attestations liés à la formation : un seul PDF, ou des photos.")),
-        f'<div class="full lp-meter" data-meter><div><i></i></div><p class="data" aria-live="polite">{t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.")}</p></div>',
+        f'<div class="full lp-meter" data-meter><div><i></i></div><p class="data" aria-live="polite">{t("10 MB per document at most.", "10 Mo au maximum par document.")}</p></div>',
     ]), t("No scanner needed: photograph your pages, we turn them into one light PDF. Your files go to the admissions team only.",
           "Pas besoin de scanner : photographiez vos pages, nous en faisons un PDF léger. Vos fichiers vont à l’équipe des admissions uniquement."))
     five = step(5, either(t("Check, then pay", "Vérifiez, puis payez"), t("Check, then send", "Vérifiez, puis envoyez")), f'''<dl class="facts full lp-review" data-review></dl>

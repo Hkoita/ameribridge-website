@@ -10,8 +10,11 @@
     "api/apply.js": {
       "maxDuration": 30
     },
+    "api/upload.js": {
+      "maxDuration": 15
+    },
     "api/stripe-webhook.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/status.js": {
       "maxDuration": 15

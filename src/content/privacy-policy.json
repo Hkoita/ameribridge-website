@@ -189,7 +189,7 @@
     ],
     [
      "li",
-     "These details and documents are sent by e-mail to the AmeriBridge team, who use them to review your application."
+     "These details and documents are first held in private storage at our web host, and are deleted from it automatically after 45 days. Once the application fee is paid, they are sent by e-mail to the AmeriBridge team, who use them to review your application. If that storage is unavailable, they are sent to the team by e-mail before payment, marked as not submitted."
     ],
     [
      "li",
@@ -259,6 +259,10 @@
     [
      "li",
      "Resend to deliver e-mails: your application and documents to the AmeriBridge team, and automatic messages about your application to you."
+    ],
+    [
+     "li",
+     "Vercel, our web host, to hold application documents in private storage until they are deleted."
     ],
     [
      "li",

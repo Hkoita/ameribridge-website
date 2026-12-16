@@ -1,22 +1,36 @@
 // Candidature en ligne : réception du dossier (formulaire + documents) puis confirmation du paiement.
 //
-//   POST /api/apply           reçoit le dossier, ouvre la page de paiement Stripe, met les documents de côté
-//                             (e-mail « non soumis » à l'équipe). Le candidat ne reçoit rien avant d'avoir payé.
-//   POST /api/stripe-webhook  Stripe confirme le paiement : la candidature est soumise, message au candidat et à l'équipe ;
+//   GET/POST /api/upload      le coffre est-il disponible ? puis une adresse de dépôt par document (voir vault.js)
+//   POST /api/apply           reçoit le dossier, met les documents au coffre et ouvre la page de paiement Stripe :
+//                             aucun e-mail avant le paiement. Sans coffre (ou s'il est en panne), les documents
+//                             sont gardés dans un e-mail « non soumis » à l'équipe.
+//   POST /api/stripe-webhook  Stripe confirme le paiement : la candidature est soumise, message au candidat et à l'équipe,
+//                             avec les documents sortis du coffre ;
 //                             paiement refusé (payment_intent.payment_failed) : message d'aide avec le lien pour réessayer
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
 //   POST /api/lead            personne qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS, FEE_CENTS,
-  redact, createCheckoutSession, findPaidApplication, paidIntents, isFeePaid, wasNotified, markNotified,
+  DOCUMENTS, sniff, redact, createCheckoutSession, findPaidApplication, paidIntents, isFeePaid, wasNotified, markNotified,
   retrieveSession, sessionForIntent, sendConversion, verifyStripeSignature, sendMail,
 } from "./shared.js";
-import { studentConfirmation, adminReceived, adminPaid, adminCheckPayment, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
+import { studentConfirmation, adminReceived, adminPaid, adminDocument, adminCheckPayment, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
 import { MODE } from "./campaign.js";
+import { randomBytes } from "node:crypto";
+import { blobVault, vaultPath, VAULT_ID, VAULT_FILE_MAX } from "./vault.js";
+
+const ATTACH_MAX = 18 * 1024 * 1024; // au-delà, un e-mail par document (Resend : 40 Mo une fois encodé)
+
+/** Les documents que le navigateur dit avoir déposés. */
+const vaultFields = (form) => String(form.get("vault_files") || "").split(",").filter((f) => DOCUMENTS.some(([name]) => name === f));
+/* Un même envoi retombe dans le même dossier du coffre (double clic, reprise après coupure). */
+const vaultId = (data) => data.submission_id
+  ? sha256(`vault|${data.submission_id}|${data.email}|${data.program}`).slice(0, 32)
+  : randomBytes(16).toString("hex");
 
 const wantsPage = (request) => (request.headers.get("accept") || "").includes("text/html");
 
-export function createHandlers({ env = process.env, fetchImpl = fetch, now = () => Date.now(), mode = MODE } = {}) {
+export function createHandlers({ env = process.env, fetchImpl = fetch, now = () => Date.now(), mode = MODE, vault = blobVault(env) } = {}) {
   /* Une session ouverte depuis le lien de reprise de Stripe peut ne pas porter nos métadonnées :
      on les reprend alors sur la session d'origine. */
   const applicationMeta = async (cfg, session) => {
@@ -34,6 +48,48 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     return json(status, { error: code, ...(fields ? { fields } : {}) });
   };
 
+  /** Documents déjà déposés dans le coffre par le navigateur : mêmes contrôles que pour un envoi classique. */
+  async function vaultDocuments(id, present) {
+    const errors = {}, files = [];
+    for (const [field, required, label] of DOCUMENTS) {
+      const bytes = present.includes(field) ? await vault.read(vaultPath(id, `${label}.pdf`)) : null;
+      if (!bytes) { if (required || present.includes(field)) errors[field] = "required"; continue; }
+      if (bytes.length > VAULT_FILE_MAX) errors[field] = "too_large";
+      else if (sniff(bytes)?.ext !== "pdf") errors[field] = "type";
+      else files.push({ field, label, bytes, ext: "pdf" });
+    }
+    return { errors, files };
+  }
+
+  async function upload(request) {
+    const cfg = settings(env);
+    const ready = Boolean(vault && !cfg.missing.length);
+    if (request.method === "GET") return json(200, { available: ready, fileMax: VAULT_FILE_MAX });
+    if (request.method !== "POST") return json(405, { error: "method" });
+    if (!ready) return json(503, { error: "no_vault" });
+    let form;
+    try { form = await request.formData(); } catch { return json(400, { error: "invalid" }); }
+    if (form.get("_gotcha")) return json(400, { error: "invalid" });
+    if (mode === "interest" && form.get("flow") === "2027") return json(403, { error: "not_open" });
+    // Aucune adresse de dépôt sans un formulaire complet : le coffre n'est pas ouvert à tous les vents.
+    const { errors, data } = validate(form);
+    const wanted = vaultFields(form);
+    for (const [field, required] of DOCUMENTS) if (required && !wanted.includes(field)) errors[field] = "required";
+    if (Object.keys(errors).length) return json(422, { error: "invalid_fields", fields: errors });
+    if (await findPaidApplication({ cfg, fetchImpl, dedupe: dedupeKey(data.email, data.program) })) return json(409, { error: "already_paid" });
+    const id = vaultId(data);
+    try {
+      const files = [];
+      for (const [field, , label] of DOCUMENTS) {
+        if (wanted.includes(field)) files.push({ field, ...(await vault.uploadTarget(vaultPath(id, `${label}.pdf`))) });
+      }
+      return json(200, { id, files });
+    } catch (err) {
+      console.error("upload: coffre", redact(err.message));
+      return json(502, { error: "no_vault" });
+    }
+  }
+
   async function apply(request) {
     const cfg = settings(env);
     if (cfg.missing.length) {
@@ -50,7 +106,17 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     }
 
     const { errors, data } = validate(form);
-    const docs = await readDocuments(form);
+    const stored = vault ? String(form.get("vault") || "") : ""; // dossier déjà déposé par le navigateur
+    let docs;
+    if (!stored) docs = await readDocuments(form);
+    else {
+      if (!VAULT_ID.test(stored)) return fail(request, cfg, 400, "invalid");
+      try { docs = await vaultDocuments(stored, vaultFields(form)); }
+      catch (err) {
+        console.error("apply: coffre", redact(err.message));
+        return fail(request, cfg, 502, "documents_not_sent", undefined, data);
+      }
+    }
     Object.assign(errors, docs.errors);
     if (Object.keys(errors).length) return fail(request, cfg, 422, "invalid_fields", errors, data);
 
@@ -60,12 +126,32 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     }
     if (data.consent_ads) data.ua = clean(request.headers.get("user-agent"), 400);
     const ref = campaign && data.submission_id ? stableReference(`${data.submission_id}|${data.email}|${data.program}`) : newReference();
+    // Coffre : les pièces y attendent le paiement, personne ne reçoit rien avant.
+    let held = "";
+    if (vault) {
+      const id = stored || vaultId(data);
+      try {
+        if (!stored) for (const f of docs.files) await vault.write(vaultPath(id, `${f.label}.pdf`), Buffer.from(f.bytes), "application/pdf");
+        const { ua, fbp, fbc, ...record } = data; // les identifiants de mesure ne sont pas recopiés
+        const list = docs.files.map(({ field, label, bytes }) => ({ field, label, size: bytes.length }));
+        await vault.write(vaultPath(id, "application.json"), JSON.stringify({ ref, data: record, files: list }), "application/json");
+        held = id;
+      } catch (err) {
+        console.error("apply: coffre", ref, redact(err.message));
+        if (stored) return fail(request, cfg, 502, "documents_not_sent", undefined, data);
+        // Envoi classique et coffre en panne : on garde les pièces par e-mail, comme sans coffre.
+      }
+    }
     let session;
     try {
-      session = await createCheckoutSession({ cfg, fetchImpl, ref, data });
+      session = await createCheckoutSession({ cfg, fetchImpl, ref, data: { ...data, vault: held } });
     } catch (err) {
       console.error("apply: Stripe", ref, redact(err.message));
       return fail(request, cfg, 502, "payment_unavailable", undefined, data);
+    }
+    if (held) {
+      if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: session.url } });
+      return json(200, { url: session.url, ref, session: session.id });
     }
     const attachments = docs.files.map((f) => {
       const name = `${ref}-${f.label}.${f.ext}`;
@@ -142,10 +228,9 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     try {
       const student = studentConfirmation({ ref, name: meta.full_name, language: meta.language, program: meta.program });
       await sendMail({ cfg, fetchImpl, key: `confirm-${ref}`, to: email, replyTo: cfg.admissionsEmail, ...student });
-      const team = adminPaid({ ref, meta, amount: FEE_CENTS, sessionId: session.id, mode: event.livemode ? "live" : "test", others });
-      await sendMail({ cfg, fetchImpl, key: `paid-${ref}`, to: cfg.admissionsEmail, replyTo: email, ...team });
+      await sendTeam({ cfg, ref, meta, email, others, sessionId: session.id, mode: event.livemode ? "live" : "test" });
     } catch (err) {
-      console.error("webhook: e-mail", ref, redact(err.message));
+      console.error("webhook: envoi", ref, redact(err.message));
       return json(500, { error: "mail" }); // Stripe réessaie plus tard
     }
     await markNotified({ cfg, fetchImpl, id: intent });
@@ -155,6 +240,38 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       console.error("webhook: mesure", ref, redact(err.message)); // jamais bloquant
     }
     return json(200, { ok: true });
+  }
+
+  /** Dossier du coffre : les réponses du formulaire et les documents. Une panne de lecture remonte (Stripe réessaie). */
+  async function openDossier(id, ref) {
+    const files = [], missing = [];
+    const raw = vault && VAULT_ID.test(id) ? await vault.read(vaultPath(id, "application.json")) : null;
+    const record = raw ? JSON.parse(Buffer.from(raw).toString("utf8")) : null;
+    for (const [field, required, label] of DOCUMENTS) {
+      if (record ? !record.files.some((f) => f.field === field) : !required) continue;
+      const bytes = record ? await vault.read(vaultPath(id, `${label}.pdf`)) : null;
+      if (bytes && sniff(bytes)?.ext === "pdf") files.push({ filename: `${ref}-${label}.pdf`, bytes });
+      else missing.push(label);
+    }
+    return { record, files, missing };
+  }
+
+  /** Message « candidature soumise » à l'équipe, avec les documents quand ils viennent du coffre. */
+  async function sendTeam({ cfg, ref, meta, email, others, sessionId, mode: stripeMode }) {
+    const dossier = meta.vault ? await openDossier(meta.vault, ref) : null;
+    const total = dossier ? dossier.files.reduce((n, f) => n + f.bytes.length, 0) : 0;
+    const split = total > ATTACH_MAX;
+    const attachments = (dossier?.files || []).map((f) => ({ filename: f.filename, content: Buffer.from(f.bytes).toString("base64") }));
+    const team = adminPaid({
+      ref, meta: { ...meta, ...dossier?.record?.data }, amount: FEE_CENTS, sessionId, mode: stripeMode, others,
+      documents: dossier && { names: attachments.map((a) => a.filename), split, missing: dossier.missing, folder: vaultPath(meta.vault, "") },
+    });
+    await sendMail({ cfg, fetchImpl, key: `paid-${ref}`, to: cfg.admissionsEmail, replyTo: email, ...team, ...(split ? {} : { attachments }) });
+    if (!split) return;
+    for (const [i, attachment] of attachments.entries()) {
+      const mail = adminDocument({ ref, meta, filename: attachment.filename, index: i + 1, count: attachments.length });
+      await sendMail({ cfg, fetchImpl, key: `paid-${ref}-doc${i + 1}`, to: cfg.admissionsEmail, replyTo: email, ...mail, attachments: [attachment] });
+    }
   }
 
   /** Carte ou portefeuille refusé : la page de paiement reste ouverte, donc un message d'aide part tout de suite,
@@ -293,5 +410,5 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     return wantsPage(request) ? back(cfg, data.language, confirmed ? "notified" : "noted") : json(200, { ok: true, confirmed });
   }
 
-  return { apply, webhook, status, lead };
+  return { apply, upload, webhook, status, lead };
 }

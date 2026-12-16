@@ -256,7 +256,7 @@ def register_form():
 {field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card: one PDF, or photos of each page.", "Votre CV à jour et votre passeport ou carte d’identité : un seul PDF, ou des photos de chaque page."))}
 {field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma: one PDF, or a photo of each page.", "Votre diplôme le plus récent : un PDF, ou une photo de chaque page."))}
 {field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Certificates or attestations related to your program: one PDF, or photos.", "Certificats ou attestations liés à la formation : un seul PDF, ou des photos."))}
-<p class="full data">{t("PDF or photos, turned into one light PDF. All files together: 4 MB at most.", "PDF ou photos, réunies en un PDF léger. Tous les fichiers ensemble : 4 Mo au maximum.")}</p>
+<p class="full data">{t("PDF or photos, turned into one light PDF. 10 MB per document at most.", "PDF ou photos, réunies en un PDF léger. 10 Mo au maximum par document.")}</p>
 <p class="full prep-note">{committee_note()}</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">

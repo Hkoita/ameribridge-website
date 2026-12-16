@@ -90,15 +90,38 @@ export function adminReceived({ ref, data, files }) {
   };
 }
 
+/** Où sont les documents : joints, envoyés à part, introuvables, ou (sans coffre) dans l'e-mail précédent. */
+const documentLines = (ref, documents) => {
+  if (!documents) return [`The documents are attached to the earlier e-mail with the reference ${ref}.`];
+  const { names, split, missing, folder } = documents;
+  return [
+    ...(names.length ? [split ? `Documents (one e-mail each, they follow this one): ${names.join(", ")}` : `Attached: ${names.join(", ")}`] : []),
+    ...(missing.length ? [`WARNING: could not find these documents: ${missing.join(", ")}. Ask the applicant to send them.`] : []),
+    `Copy kept 45 days in Vercel storage “ameribridge-candidatures”, folder ${folder}`,
+  ];
+};
+
+/** Un document envoyé seul quand le dossier est trop lourd pour un seul e-mail. */
+export function adminDocument({ ref, meta, filename, index, count }) {
+  const text = `Application ${ref} (${meta.full_name}): document ${index} of ${count}, ${filename}.`;
+  return {
+    subject: `[${ref}] Document ${index}/${count}: ${meta.full_name}`,
+    text,
+    html: wrap(`<p>${h(text)}</p>`),
+  };
+}
+
 /** Pour l'équipe : paiement confirmé par Stripe, la candidature est soumise. */
-export function adminPaid({ ref, meta, amount, sessionId, mode, others = [] }) {
+export function adminPaid({ ref, meta, amount, sessionId, mode, others = [], documents }) {
   const text = [
     `Application ${ref}: SUBMITTED. Payment confirmed by Stripe (USD ${(amount / 100).toFixed(2)}${mode === "live" ? "" : ", TEST MODE"}).`,
     ...(others.length ? ["", `WARNING: another successful payment exists for this person and program (${others.join(", ")}). Check for a double charge and refund it in Stripe.`] : []),
     "",
     ...detailLines(meta),
+    ...(meta.motivation ? ["", "Motivation:", meta.motivation] : []),
+    ...(meta.research_summary ? ["", "Research project (summary):", meta.research_summary] : []),
     "",
-    `The documents are attached to the earlier e-mail with the reference ${ref}.`,
+    ...documentLines(ref, documents),
     `Stripe session: ${sessionId}`,
     "The applicant has been sent the automatic confirmation.",
   ].join("\n");
@@ -117,6 +140,7 @@ export function adminCheckPayment({ ref, meta, session }) {
     "",
     ...detailLines(meta),
     "",
+    ...(meta.vault ? [`Documents: Vercel storage “ameribridge-candidatures”, folder candidatures/${meta.vault}/ (kept 45 days).`] : []),
     `Stripe session: ${session.id}`,
   ].join("\n");
   return {
