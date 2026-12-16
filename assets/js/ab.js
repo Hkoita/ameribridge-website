@@ -258,53 +258,122 @@
       sending: "Sending…", fail: "Your request was not sent. Check your connection and try again, or write to us on WhatsApp.",
       agree: "Please tick this box to send your application.", noFile: "Add this document.", pick: "Choose the program you are applying to.", choose: "Choose a program.",
       tooShort: "Write at least one short sentence (20 characters).",
-      badType: "Use a PDF file.", tooBig: "This file is larger than 3 MB. Make the PDF lighter, then add it again.",
-      totalBig: "Your files together are larger than 4 MB. Make the PDFs lighter, then add them again.",
-      sendingDocs: "Sending your documents…", opening: "Opening the secure payment page…",
+      badType: "Use a PDF or a photo (JPG, PNG).", tooBig: "This PDF is over 4 MB. Take photos of its pages instead: we turn them into one light PDF.",
+      totalBig: "Your documents together are over 4 MB. Replace the largest PDF with photos of its pages: we make them lighter.",
+      unreadable: "This photo could not be read. Try a JPG or PNG photo, or a PDF.", mix: "Choose one PDF, or one or several photos, not both.",
+      tooMany: "Too many pages to stay under 4 MB. Remove some pages.", preparing: "Preparing your photos…",
+      pages: (n) => (n > 1 ? `${n} pages` : "1 page"), addPage: "Add a page", remove: "Remove",
+      sendingDocs: "Sending your documents…", finishing: "Almost done…", opening: "Opening the secure payment page…",
       unavailable: "Online applications are not available right now. Please write to us on WhatsApp.",
       payment_unavailable: "The payment page could not be opened and nothing was sent. Please try again in a moment, or write to us on WhatsApp.",
       documents_not_sent: "Your documents could not be sent, and nothing was charged. Please try again, or write to us on WhatsApp.",
       invalid: "Your application could not be read. Please check the form and try again.",
       not_open: "Applications are not open yet: nothing was sent and nothing was charged. Reload this page to get notified.",
       already_paid: "A payment is already recorded for this e-mail and program. Do not pay again: check your inbox or write to us on WhatsApp.",
-      cancelled: "The payment was not completed, so your application is not complete. You can send it again, or write to us on WhatsApp." },
+      cancelled: "The payment was not completed, so your application is not submitted. Send it again to reach the payment page, or write to us on WhatsApp." },
     fr: { required: "Ce champ est obligatoire.", email: "Saisissez une adresse e-mail valide, comme nom@exemple.com.",
       phone: "Saisissez votre numéro avec l’indicatif du pays, comme +221 77 123 45 67.", consent: "Cochez cette case pour que nous puissions vous contacter.",
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
       agree: "Cochez cette case pour envoyer votre candidature.", noFile: "Ajoutez ce document.", pick: "Choisissez le programme auquel vous candidatez.", choose: "Choisissez un programme.",
       tooShort: "Écrivez au moins une courte phrase (20 caractères).",
-      badType: "Utilisez un fichier PDF.", tooBig: "Ce fichier dépasse 3 Mo. Allégez le PDF, puis ajoutez-le à nouveau.",
-      totalBig: "Vos fichiers ensemble dépassent 4 Mo. Allégez les PDF, puis ajoutez-les à nouveau.",
-      sendingDocs: "Envoi de vos documents…", opening: "Ouverture de la page de paiement sécurisée…",
+      badType: "Utilisez un PDF ou une photo (JPG, PNG).", tooBig: "Ce PDF dépasse 4 Mo. Photographiez plutôt ses pages : nous en faisons un seul PDF léger.",
+      totalBig: "Vos pièces ensemble dépassent 4 Mo. Remplacez le PDF le plus lourd par des photos de ses pages : nous les allégeons.",
+      unreadable: "Cette photo n’a pas pu être lue. Essayez une photo JPG ou PNG, ou un PDF.", mix: "Choisissez un seul PDF, ou une ou plusieurs photos, pas les deux.",
+      tooMany: "Trop de pages pour rester sous 4 Mo. Retirez-en quelques-unes.", preparing: "Préparation de vos photos…",
+      pages: (n) => (n > 1 ? `${n} pages` : "1 page"), addPage: "Ajouter une page", remove: "Retirer",
+      sendingDocs: "Envoi de vos documents…", finishing: "Presque terminé…", opening: "Ouverture de la page de paiement sécurisée…",
       unavailable: "La candidature en ligne n’est pas disponible pour le moment. Écrivez-nous sur WhatsApp.",
       payment_unavailable: "La page de paiement n’a pas pu s’ouvrir et rien n’a été envoyé. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
       documents_not_sent: "Vos documents n’ont pas pu être envoyés, et rien n’a été débité. Réessayez, ou écrivez-nous sur WhatsApp.",
       invalid: "Votre candidature n’a pas pu être lue. Vérifiez le formulaire et réessayez.",
       not_open: "Les candidatures ne sont pas encore ouvertes : rien n’a été envoyé ni débité. Rechargez cette page pour être informé de l’ouverture.",
       already_paid: "Un paiement est déjà enregistré pour cette adresse et ce programme. Ne payez pas à nouveau : consultez votre boîte ou écrivez-nous sur WhatsApp.",
-      cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas complète. Vous pouvez la renvoyer, ou nous écrire sur WhatsApp." },
+      cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas soumise. Renvoyez-la pour revenir au paiement, ou écrivez-nous sur WhatsApp." },
   }[lang];
-  const FILE_MAX = 3 * 1024 * 1024, TOTAL_MAX = 4 * 1024 * 1024, KINDS = ["application/pdf"];
-  const size = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB");
+  const TOTAL_MAX = 4 * 1024 * 1024; // la plateforme refuse 4,5 Mo par envoi
+  const size = (n) => {
+    const fr = lang === "fr";
+    return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + (fr ? " Ko" : " KB") : (n / 1048576).toFixed(1).replace(".", fr ? "," : ".") + (fr ? " Mo" : " MB");
+  };
 
-  /* Une photo de téléphone pèse souvent plus de 3 Mo : on la réduit avant l'envoi (2200 px, JPEG). */
-  async function shrink(file) {
-    if (!file.type.startsWith("image/") || !window.createImageBitmap) return file;
-    try {
-      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-      const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(bmp.width * k);
-      canvas.height = Math.round(bmp.height * k);
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
-      if (!blob || blob.size >= file.size) return file;
-      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
-    } catch (err) { return file; }
+  /* Des photos de pages deviennent un seul PDF, fabriqué sur l'appareil : une page A4 par photo, sans bibliothèque. */
+  /* pdf:start */
+  function pagesToPdf(pages) {
+    const enc = new TextEncoder(), parts = [], at = [];
+    let length = 0;
+    const push = (x) => { const bytes = typeof x === "string" ? enc.encode(x) : x; parts.push(bytes); length += bytes.length; };
+    const object = (n, head, stream) => {
+      at[n] = length;
+      push(`${n} 0 obj\n${head}\n`);
+      if (stream) { push("stream\n"); push(stream); push("\nendstream\n"); }
+      push("endobj\n");
+    };
+    push("%PDF-1.4\n");
+    object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    object(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + 3 * i} 0 R`).join(" ")}] >>`);
+    pages.forEach((page, i) => {
+      const n = 3 + 3 * i;
+      const [w, h] = page.width > page.height ? [842, 595] : [595, 842];
+      const k = Math.min(w / page.width, h / page.height), iw = page.width * k, ih = page.height * k;
+      const draw = `q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${((w - iw) / 2).toFixed(2)} ${((h - ih) / 2).toFixed(2)} cm /Im0 Do Q`;
+      object(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
+      object(n + 1, `<< /Length ${draw.length} >>`, draw);
+      object(n + 2, `<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.bytes.length} >>`, page.bytes);
+    });
+    const count = 3 + 3 * pages.length, xref = length;
+    push(`xref\n0 ${count}\n0000000000 65535 f \n`);
+    for (let n = 1; n < count; n += 1) push(`${String(at[n]).padStart(10, "0")} 00000 n \n`);
+    push(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return parts;
   }
+  /* pdf:end */
+
+  /* Réglages du plus net au plus léger : [grand côté en pixels, qualité JPEG]. Le dernier reste lisible sur une page A4. */
+  const LEVELS = [[2200, 0.82], [2000, 0.74], [1800, 0.66], [1600, 0.58]];
+  const decode = async (file) => {
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (err) { /* essai par <img> */ }
+    }
+    const img = new Image(), url = URL.createObjectURL(file);
+    try { img.src = url; await img.decode(); return img; } finally { URL.revokeObjectURL(url); }
+  };
+  const cache = new WeakMap(); // photo -> pages déjà encodées, par réglage
+  async function encodePhoto(file, level) {
+    const made = cache.get(file) || cache.set(file, []).get(file);
+    if (made[level]) return made[level];
+    const [side, quality] = LEVELS[level];
+    const source = await decode(file);
+    const k = Math.min(1, side / Math.max(source.width, source.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(source.width * k);
+    canvas.height = Math.round(source.height * k);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    source.close?.();
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", quality));
+    if (!blob) throw new Error("encode");
+    made[level] = { width: canvas.width, height: canvas.height, bytes: new Uint8Array(await blob.arrayBuffer()) };
+    return made[level];
+  }
+  const isPdf = (file) => file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const isPhoto = (file) => file.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp)$/i.test(file.name);
+
+  /* Envoi avec avancement réel : fetch ne le donne pas, XMLHttpRequest si. */
+  const upload = (url, body, progress) => new Promise((done, fail) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", url);
+    x.setRequestHeader("Accept", "application/json");
+    x.upload.onprogress = (e) => { if (e.lengthComputable) progress(e.loaded / e.total); };
+    x.onload = () => {
+      let data = {};
+      try { data = JSON.parse(x.responseText); } catch (err) { /* réponse de la plateforme, pas du serveur */ }
+      done({ ok: x.status >= 200 && x.status < 300, status: x.status, data });
+    };
+    x.onerror = x.onabort = () => fail(new Error("network"));
+    x.send(body);
+  });
 
   $$("form[data-form]").forEach((form) => {
     form.noValidate = true;
@@ -313,7 +382,7 @@
     const utm = new URLSearchParams(location.search);
     const source = ["utm_source", "utm_medium", "utm_campaign"].map((k) => utm.get(k)).filter(Boolean).join(" / ");
     if (source && form.elements.source) form.elements.source.value = source.slice(0, 120);
-    const docs = {}, docError = {};
+    const docs = {}, docError = {}, photos = {};
     let started = false, working = Promise.resolve();
 
     const show = (el, text) => {
@@ -334,7 +403,7 @@
       return !text;
     };
     const message = (el) => {
-      if (el.type === "file") return docError[el.name] || (el.required && !docs[el.name] ? T.noFile : "");
+      if (el.type === "file") return el.dataset.more ? "" : docError[el.name] || (el.required && !docs[el.name] ? T.noFile : "");
       if (el.type === "radio") return el.required && !form.elements[el.name].value ? (applying ? T.pick : T.choose) : "";
       const v = el.type === "checkbox" ? el.checked : el.value.trim();
       if (el.required && !v) return el.type === "checkbox" ? (applying ? T.agree : T.consent) : T.required;
@@ -367,26 +436,98 @@
       if (preset) preset.checked = true;
       $$("input[name=program]", form).forEach((r) => r.addEventListener("change", () => { sync(); show(r, ""); track("apply_program_" + r.value); }));
       sync();
-      $$("input[type=file]", form).forEach((input) => {
+      /* Pièces : un PDF tel quel, ou des photos réunies en un PDF. Les photos s'allègent ensemble
+         jusqu'à ce que le dossier entier tienne dans la limite. */
+      const inputs = $$("input[type=file]", form);
+      const paint = (input) => {
+        const name = input.name, doc = docs[name], note = input.closest(".field").querySelector(".picked");
+        const label = doc ? (photos[name] ? `${T.pages(photos[name].length)} · ${size(doc.size)}` : `${doc.name} · ${size(doc.size)}`) : "";
+        input.dataset.bytes = doc ? String(doc.size) : "";
+        input.dataset.label = label;
+        note.textContent = "";
+        if (!doc) return;
+        const add = (text, on) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "linkish"; b.textContent = text;
+          b.addEventListener("click", on);
+          note.append(" ", b);
+        };
+        note.append(`✓ ${label}`);
+        if (photos[name]) add(T.addPage, () => input.closest(".field").querySelector("input[data-more]").click());
+        add(T.remove, () => { input.value = ""; take(input, []); });
+      };
+
+      const fit = async () => {
+        const fixed = inputs.filter((i) => docs[i.name] && !photos[i.name]).reduce((n, i) => n + docs[i.name].size, 0);
+        const made = inputs.filter((i) => photos[i.name]);
+        if (!made.length) return true;
+        for (let level = 0; level < LEVELS.length; level += 1) {
+          const built = [];
+          let sum = fixed;
+          for (const input of made) {
+            const pages = [];
+            for (const file of photos[input.name]) pages.push(await encodePhoto(file, level));
+            const file = new File(pagesToPdf(pages), input.name + ".pdf", { type: "application/pdf" });
+            built.push([input, file]);
+            sum += file.size;
+          }
+          if (sum <= TOTAL_MAX) { built.forEach(([input, file]) => { docs[input.name] = file; paint(input); }); return true; }
+        }
+        return false;
+      };
+
+      /* files : ce que la personne vient de choisir ; more : des pages à ajouter au document en cours. */
+      const take = (input, files, more) => {
+        const name = input.name;
+        input.dataset.busy = "1";
+        working = working.then(async () => {
+          const before = { doc: docs[name], pages: photos[name] };
+          delete docError[name];
+          if (!more) { delete docs[name]; delete photos[name]; }
+          show(input, "");
+          try {
+            if (!files.length) await fit();
+            else if (files.length === 1 && isPdf(files[0]) && !more) {
+              if (files[0].size > TOTAL_MAX) docError[name] = T.tooBig;
+              else { docs[name] = files[0]; if (!(await fit())) docError[name] = T.totalBig; }
+            } else if (files.every(isPhoto)) {
+              input.closest(".field").querySelector(".picked").textContent = T.preparing;
+              photos[name] = [...(more ? before.pages || [] : []), ...files];
+              if (!(await fit())) docError[name] = T.tooMany;
+            } else docError[name] = files.some(isPdf) ? T.mix : T.badType;
+          } catch (err) { docError[name] = T.unreadable; }
+          if (docError[name]) {
+            /* Refus : on garde ce qui était déjà prêt quand on ajoutait une page, sinon le champ reste vide. */
+            if (more && before.doc) { docs[name] = before.doc; photos[name] = before.pages; }
+            else { delete docs[name]; delete photos[name]; input.value = ""; }
+          }
+          delete input.dataset.busy;
+          paint(input);
+          show(input, docError[name] || "");
+          if (!docError[name] && total() > TOTAL_MAX) show(input, T.totalBig);
+          form.dispatchEvent(new CustomEvent("ab:docs"));
+        });
+      };
+
+      inputs.forEach((input) => {
+        const field = input.closest(".field");
         const note = document.createElement("small");
         note.className = "picked";
         note.setAttribute("aria-live", "polite");
-        input.closest(".field").append(note);
-        input.addEventListener("change", () => {
-          working = (async () => {
-            delete docs[input.name]; delete docError[input.name];
-            note.textContent = "";
-            const original = input.files[0];
-            if (original) {
-              const file = await shrink(original);
-              if (!KINDS.includes(file.type)) docError[input.name] = T.badType;
-              else if (file.size > FILE_MAX) docError[input.name] = T.tooBig;
-              else { docs[input.name] = file; note.textContent = file.name + " · " + size(file.size); }
-            }
-            check(input);
-            if (!docError[input.name] && total() > TOTAL_MAX) show(input, T.totalBig);
-          })();
+        const more = document.createElement("input");
+        more.type = "file"; more.accept = "image/*"; more.multiple = true; more.hidden = true; more.dataset.more = "1";
+        field.append(note, more);
+        /* Sans JavaScript le champ n'accepte que le PDF ; avec, les photos aussi. */
+        input.accept = "application/pdf,.pdf,image/*";
+        input.multiple = true;
+        input.addEventListener("change", () => take(input, [...input.files]));
+        more.addEventListener("change", (e) => {
+          e.stopPropagation();
+          const added = [...more.files];
+          more.value = "";
+          if (added.length) take(input, added, true);
         });
+        more.addEventListener("input", (e) => e.stopPropagation());
       });
     }
 
@@ -394,7 +535,7 @@
       el.className = el === status ? "status bad" : "status top bad";
       el.textContent = text;
     };
-    const reset = (label) => { button.disabled = false; button.innerHTML = label; };
+    const reset = (label) => { button.disabled = false; button.classList.remove("uploading"); button.innerHTML = label; };
     const label = button.innerHTML;
 
     if (applying) {
@@ -408,7 +549,7 @@
       e.preventDefault();
       if (form.elements._gotcha?.value) return;
       await working;
-      const bad = [...form.elements].filter((el) => el.willValidate && !(el.type === "radio" && el !== form.elements.program?.[0]) && !check(el));
+      const bad = [...form.elements].filter((el) => el.willValidate && !el.dataset.more && !(el.type === "radio" && el !== form.elements.program?.[0]) && !check(el));
       if (!bad.length && applying && total() > TOTAL_MAX) { show($("input[type=file]", form), T.totalBig); bad.push($("input[type=file]", form)); }
       /* La candidature par étapes (lp.js) affiche d'abord l'étape du champ à corriger. */
       if (bad.length) { form.dispatchEvent(new CustomEvent("ab:invalid", { detail: bad[0] })); bad[0].focus(); return; }
@@ -419,9 +560,21 @@
       status.textContent = "";
       try {
         const body = new FormData(form);
-        if (applying) Object.entries(docs).forEach(([name, file]) => body.set(name, file, file.name));
-        const res = closed ? null : await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" } });
-        const data = res ? await res.json().catch(() => ({})) : {};
+        /* Les champs de fichier contiennent les choix bruts (photos) : on envoie les PDF prêts. */
+        if (applying) $$("input[type=file][name]", form).forEach((i) => { body.delete(i.name); if (docs[i.name]) body.set(i.name, docs[i.name], docs[i.name].name); });
+        let res = null, data = {};
+        if (applying && !closed) {
+          button.classList.add("uploading");
+          res = await upload(form.action, body, (ratio) => {
+            const percent = Math.round(ratio * 100);
+            button.style.setProperty("--sent", percent + "%");
+            button.textContent = ratio < 1 ? `${T.sendingDocs} ${percent}${lang === "fr" ? " " : ""}%` : T.finishing;
+          });
+          data = res.data;
+        } else if (!closed) {
+          res = await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" } });
+          data = await res.json().catch(() => ({}));
+        }
         if (applying) {
           if ((closed || (!res.ok && data.error === "unavailable")) && form.dataset.fallback) {
             /* Service de candidature pas encore réglé : les informations (sans fichiers) partent par le formulaire habituel. */

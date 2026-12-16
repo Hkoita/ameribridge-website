@@ -17,14 +17,21 @@ const ENV = {
 };
 const sessions = new Map(), mails = [];
 const sign = (raw) => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${createHmac("sha256", ENV.STRIPE_WEBHOOK_SECRET).update(`${t}.${raw}`).digest("hex")}`; };
-const asObject = (id, s) => ({ id, status: s.status, payment_status: s.paid ? "paid" : "unpaid", amount_total: 2000, currency: "usd",
+const intentOf = (id) => `pi_${id.slice(8)}`;
+const asObject = (id, s) => ({ id, status: s.status, payment_status: s.paid ? "paid" : "unpaid", amount_total: 2000, currency: "usd", payment_intent: intentOf(id),
   customer_details: { email: s.meta.email }, metadata: s.meta, after_expiration: { recovery: { url: `${BASE}/_fake-stripe?s=${id}` } } });
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
 const fakeFetch = async (url, init) => {
   if (url.includes("/payment_intents/search")) {
     const dedupe = new URL(url).searchParams.get("query").match(/'dedupe'\]:'([a-f0-9]+)'/)?.[1];
-    return reply({ data: [...sessions.values()].filter((s) => s.paid && s.p["payment_intent_data[metadata][dedupe]"] === dedupe) });
+    return reply({ data: [...sessions].filter(([, s]) => s.paid && s.p["payment_intent_data[metadata][dedupe]"] === dedupe).map(([id]) => ({ id: intentOf(id) })) });
+  }
+  if (url.includes("/payment_intents/")) {
+    const s = [...sessions].find(([id]) => url.endsWith(intentOf(id)))?.[1];
+    if (!s) return reply({}, 404);
+    if (init.method === "POST") s.notified = "1";
+    return reply({ metadata: s.notified ? { notified: s.notified } : {} });
   }
   if (url.includes("/checkout/sessions/")) {
     const id = decodeURIComponent(url.split("/checkout/sessions/")[1]);

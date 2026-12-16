@@ -712,8 +712,6 @@ def funnel():
                ("Doctor of Medicine (MD)", t("Doctor of Medicine (MD)", "Doctorat en médecine (MD)")),
                ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
                ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
-    docs_hint = t("Photo or scan. JPG, PNG or PDF, 3 MB at most.", "Photo ou scan. JPG, PNG ou PDF, 3 Mo maximum.")
-    multi_hint = t("Several pages? One PDF. JPG, PNG or PDF, 3 MB at most.", "Plusieurs pages ? Un seul PDF. JPG, PNG ou PDF, 3 Mo maximum.")
     names = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification"), t("Payment", "Paiement")]
     progress = "".join(f"<li><span>{n}</span></li>" for n in names)
 
@@ -748,14 +746,15 @@ def funnel():
         f'<small>{t("The question you want to study, in one or two sentences.", "La question que vous voulez étudier, en une ou deux phrases.")}</small></div>',
     ]))
     four = step(4, t("Your documents", "Vos pièces"), "".join([
-        field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card, together in one PDF. Up to 3 MB.", "Votre CV à jour et votre passeport ou carte d’identité, réunis dans un seul PDF. 3 Mo maximum.")),
-        field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma, in one PDF. Up to 3 MB.", "Votre diplôme le plus récent, en un seul PDF. 3 Mo maximum.")),
-        field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Any document related to the program you apply to (certificates, attestations…), together in one PDF. Up to 3 MB.", "Tout document en rapport avec la formation demandée (certificats, attestations…), réunis dans un seul PDF. 3 Mo maximum.")),
+        field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card: one PDF, or photos of each page.", "Votre CV à jour et votre passeport ou carte d’identité : un seul PDF, ou des photos de chaque page.")),
+        field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma: one PDF, or a photo of each page.", "Votre diplôme le plus récent : un PDF, ou une photo de chaque page.")),
+        field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Certificates or attestations related to your program: one PDF, or photos.", "Certificats ou attestations liés à la formation : un seul PDF, ou des photos.")),
         f'<div class="full lp-meter" data-meter><div><i></i></div><p class="data" aria-live="polite">{t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.")}</p></div>',
-    ]), t("PDF files only. Your files go to the admissions team only.",
-          "Fichiers PDF uniquement. Vos fichiers vont à l’équipe des admissions uniquement."))
+    ]), t("No scanner needed: photograph your pages, we turn them into one light PDF. Your files go to the admissions team only.",
+          "Pas besoin de scanner : photographiez vos pages, nous en faisons un PDF léger. Vos fichiers vont à l’équipe des admissions uniquement."))
     five = step(5, either(t("Check, then pay", "Vérifiez, puis payez"), t("Check, then send", "Vérifiez, puis envoyez")), f'''<dl class="facts full lp-review" data-review></dl>
 <p class="full prep-note" data-when="closed">{t("Nothing is charged today. Your application is complete once your documents and the non-refundable USD 20 fee are received. Our team will contact you.", "Rien n’est débité aujourd’hui. Votre candidature est complète une fois vos pièces et les 20 $ US de frais, non remboursables, reçus. Notre équipe vous contactera.")}</p>
+<p class="full lp-almost" data-when="open"><strong>{t("Your application is almost complete.", "Votre candidature est presque terminée.")}</strong> {t("Complete your payment to officially submit your application.", "Réglez les frais pour la soumettre officiellement.")}</p>
 <div class="full lp-bill" data-when="open">
 <div><span>{t("Application fee", "Frais de candidature")}</span><strong>{t("USD 20.00", "20,00 $ US")}</strong></div>
 <ul class="marks">
@@ -769,7 +768,7 @@ def funnel():
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="marketing_consent" name="marketing_consent">
 <span>{t("Optional: send me news about AmeriBridge programs. I can stop at any time.", "Facultatif : envoyez-moi des nouvelles des programmes AmeriBridge. Je peux arrêter à tout moment.")}</span></label></div>''')
 
-    send = t("<span>Send and pay <span class='nowrap'>USD 20</span></span>", "<span>Envoyer et payer <span class='nowrap'>20 $ US</span></span>")
+    send = t("<span>Pay <span class='nowrap'>USD 20</span> and submit</span>", "<span>Payer <span class='nowrap'>20 $ US</span> et soumettre</span>")
     form = f'''<form class="form apply lp-form" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
 {hidden([("language", kit.LANG), ("source", ""), ("flow", "2027"), ("submission_id", ""), ("consent_ads", ""), ("fbp", ""), ("fbc", "")])}
 {HONEYPOT}
@@ -788,8 +787,8 @@ def funnel():
 <p>{t("Sending documents and paying online is not available right now. Our team will contact you to complete your application. No payment has been taken.", "L’envoi des pièces et le paiement en ligne sont indisponibles pour le moment. Notre équipe vous contactera pour compléter votre candidature. Aucun paiement n’a été effectué.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Write to us now", "Nous écrire maintenant")}</a></div></div>'''
     pending = f'''<div class="lp-pending" data-pending hidden tabindex="-1">
-<h2>{t("Your payment is waiting.", "Votre paiement vous attend.")}</h2>
-<p>{t("Your documents were received. Reference", "Vos pièces ont été reçues. Référence")} <strong data-pending-ref></strong>. {t("The application is complete once the USD 20 fee is paid.", "La candidature est complète une fois les 20 $ US payés.")}</p>
+<h2>{t("Your application is almost complete.", "Votre candidature est presque terminée.")}</h2>
+<p>{t("Complete your payment to officially submit it. Nothing to fill in or upload again. Reference", "Réglez les frais pour la soumettre officiellement. Rien à saisir ni à joindre de nouveau. Référence")} <strong data-pending-ref></strong>.</p>
 <div class="actions"><a class="btn" data-pending-pay href="#">{t("Return to the payment page", "Revenir à la page de paiement")}</a>
 <button type="button" class="btn ghost" data-pending-restart>{t("Start again", "Recommencer")}</button></div>
 <p class="data" data-pending-gone hidden>{t("This payment page has expired. Write to us on WhatsApp and we will send you a new link, or start again.", "Cette page de paiement a expiré. Écrivez-nous sur WhatsApp pour recevoir un nouveau lien, ou recommencez.")}</p></div>'''
@@ -834,14 +833,15 @@ def confirmation():
 <div class="wrap lp-confirm">
 <div data-when="checking" role="status"><h1>{t("Checking your <em>payment…</em>", "Vérification du <em>paiement…</em>")}</h1>
 <p>{t("A few seconds. Do not pay again.", "Quelques secondes. Ne payez pas une seconde fois.")}</p></div>
-<div data-when="paid" hidden><h1>{t("Application received. <em>Fee paid.</em>", "Candidature reçue. <em>Frais payés.</em>")}</h1>
+<div data-when="paid" hidden><h1>{t("Application <em>submitted.</em>", "Candidature <em>soumise.</em>")}</h1>
+<p class="lead">{t("Application successfully submitted. Our admissions team will now review your application.", "Votre candidature est soumise. Notre équipe des admissions va maintenant l’examiner.")}</p>
 <dl class="facts"><div><dt>{t("Reference", "Référence")}</dt><dd data-ref></dd></div>
 <div><dt>{t("Program", "Programme")}</dt><dd data-program></dd></div>
 <div><dt>{t("Amount", "Montant")}</dt><dd data-amount></dd></div></dl>
 <h2>{t("What happens next", "La suite")}</h2><ul class="marks">{next_steps}</ul>
 <p>{t("Paying the fee is not an admission: the committee decides after reviewing your file.", "Le paiement des frais ne vaut pas admission : le comité décide après examen du dossier.")}</p></div>
 <div data-when="open" hidden><h1>{t("The payment is <em>not completed.</em>", "Le paiement <em>n’est pas terminé.</em>")}</h1>
-<p>{t("Nothing has been confirmed. If you were charged, do not pay again: write to us with your reference.", "Rien n’est confirmé. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous avec votre référence.")} <strong data-ref></strong></p>
+<p>{t("Your application is not submitted yet. If you were charged, do not pay again: write to us with your reference.", "Votre candidature n’est pas encore soumise. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous avec votre référence.")} <strong data-ref></strong></p>
 <div class="actions"><a class="btn" href="{path("apply")}">{t("Back to my application", "Revenir à ma candidature")}</a></div></div>
 <div data-when="unknown" hidden><h1>{t("We could not check <em>your payment.</em>", "Impossible de vérifier <em>le paiement.</em>")}</h1>
 <p>{t("This does not mean it failed. Do not pay again. If you paid, a confirmation e-mail follows; otherwise write to us.", "Cela ne signifie pas qu’il a échoué. Ne payez pas à nouveau. Si vous avez payé, un e-mail de confirmation suit ; sinon écrivez-nous.")}</p>

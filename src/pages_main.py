@@ -229,7 +229,7 @@ def register_form():
                ("Doctor of Medicine (MD)", t("Doctor of Medicine (MD)", "Doctorat en médecine (MD)")),
                ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
                ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
-    send_label = t("<span>Send my application and pay <span class='nowrap'>(USD 20)</span></span>", "<span>Envoyer ma candidature et payer <span class='nowrap'>(20 $ US)</span></span>")
+    send_label = t("<span>Pay <span class='nowrap'>USD 20</span> and submit</span>", "<span>Payer <span class='nowrap'>20 $ US</span> et soumettre</span>")
     return f'''<div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
 {hidden([("language", kit.LANG), ("source", "")])}
@@ -253,18 +253,18 @@ def register_form():
 </div>
 <div class="part full" role="group" aria-labelledby="part-3">
 <h3 class="part-title" id="part-3"><span class="n" aria-hidden="true">3</span>{t("Your documents", "Vos documents")}</h3>
-{field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card, together in one PDF. Up to 3 MB.", "Votre CV à jour et votre passeport ou carte d’identité, réunis dans un seul PDF. 3 Mo maximum."))}
-{field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma, in one PDF. Up to 3 MB.", "Votre diplôme le plus récent, en un seul PDF. 3 Mo maximum."))}
-{field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Any document related to the program you apply to (certificates, attestations…), together in one PDF. Up to 3 MB.", "Tout document en rapport avec la formation demandée (certificats, attestations…), réunis dans un seul PDF. 3 Mo maximum."))}
-<p class="full data">{t("PDF files only. All files together: 4 MB at most.", "Fichiers PDF uniquement. Tous les fichiers ensemble : 4 Mo au maximum.")}</p>
+{field("cv", t("Your CV and your ID", "Votre CV et votre pièce d’identité"), "file", full=True, hint=t("Your up-to-date CV and your passport or national ID card: one PDF, or photos of each page.", "Votre CV à jour et votre passeport ou carte d’identité : un seul PDF, ou des photos de chaque page."))}
+{field("diplomas", t("Your last diploma", "Votre dernier diplôme"), "file", full=True, hint=t("Your most recent diploma: one PDF, or a photo of each page.", "Votre diplôme le plus récent : un PDF, ou une photo de chaque page."))}
+{field("other_documents", t("Documents related to your program", "Documents liés à la formation"), "file", full=True, required=False, hint=t("Certificates or attestations related to your program: one PDF, or photos.", "Certificats ou attestations liés à la formation : un seul PDF, ou des photos."))}
+<p class="full data">{t("PDF or photos, turned into one light PDF. All files together: 4 MB at most.", "PDF ou photos, réunies en un PDF léger. Tous les fichiers ensemble : 4 Mo au maximum.")}</p>
 <p class="full prep-note">{committee_note()}</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">
 <h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>{t("Application fee", "Frais de candidature")}</h3>
 <dl class="facts full" style="margin-top:0">
 <div><dt>{t("Amount", "Montant")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
-<div><dt>{t("How", "Comment")}</dt><dd>{t("When you send this form, your documents reach our team and you go to a secure Stripe page to pay. Card details are entered there, not on this website.", "Quand vous envoyez ce formulaire, vos documents parviennent à notre équipe et vous passez sur une page sécurisée Stripe pour payer. Les données de carte y sont saisies, pas sur ce site.")}</dd></div>
-<div><dt>{t("Then", "Ensuite")}</dt><dd>{t("Once the payment goes through, you receive an automatic e-mail confirming your application, with your reference.", "Dès que le paiement est effectué, vous recevez un e-mail automatique qui confirme votre candidature, avec votre référence.")}</dd></div>
+<div><dt>{t("How", "Comment")}</dt><dd>{t("You continue to a secure Stripe page to pay. Card details are entered there, not on this website.", "Vous passez sur une page sécurisée Stripe pour payer. Les données de carte y sont saisies, pas sur ce site.")}</dd></div>
+<div><dt>{t("Then", "Ensuite")}</dt><dd>{t("Your application is officially submitted only once the payment is confirmed. You then receive an e-mail with your reference.", "Votre candidature n’est officiellement soumise qu’après confirmation du paiement. Vous recevez alors un e-mail avec votre référence.")}</dd></div>
 </dl>
 {consent(t("The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is non-refundable and is not an admission.", "Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US sont non remboursables et ne valent pas admission."), "application_consent")}
 </div>
@@ -339,16 +339,16 @@ def english_program():
 
 def application_received():
     """Page où Stripe ramène le candidat une fois le paiement effectué."""
-    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>received.</em>", "Candidature <em>reçue.</em>")}</h1>
-<p class="lead">{t("Thank you for applying to AmeriBridge University.", "Merci d’avoir candidaté à AmeriBridge University.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>submitted.</em>", "Candidature <em>soumise.</em>")}</h1>
+<p class="lead">{t("Application successfully submitted. Our admissions team will now review your application.", "Votre candidature est soumise. Notre équipe des admissions va maintenant l’examiner.")}</p><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec"><div class="wrap split top-align">
 <div class="reveal"><h2>{t("Your <em>confirmation.</em>", "Votre <em>confirmation.</em>")}</h2>
 <p class="lead" id="ref-line" hidden>{t("Your reference:", "Votre référence :")} <strong id="ref"></strong></p>
-<p>{t("You receive an automatic e-mail confirming your application. If you do not see it, check your spam folder, then write to us with your reference.", "Vous recevez un e-mail automatique qui confirme votre candidature. Si vous ne le voyez pas, regardez dans vos courriers indésirables, puis écrivez-nous en indiquant votre référence.")}</p></div>
+<p>{t("Once your payment is confirmed, you receive an automatic e-mail: keep it as your proof. If you do not see it, check your spam folder, then write to us with your reference.", "Dès que votre paiement est confirmé, vous recevez un e-mail automatique : gardez-le comme preuve. Si vous ne le voyez pas, regardez dans vos courriers indésirables, puis écrivez-nous en indiquant votre référence.")}</p></div>
 <div class="reveal"><h2>{t("What happens <em>next.</em>", "La <em>suite.</em>")}</h2>
 <p>{t("The Admissions Committee evaluates your application. It may invite you to an interview or ask for other documents. Admission is confirmed by an official letter. The application fee is non-refundable and is not an admission.", "Le comité d’admission évalue votre dossier. Il peut vous inviter à un entretien ou vous demander d’autres documents. L’admission est confirmée par une lettre officielle. Les frais de candidature sont non remboursables et ne valent pas admission.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a><a class="btn dark" href="{url("index.html")}">{t("Back to the home page", "Retour à l’accueil")}</a></div></div>
 </div></section>'''
-    return page("application-received.html", t("Application received | AmeriBridge University", "Candidature reçue | AmeriBridge University"),
-                t("Your application to AmeriBridge University has been received.", "Votre candidature à AmeriBridge University a été reçue."),
+    return page("application-received.html", t("Application submitted | AmeriBridge University", "Candidature soumise | AmeriBridge University"),
+                t("Your application to AmeriBridge University has been submitted.", "Votre candidature à AmeriBridge University a été soumise."),
                 body, "application", preload='<meta name="robots" content="noindex">')

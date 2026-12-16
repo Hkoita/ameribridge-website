@@ -400,7 +400,7 @@
     const problem = (el) => {
       if (el.type === "radio") return el.required && !form.elements[el.name].value;
       if (el.type === "checkbox") return el.required && !el.checked;
-      if (el.type === "file") return el.required && !el.files.length;
+      if (el.type === "file") return el.required && !el.dataset.bytes;
       const v = el.value.trim();
       if (el.required && !v) return true;
       if (el.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return true;
@@ -410,7 +410,7 @@
     };
     const message = (el) => {
       if (el.type === "radio") return t("Choose the program you are applying to.", "Choisissez le programme auquel vous candidatez.");
-      if (el.type === "file") return t("Add this document.", "Ajoutez ce document.");
+      if (el.type === "file") return el.dataset.busy ? t("One moment: your photos are being prepared.", "Un instant : vos photos se préparent.") : t("Add this document.", "Ajoutez ce document.");
       if (el.type === "email" && el.value.trim()) return t("Enter a valid email address, like name@example.com.", "Saisissez une adresse e-mail valide, comme nom@exemple.com.");
       if (el.type === "tel" && el.value.trim()) return t("Enter your number with the country code, like +221 77 123 45 67.", "Saisissez votre numéro avec l’indicatif, comme +221 77 123 45 67.");
       if (el.tagName === "TEXTAREA" && el.value.trim()) return t("Write at least one short sentence (20 characters).", "Écrivez au moins une courte phrase (20 caractères).");
@@ -427,7 +427,7 @@
       el.setAttribute("aria-describedby", box.id);
     };
     const stepOk = (n) => {
-      const bad = $$("input, select, textarea", steps[n - 1]).filter((el) => el.willValidate && !(el.type === "radio" && el !== form.elements.program[0]));
+      const bad = $$("input, select, textarea", steps[n - 1]).filter((el) => el.willValidate && !el.dataset.more && !(el.type === "radio" && el !== form.elements.program[0]));
       let first = null;
       bad.forEach((el) => {
         const wrong = problem(el);
@@ -441,28 +441,21 @@
       return !first;
     };
 
-    /* Poids total des pièces (les photos sont réduites par ab.js avant l'envoi). */
+    /* Poids total des pièces, telles qu'ab.js les a préparées. */
     const meter = $("[data-meter]", form);
-    const total = () => Object.values(files).reduce((n, f) => n + f, 0);
+    const total = () => $$("input[type=file][name]", form).reduce((n, i) => n + Number(i.dataset.bytes || 0), 0);
     const mb = (n) => (n / 1048576).toFixed(1).replace(".", fr ? "," : ".");
     const showMeter = () => {
       const sum = total();
       $("i", meter).style.transform = `scaleX(${Math.min(1, sum / (4 * 1048576))})`;
       meter.classList.toggle("over", sum > 4 * 1048576);
-      $("p", meter).textContent = sum > 4 * 1048576
-        ? t(`${mb(sum)} MB: over the 4 MB limit. Use lighter files or photos.`, `${mb(sum)} Mo : au-dessus des 4 Mo. Allégez les fichiers ou utilisez des photos.`)
-        : t(`${mb(sum)} MB of 4 MB used.`, `${mb(sum)} Mo utilisés sur 4 Mo.`);
+      $("p", meter).textContent = !sum
+        ? t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.")
+        : sum > 4 * 1048576
+          ? t(`${mb(sum)} MB: over the 4 MB limit.`, `${mb(sum)} Mo : au-dessus des 4 Mo.`)
+          : t(`${mb(sum)} MB of 4 MB used.`, `${mb(sum)} Mo utilisés sur 4 Mo.`);
     };
-    $$("input[type=file]", form).forEach((input) => {
-      const picked = () => {
-        // ab.js écrit « nom · taille » sous le champ une fois la photo réduite.
-        const label = $(".picked", input.closest(".field"))?.textContent || "";
-        const m = label.match(/· ([\d.]+) (KB|MB)$/);
-        if (m) files[input.name] = Number(m[1]) * (m[2] === "MB" ? 1048576 : 1024); else delete files[input.name];
-        showMeter();
-      };
-      new MutationObserver(picked).observe(input.closest(".field"), { childList: true, subtree: true, characterData: true });
-    });
+    form.addEventListener("ab:docs", showMeter);
 
     /* Relecture */
     const review = $("[data-review]", form);
@@ -481,7 +474,7 @@
         [t("Degree", "Diplôme"), text("highest_degree"), 3],
         [t("Profession", "Profession"), text("profession"), 3],
         [t("English", "Anglais"), text("english_level"), 3],
-        [t("Documents", "Pièces"), $$("input[type=file]", form).map((i) => i.files[0]?.name).filter(Boolean).join(", "), 4],
+        [t("Documents", "Pièces"), $$("input[type=file][name]", form).filter((i) => i.dataset.label).map((i) => `${form.querySelector(`label[for="${i.id}"]`).firstChild.textContent.trim()} (${i.dataset.label})`).join(", "), 4],
       ];
       review.textContent = "";
       rows.filter((row) => !(closed && row[2] === 4)).forEach(([k, v, step]) => {
@@ -597,7 +590,6 @@
       $("[data-step-count]").textContent = t("Step 6 of 6 · Payment", "Étape 6 sur 6 · Paiement");
     }
     showMeter();
-    $("p", meter).textContent = t("All files together: 4 MB at most.", "Tous les fichiers ensemble : 4 Mo au maximum.");
 
     /* Le service de candidature dit lui-même s'il est réglé : 503 = pas encore, 405 = prêt. */
     fetch(form.getAttribute("action"), { headers: { Accept: "application/json" }, cache: "no-store" })

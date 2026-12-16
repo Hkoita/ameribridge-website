@@ -22,11 +22,11 @@ python3 src/art.py       # images (lit ../_STUDIO en lecture seule ; Pillow requ
 
 ## Candidature en ligne
 Fonctionnement :
-1. `POST /api/apply` (`server/handlers.js`) contrôle le dossier (type réel des fichiers lu dans les premiers octets, 3 Mo par document, 4 Mo en tout), crée la session de paiement Stripe (20 $ US fixé côté serveur, référence `AB-XXXXXXXX`), puis envoie à l'équipe un e-mail avec les documents en pièces jointes (« en attente de paiement »). Si Stripe ou l'e-mail échoue, le candidat n'est pas envoyé payer.
+1. `POST /api/apply` (`server/handlers.js`) contrôle le dossier (type réel des fichiers lu dans les premiers octets, PDF uniquement, 4 Mo en tout), crée la session de paiement Stripe (20 $ US fixé côté serveur, référence `AB-XXXXXXXX`), puis envoie à l'équipe un e-mail « NOT SUBMITTED (unpaid) » qui garde les documents en pièces jointes. Le candidat ne reçoit aucun e-mail avant d'avoir payé. Si Stripe ou l'e-mail échoue, le candidat n'est pas envoyé payer.
 2. Le candidat paie sur la page Stripe, puis revient sur `/application-received.html`.
-3. `POST /api/stripe-webhook` reçoit l'événement `checkout.session.completed` (signature vérifiée), envoie l'e-mail automatique au candidat (en français s'il a candidaté depuis la page française) et un avis « PAID » à l'équipe. Les autres paiements du compte Stripe sont ignorés (il faut `metadata.kind = application`).
+3. `POST /api/stripe-webhook` reçoit l'événement `checkout.session.completed` (signature vérifiée), contrôle que le paiement est bien de 20 $ US, envoie l'e-mail automatique au candidat (en français s'il a candidaté depuis la page française) et « APPLICATION SUBMITTED (paid) » à l'équipe. Il marque ensuite le paiement chez Stripe (`metadata.notified`) pour qu'un événement renvoyé ne produise pas de doublon, et signale à l'équipe un éventuel second paiement de la même personne pour le même programme. Les autres paiements du compte Stripe sont ignorés (il faut `metadata.kind = application`).
 - Aucune base de données : les informations du dossier sont dans les métadonnées de la session Stripe, les documents dans l'e-mail de l'équipe. Les documents ne sont stockés ni sur le site ni dans le dépôt.
-- Les photos sont réduites dans le navigateur avant l'envoi (2200 px, JPEG) ; un PDF de plus de 3 Mo est refusé avec un message.
+- Les photos (une ou plusieurs pages) deviennent un PDF dans le navigateur ; si le dossier dépasse 4 Mo, les photos sont allégées ensemble (jusqu'à 1600 px). Un PDF de plus de 4 Mo est refusé avec le conseil de photographier les pages. Aller au-delà de 4 Mo demandera un stockage de fichiers (la requête est limitée à 4,5 Mo par la plateforme).
 
 Réglages à faire dans Vercel (Project Settings, Environment Variables), jamais dans le dépôt :
 - `STRIPE_SECRET_KEY` : clé secrète Stripe (clé `sk_test_` pour un essai, `sk_live_` en production).

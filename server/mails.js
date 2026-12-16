@@ -20,7 +20,7 @@ export function studentConfirmation({ ref, name, language, program }) {
     : (p.start ? ` The program starts on ${p.start}.` : " The program start date will be given to you.");
   const copy = fr ? {
     hello: `Bonjour ${name},`,
-    lead: `Nous avons bien reçu votre candidature au ${p.fr} d’AmeriBridge University.`,
+    lead: `Votre candidature au ${p.fr} d’AmeriBridge University est soumise. Notre équipe des admissions va maintenant l’examiner.`,
     path: p.english ? `Le programme commence le ${PREP_START.fr}.` : `Votre parcours commence par la préparation en anglais, à partir du ${PREP_START.fr}.${start}`,
     ref: "Référence",
     received: "Reçu : vos informations, votre CV et votre pièce d’identité, votre dernier diplôme, vos éventuels documents liés à la formation et le paiement des frais de candidature (20 $ US).",
@@ -28,10 +28,10 @@ export function studentConfirmation({ ref, name, language, program }) {
     nextText: "La commission d’admission évalue votre dossier de candidature. Si nécessaire, elle peut solliciter un entretien d’évaluation avec vous et/ou demander des documents complémentaires avant de se prononcer sur votre admission définitive. La décision vous est communiquée par une lettre officielle d’admission. Viennent ensuite le paiement des frais de scolarité, avec un reçu officiel, puis votre inscription et votre accès à la plateforme d’apprentissage (LMS).",
     rule: "Les frais de candidature sont non remboursables. Leur paiement ne vaut pas admission.",
     ask: `Une question ? WhatsApp ${PHONE} ou ${EMAIL}. Indiquez votre référence ${ref}.`,
-    subject: `Nous avons bien reçu votre candidature (${ref})`,
+    subject: `Candidature soumise (${ref})`,
   } : {
     hello: `Hello ${name},`,
-    lead: `We have received your application to the ${p.name} at AmeriBridge University.`,
+    lead: `Your application to the ${p.name} at AmeriBridge University has been successfully submitted. Our admissions team will now review it.`,
     path: p.english ? `The program starts on ${PREP_START.en}.` : `Your path begins with English preparation, starting ${PREP_START.en}.${start}`,
     ref: "Reference",
     received: "Received: your details, your CV and ID, your last diploma, any documents related to your program you added and your application fee payment (USD 20).",
@@ -39,7 +39,7 @@ export function studentConfirmation({ ref, name, language, program }) {
     nextText: "The Admissions Committee evaluates your application. If necessary, it may invite you to an evaluation interview and/or ask for additional documents before deciding on your final admission. You receive its decision in an official admission letter. Then come tuition payment, with an official receipt, and your student registration and access to the learning platform (LMS).",
     rule: "The application fee is non-refundable, and paying it is not an admission.",
     ask: `Questions? WhatsApp ${PHONE} or ${EMAIL}. Quote your reference ${ref}.`,
-    subject: `We have received your application (${ref})`,
+    subject: `Application successfully submitted (${ref})`,
   };
   const text = [copy.hello, "", copy.lead, copy.path, "", `${copy.ref}${fr ? " :" : ":"} ${ref}`, copy.received, "", copy.next, copy.nextText, copy.rule, "", copy.ask, "", "AmeriBridge University", ADDRESS].join("\n");
   return {
@@ -69,10 +69,11 @@ const detailLines = (d) => [
   ...(d.flow === "2027" ? [`Landing page: Admissions 2027`, `Wants news about programs: ${d.marketing_consent ? "yes" : "no"}`] : []),
 ];
 
-/** Pour l'équipe : dossier reçu avec ses documents, paiement pas encore fait. */
+/** Pour l'équipe, avant paiement : les documents mis de côté. Ce n'est pas une candidature soumise. */
 export function adminReceived({ ref, data, files }) {
+  const warning = `NOT SUBMITTED. Do not process yet: the application fee has not been paid. This message only keeps the documents. If Stripe confirms the payment, a second e-mail “APPLICATION SUBMITTED” follows with the reference ${ref}.`;
   const text = [
-    `New application ${ref}. Payment is NOT confirmed yet: a second e-mail follows when Stripe confirms it.`,
+    warning,
     "",
     ...detailLines(data),
     "",
@@ -83,25 +84,43 @@ export function adminReceived({ ref, data, files }) {
     `Attached: ${files.map((f) => f.name).join(", ")}`,
   ].join("\n");
   return {
-    subject: `[${ref}] ${programName(data.program)}: application received, awaiting payment (${data.full_name})`,
+    subject: `[${ref}] NOT SUBMITTED (unpaid), ${programName(data.program)}: ${data.full_name}`,
     text,
-    html: wrap(`<p><strong>New application ${ref}</strong><br>Payment is <strong>not confirmed yet</strong>: a second e-mail follows when Stripe confirms it.</p><pre style="white-space:pre-wrap;font-family:inherit">${h(text.split("\n").slice(2).join("\n"))}</pre>`),
+    html: wrap(`<p style="background:#fff1ef;color:#7a1a14;padding:12px 14px;border-radius:8px"><strong>${h(warning)}</strong></p><pre style="white-space:pre-wrap;font-family:inherit">${h(text.split("\n").slice(2).join("\n"))}</pre>`),
   };
 }
 
-/** Pour l'équipe : paiement confirmé par Stripe. */
-export function adminPaid({ ref, meta, amount, sessionId, mode }) {
+/** Pour l'équipe : paiement confirmé par Stripe, la candidature est soumise. */
+export function adminPaid({ ref, meta, amount, sessionId, mode, others = [] }) {
   const text = [
-    `Application ${ref}: PAYMENT CONFIRMED by Stripe (USD ${(amount / 100).toFixed(2)}${mode === "live" ? "" : ", TEST MODE"}).`,
+    `Application ${ref}: SUBMITTED. Payment confirmed by Stripe (USD ${(amount / 100).toFixed(2)}${mode === "live" ? "" : ", TEST MODE"}).`,
+    ...(others.length ? ["", `WARNING: another successful payment exists for this person and program (${others.join(", ")}). Check for a double charge and refund it in Stripe.`] : []),
     "",
     ...detailLines(meta),
     "",
-    "The documents are attached to the first e-mail with this reference.",
+    `The documents are attached to the earlier e-mail with the reference ${ref}.`,
     `Stripe session: ${sessionId}`,
     "The applicant has been sent the automatic confirmation.",
   ].join("\n");
   return {
-    subject: `[${ref}] PAID, ${programName(meta.program)}: ${meta.full_name}`,
+    subject: `[${ref}] APPLICATION SUBMITTED (paid), ${programName(meta.program)}: ${meta.full_name}`,
+    text,
+    html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
+  };
+}
+
+/** Pour l'équipe : Stripe annonce un paiement qui n'est pas de 20 $ US. Rien n'a été confirmé au candidat. */
+export function adminCheckPayment({ ref, meta, session }) {
+  const text = [
+    `Application ${ref}: CHECK THIS PAYMENT IN STRIPE. It is marked paid but is not USD 20.00 (amount ${session.amount_total}, currency ${session.currency}).`,
+    "Nothing has been confirmed to the applicant.",
+    "",
+    ...detailLines(meta),
+    "",
+    `Stripe session: ${session.id}`,
+  ].join("\n");
+  return {
+    subject: `[${ref}] Payment to check: ${meta.full_name}`,
     text,
     html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
   };
@@ -122,20 +141,6 @@ const note = ({ fr, subject, name, lines, link, label, ref }) => {
   };
 };
 
-/** Dossier reçu, paiement pas encore fait : le lien permet de finir sans tout renvoyer. */
-export function paymentPending({ ref, name, language, program, url }) {
-  const fr = language === "fr";
-  const p = PROGRAMS[program] || PROGRAMS.mgph;
-  return note({
-    fr, ref, name, link: url,
-    subject: fr ? `Il reste le paiement pour compléter votre candidature (${ref})` : `One step left: pay to complete your application (${ref})`,
-    label: fr ? "Payer les 20 $ US" : "Pay the USD 20 fee",
-    lines: fr
-      ? [`Vos documents pour le ${p.fr} sont arrivés. Référence : ${ref}.`, "Votre candidature n’est complète qu’après le paiement des frais de candidature (20 $ US, non remboursables). Ce paiement ne vaut pas admission.", "Le lien est valable 24 heures. Si vous avez déjà payé, ignorez ce message : une confirmation séparée vous est envoyée."]
-      : [`Your documents for the ${p.name} have arrived. Reference: ${ref}.`, "Your application is complete only once the application fee is paid (USD 20, non-refundable). Paying it is not an admission.", "The link is valid for 24 hours. If you have already paid, ignore this message: a separate confirmation is sent to you."],
-  });
-}
-
 /** La page de paiement a expiré sans paiement : lien de reprise fourni par Stripe, envoyé une seule fois. */
 export function paymentReminder({ ref, name, language, url }) {
   const fr = language === "fr";
@@ -144,8 +149,8 @@ export function paymentReminder({ ref, name, language, url }) {
     subject: fr ? `Votre candidature attend son paiement (${ref})` : `Your application is waiting for payment (${ref})`,
     label: fr ? "Reprendre le paiement" : "Resume the payment",
     lines: fr
-      ? ["Nous avons vos documents, mais les frais de candidature (20 $ US, non remboursables) n’ont pas été payés.", "Si vous souhaitez toujours candidater, reprenez le paiement ci-dessous. Sinon, rien à faire : ce rappel n’est envoyé qu’une fois."]
-      : ["We have your documents, but the application fee (USD 20, non-refundable) has not been paid.", "If you still wish to apply, resume the payment below. Otherwise there is nothing to do: this reminder is sent only once."],
+      ? ["Votre candidature n’est pas soumise : les frais de candidature (20 $ US, non remboursables) n’ont pas été payés.", "Si vous souhaitez toujours candidater, reprenez le paiement ci-dessous. Sinon, rien à faire : ce rappel n’est envoyé qu’une fois."]
+      : ["Your application is not submitted: the application fee (USD 20, non-refundable) has not been paid.", "If you still wish to apply, resume the payment below. Otherwise there is nothing to do: this reminder is sent only once."],
   });
 }
 
@@ -158,8 +163,8 @@ export function paymentFailed({ ref, name, language, url, retry = false }) {
     label: retry ? (fr ? "Réessayer le paiement" : "Try the payment again") : (fr ? "Revenir à ma candidature" : "Back to my application"),
     lines: retry
       ? (fr
-        ? ["Votre paiement des frais de candidature n’a pas abouti, et votre candidature n’est pas encore complète.", "Vos documents sont bien arrivés : il ne manque que le paiement. Vérifiez que votre carte ou votre portefeuille a les fonds nécessaires et autorise les paiements internationaux en ligne, ou essayez un autre moyen de paiement.", "Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
-        : ["Your application fee payment did not go through, so your application is not complete yet.", "Your documents have arrived: only the payment is missing. Check that your card or wallet has enough funds and allows international online payments, or try another payment method.", "If you were charged, do not pay again: write to us."])
+        ? ["Votre paiement des frais de candidature n’a pas abouti : votre candidature n’est pas encore soumise.", "Rien à saisir de nouveau, il ne manque que le paiement. Vérifiez que votre carte ou votre portefeuille a les fonds nécessaires et autorise les paiements internationaux en ligne, ou essayez un autre moyen de paiement.", "Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
+        : ["Your application fee payment did not go through, so your application is not submitted yet.", "Nothing to fill in again: only the payment is missing. Check that your card or wallet has enough funds and allows international online payments, or try another payment method.", "If you were charged, do not pay again: write to us."])
       : (fr
         ? ["Votre paiement des frais de candidature n’a pas abouti, et votre candidature n’est pas encore complète.", "Vérifiez que votre carte autorise les paiements internationaux en ligne, ou essayez une autre carte. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
         : ["Your application fee payment did not go through, so your application is not complete yet.", "Check that your card allows online international payments, or try another card. If you were charged, do not pay again: write to us."]),

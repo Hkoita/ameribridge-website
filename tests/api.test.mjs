@@ -14,6 +14,7 @@ const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
 function fakeWorld() {
   const calls = [];
   const fetchImpl = async (url, init) => {
+    if (url.includes("/payment_intents")) return new Response(JSON.stringify({ data: [] }), { status: 200 });
     calls.push({ url, init });
     if (url.includes("stripe.com")) return new Response(JSON.stringify({ id: "cs_test_1", url: "https://checkout.stripe.test/pay/cs_test_1" }), { status: 200 });
     if (url.includes("resend.com")) return new Response(JSON.stringify({ id: "mail_1" }), { status: 200 });
@@ -104,7 +105,7 @@ test("refus : programme absent, pièce manquante, type faux, fichier trop lourd,
     [formWith({ highest_degree: "None" }), "highest_degree", "required"],
     [formWith({ motivation: "Hi" }), "motivation", "too_short"],
     [formWith({}, { cv: new Uint8Array([0x4d, 0x5a, 1, 2]) }), "cv", "type"],
-    [formWith({}, { cv: new Uint8Array(3 * 1024 * 1024 + 1).fill(0x25) }), "cv", "too_large"],
+    [formWith({}, { cv: new Uint8Array(4 * 1024 * 1024 + 1).fill(0x25) }), "cv", "too_large"],
     [formWith({ application_consent: null }), "application_consent", "consent"],
     [formWith({ email: "pas-un-mail" }), "email", "email"],
     [formWith({ english_level: "Native" }), "english_level", "required"],
@@ -178,7 +179,7 @@ const NOW = 1_800_000_000_000;
 const sign = (raw, secret = "whsec_x", t = Math.floor(NOW / 1000)) => `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex")}`;
 const event = (over = {}, type = "checkout.session.completed") => JSON.stringify({
   id: "evt_1", type, livemode: false,
-  data: { object: { id: "cs_test_1", payment_status: "paid", amount_total: 2000, customer_details: { email: "awa@example.com" },
+  data: { object: { id: "cs_test_1", payment_status: "paid", amount_total: 2000, currency: "usd", customer_details: { email: "awa@example.com" },
     metadata: { kind: "application", ref: "AB-ABCDEFGH", language: "en", full_name: "Awa Diallo", email: "awa@example.com", phone: "+221 77 123 45 67",
       country: "Senegal", program: "mgph", highest_degree: "Bachelor's degree", profession: "Nurse", english_level: "Intermediate" }, ...over } },
 });
@@ -193,12 +194,12 @@ test("paiement confirmé : message automatique au candidat, avis à l'équipe", 
   assert.equal(calls.length, 2);
   const [student, team] = calls.map((c) => JSON.parse(c.init.body));
   assert.deepEqual(student.to, ["awa@example.com"]);
-  assert.match(student.subject, /We have received your application \(AB-ABCDEFGH\)/);
+  assert.match(student.subject, /Application successfully submitted \(AB-ABCDEFGH\)/);
   assert.match(student.text, /application to the Master of Global Public Health/);
   assert.match(student.text, /English preparation, starting January 18, 2027\. The program starts on June 18, 2027\./);
   assert.match(student.text, /paying it is not an admission/);
   assert.deepEqual(team.to, ["team@example.test"]);
-  assert.match(team.subject, /\[AB-ABCDEFGH\] PAID, Master of Global Public Health/);
+  assert.match(team.subject, /\[AB-ABCDEFGH\] APPLICATION SUBMITTED \(paid\), Master of Global Public Health/);
   assert.match(team.text, /TEST MODE/);
   assert.equal(calls[0].init.headers["idempotency-key"], "confirm-AB-ABCDEFGH");
 });
@@ -208,7 +209,7 @@ test("message en français quand le candidat a postulé en français", async () 
   const raw = event({ metadata: { kind: "application", ref: "AB-ABCDEFGH", language: "fr", full_name: "Awa Diallo", email: "awa@example.com", program: "phd" } });
   await createHandlers({ env: ENV, fetchImpl, now: () => NOW }).webhook(hook(raw, sign(raw)));
   const student = JSON.parse(calls[0].init.body);
-  assert.match(student.subject, /Nous avons bien reçu votre candidature/);
+  assert.match(student.subject, /Candidature soumise/);
   assert.match(student.text, /PhD in Health Sciences/);
   assert.match(student.text, /Le programme débute le 18 juin 2027\./);
   assert.match(student.text, /Référence : AB-ABCDEFGH/);

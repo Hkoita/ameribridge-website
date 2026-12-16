@@ -3,8 +3,8 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const FEE_CENTS = 2000; // 20 $ US, frais de candidature non remboursables
-export const FILE_MAX = 3 * 1024 * 1024; // par document
 export const TOTAL_MAX = 4 * 1024 * 1024; // tous les documents (la plateforme refuse 4,5 Mo par requête)
+export const FILE_MAX = TOTAL_MAX; // un seul document peut prendre toute la place : c'est la requête qui est limitée
 
 /** Programmes ouverts à la candidature. La préparation en anglais du 18 janvier 2027 fait partie du parcours. */
 export const PROGRAMS = {
@@ -169,6 +169,7 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
     ["payment_intent_data[receipt_email]", data.email],
     ["payment_intent_data[description]", `Application fee ${ref}`],
     ["payment_intent_data[metadata][ref]", ref],
+    ["payment_intent_data[metadata][dedupe]", dedupeKey(data.email, data.program)],
     ["metadata[ref]", ref],
     ["metadata[kind]", "application"],
     ["metadata[language]", lang],
@@ -185,7 +186,6 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
   if (campaign) {
     pairs.push(
       ["metadata[flow]", "2027"],
-      ["payment_intent_data[metadata][dedupe]", dedupeKey(data.email, data.program)],
       // À l'expiration, Stripe fournit un lien pour reprendre le même paiement (voir le webhook).
       ["after_expiration[recovery][enabled]", "true"],
     );
@@ -210,19 +210,55 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
   return body;
 }
 
-/** Un paiement des frais déjà réussi pour cette personne et ce programme ? En cas de doute, non. */
-export async function findPaidApplication({ cfg, fetchImpl, dedupe }) {
+/** Les frais sont-ils vraiment réglés ? Statut payé ET 20 $ US. Quand Stripe fait payer en monnaie locale
+    (Adaptive Pricing), la session reste en dollars ; l'ancienne forme le dit dans currency_conversion. */
+export function isFeePaid(session) {
+  if (session?.payment_status !== "paid") return false;
+  const fee = (currency, amount) => String(currency || "").toLowerCase() === "usd" && amount === FEE_CENTS;
+  return fee(session.currency, session.amount_total)
+    || fee(session.currency_conversion?.source_currency, session.currency_conversion?.amount_total);
+}
+
+/** Paiements des frais déjà réussis pour cette personne et ce programme. En cas de doute, aucun. */
+export async function paidIntents({ cfg, fetchImpl, dedupe }) {
   try {
     const query = `status:'succeeded' AND metadata['dedupe']:'${dedupe}'`;
-    const res = await fetchImpl(`https://api.stripe.com/v1/payment_intents/search?query=${encodeURIComponent(query)}&limit=1`, {
+    const res = await fetchImpl(`https://api.stripe.com/v1/payment_intents/search?query=${encodeURIComponent(query)}&limit=3`, {
       method: "GET", headers: { authorization: `Bearer ${cfg.stripeKey}` },
     });
-    if (!res.ok) return false;
+    if (!res.ok) return [];
     const body = await res.json();
-    return Array.isArray(body.data) && body.data.length > 0;
+    return Array.isArray(body.data) ? body.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export const findPaidApplication = async (args) => (await paidIntents(args)).length > 0;
+
+/* Marque posée sur le paiement une fois les messages partis : Stripe peut renvoyer le même événement pendant
+   des jours, alors que Resend ne retient ses clés d'envoi que 24 heures. Jamais bloquant. */
+export async function wasNotified({ cfg, fetchImpl, id }) {
+  if (!id || !cfg.stripeKey) return false;
+  try {
+    const res = await fetchImpl(`https://api.stripe.com/v1/payment_intents/${encodeURIComponent(id)}`, {
+      method: "GET", headers: { authorization: `Bearer ${cfg.stripeKey}` },
+    });
+    return res.ok && (await res.json())?.metadata?.notified === "1";
   } catch {
     return false;
   }
+}
+
+export async function markNotified({ cfg, fetchImpl, id }) {
+  if (!id || !cfg.stripeKey) return;
+  try {
+    await fetchImpl(`https://api.stripe.com/v1/payment_intents/${encodeURIComponent(id)}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${cfg.stripeKey}`, "content-type": "application/x-www-form-urlencoded" },
+      body: formEncode([["metadata[notified]", "1"]]),
+    });
+  } catch { /* sans la marque, les clés d'envoi de Resend évitent encore les doublons pendant 24 h */ }
 }
 
 /** Relit une session de paiement chez Stripe : la seule source fiable de l'état du paiement. */

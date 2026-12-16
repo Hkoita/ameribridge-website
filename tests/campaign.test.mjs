@@ -44,7 +44,7 @@ const post = (body, headers = {}, path = "apply") => new Request(`https://site.t
 const sent = (w) => new URLSearchParams(w.checkout().init.body);
 const make = (w, env = ENV) => createHandlers({ mode: "application", env, fetchImpl: w.fetchImpl, now: () => NOW });
 
-test("campagne : retour sur la confirmation, reprise Stripe, e-mail d'attente au candidat", async () => {
+test("campagne : retour sur la confirmation, reprise Stripe, rien au candidat avant le paiement", async () => {
   const w = world();
   const res = await make(w).apply(post(form()));
   assert.equal(res.status, 200);
@@ -56,23 +56,20 @@ test("campagne : retour sur la confirmation, reprise Stripe, e-mail d'attente au
   assert.equal(stripe.get("metadata[flow]"), "2027");
   assert.match(stripe.get("payment_intent_data[metadata][dedupe]"), /^[a-f0-9]{32}$/);
   assert.doesNotMatch(stripe.get("payment_intent_data[metadata][dedupe]"), /awa/);
-  const [team, candidate] = w.mails();
+  assert.equal(w.mails().length, 1, "avant le paiement, le candidat ne reçoit rien");
+  const [team] = w.mails();
   assert.deepEqual(team.to, ["team@example.test"]);
+  assert.match(team.subject, /NOT SUBMITTED \(unpaid\)/);
+  assert.match(team.text, /Do not process yet/);
   assert.match(team.text, /Landing page: Admissions 2027/);
   assert.match(team.text, /Wants news about programs: no/);
-  assert.deepEqual(candidate.to, ["awa@example.com"]);
-  assert.match(candidate.subject, new RegExp(`One step left.*${ref}`));
-  assert.match(candidate.text, /complete only once the application fee is paid/);
-  assert.match(candidate.text, /not an admission/);
-  assert.ok(candidate.text.includes(url));
-  assert.equal(candidate.attachments, undefined, "les documents ne repartent jamais vers le candidat");
 });
 
 test("français : adresses et messages en français", async () => {
   const w = world();
   await make(w).apply(post(form({ language: "fr" })));
   assert.equal(sent(w).get("success_url"), "https://site.test/fr/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}");
-  assert.match(w.mails()[1].subject, /Il reste le paiement/);
+  assert.equal(w.mails().length, 1);
 });
 
 test("double envoi identique : même référence et mêmes clés d'idempotence", async () => {
@@ -85,8 +82,8 @@ test("double envoi identique : même référence et mêmes clés d'idempotence",
   assert.equal(keys.length, 2);
   assert.equal(keys[0], keys[1]);
   const mails = w.mails().map((m) => m.key);
-  assert.equal(mails[0], mails[2]);
-  assert.equal(mails[1], mails[3]);
+  assert.equal(mails.length, 2);
+  assert.equal(mails[0], mails[1]);
   const changed = await (await apply(post(form({ profession: "Midwife" })))).json();
   assert.equal(changed.ref, first.ref, "même dossier");
   assert.notEqual(w.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")[2].init.headers["idempotency-key"], keys[0]);
@@ -103,11 +100,6 @@ test("frais déjà payés pour cette adresse et ce programme : pas de second pai
 
 test("recherche Stripe indisponible : la candidature continue", async () => {
   const w = world({ searchStatus: 500 });
-  assert.equal((await make(w).apply(post(form()))).status, 200);
-});
-
-test("e-mail d'attente en panne : la candidature continue", async () => {
-  const w = world({ mailStatus: (m) => (m.to[0] === "team@example.test" ? 200 : 500) });
   assert.equal((await make(w).apply(post(form()))).status, 200);
 });
 
@@ -172,7 +164,7 @@ test("prospect : l'ancienne demande « recontactez-moi » est refusée, aucun e-
 // ---------------------------------------------------------------- webhook
 const sign = (raw) => { const t = Math.floor(NOW / 1000); return `t=${t},v1=${createHmac("sha256", "whsec_x").update(`${t}.${raw}`).digest("hex")}`; };
 const event = (type, object = {}) => {
-  const raw = JSON.stringify({ id: "evt_1", type, livemode: false, data: { object: { id: "cs_test_abc123", amount_total: 2000, customer_details: { email: "awa@example.com" }, metadata: META, payment_status: "unpaid", ...object } } });
+  const raw = JSON.stringify({ id: "evt_1", type, livemode: false, data: { object: { id: "cs_test_abc123", amount_total: 2000, currency: "usd", customer_details: { email: "awa@example.com" }, metadata: META, payment_status: "unpaid", ...object } } });
   return new Request("https://site.test/api/stripe-webhook", { method: "POST", body: raw, headers: { "stripe-signature": sign(raw) } });
 };
 
@@ -227,7 +219,7 @@ test("carte refusée : message d'aide tout de suite, avec le lien de la même pa
   assert.match(mail.subject, /did not go through/);
   assert.ok(mail.text.includes("https://checkout.stripe.test/pay/cs_test_abc123"), "le lien rouvre la même page de paiement");
   assert.match(mail.text, /Try the payment again/);
-  assert.match(mail.text, /documents have arrived/);
+  assert.match(mail.text, /not submitted yet/);
   assert.match(mail.text, /do not pay again/);
   assert.equal(mail.attachments, undefined);
 });

@@ -1,15 +1,17 @@
 // Candidature en ligne : réception du dossier (formulaire + documents) puis confirmation du paiement.
 //
-//   POST /api/apply           reçoit le dossier, ouvre la page de paiement Stripe, envoie les documents à l'équipe
-//   POST /api/stripe-webhook  Stripe confirme le paiement : message automatique au candidat et à l'équipe ;
+//   POST /api/apply           reçoit le dossier, ouvre la page de paiement Stripe, met les documents de côté
+//                             (e-mail « non soumis » à l'équipe). Le candidat ne reçoit rien avant d'avoir payé.
+//   POST /api/stripe-webhook  Stripe confirme le paiement : la candidature est soumise, message au candidat et à l'équipe ;
 //                             paiement refusé (payment_intent.payment_failed) : message d'aide avec le lien pour réessayer
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
 //   POST /api/lead            personne qui demande à être informée de l'ouverture (mode « interest »)
 import {
-  json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS,
-  redact, createCheckoutSession, findPaidApplication, retrieveSession, sessionForIntent, sendConversion, verifyStripeSignature, sendMail,
+  json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS, FEE_CENTS,
+  redact, createCheckoutSession, findPaidApplication, paidIntents, isFeePaid, wasNotified, markNotified,
+  retrieveSession, sessionForIntent, sendConversion, verifyStripeSignature, sendMail,
 } from "./shared.js";
-import { studentConfirmation, adminReceived, adminPaid, paymentPending, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
+import { studentConfirmation, adminReceived, adminPaid, adminCheckPayment, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
 import { MODE } from "./campaign.js";
 
 const wantsPage = (request) => (request.headers.get("accept") || "").includes("text/html");
@@ -53,7 +55,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     if (Object.keys(errors).length) return fail(request, cfg, 422, "invalid_fields", errors, data);
 
     const campaign = data.flow === "2027";
-    if (campaign && await findPaidApplication({ cfg, fetchImpl, dedupe: dedupeKey(data.email, data.program) })) {
+    if (await findPaidApplication({ cfg, fetchImpl, dedupe: dedupeKey(data.email, data.program) })) {
       return fail(request, cfg, 409, "already_paid", undefined, data);
     }
     if (data.consent_ads) data.ua = clean(request.headers.get("user-agent"), 400);
@@ -82,15 +84,6 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       // Sans l'envoi des documents, on n'envoie pas le candidat payer.
       console.error("apply: e-mail", ref, redact(err.message));
       return fail(request, cfg, 502, "documents_not_sent", undefined, data);
-    }
-    if (campaign) {
-      // Aide à finir le paiement ; son échec ne bloque pas la candidature.
-      try {
-        const pending = paymentPending({ ref, name: data.full_name, language: data.language, program: data.program, url: session.url });
-        await sendMail({ cfg, fetchImpl, key: `pending-${ref}-${sha256(session.url).slice(0, 12)}`, to: data.email, replyTo: cfg.admissionsEmail, ...pending });
-      } catch (err) {
-        console.error("apply: e-mail d'attente", ref, redact(err.message));
-      }
     }
     if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: session.url } });
     return json(200, { url: session.url, ref, session: session.id });
@@ -126,15 +119,36 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     const meta = session.metadata;
     const ref = meta.ref;
     const email = session.customer_details?.email || session.customer_email || meta.email;
+    const intent = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+    if (await wasNotified({ cfg, fetchImpl, id: intent })) return json(200, { ok: true, already: true });
+
+    // Payé, mais pas 20 $ US : rien n'est confirmé au candidat, l'équipe vérifie.
+    if (!isFeePaid(session)) {
+      try {
+        const alert = adminCheckPayment({ ref, meta, session });
+        await sendMail({ cfg, fetchImpl, key: `check-${ref}`, to: cfg.admissionsEmail, replyTo: email, ...alert });
+      } catch (err) {
+        console.error("webhook: montant", ref, redact(err.message));
+        return json(500, { error: "mail" });
+      }
+      return json(200, { ok: true, check: "amount" });
+    }
+
+    // Un second paiement de la même personne pour le même programme : on le signale pour remboursement.
+    const others = cfg.stripeKey && intent
+      ? (await paidIntents({ cfg, fetchImpl, dedupe: dedupeKey(String(meta.email || email).toLowerCase(), meta.program) }))
+        .filter((p) => p.id !== intent).map((p) => p.id)
+      : [];
     try {
       const student = studentConfirmation({ ref, name: meta.full_name, language: meta.language, program: meta.program });
       await sendMail({ cfg, fetchImpl, key: `confirm-${ref}`, to: email, replyTo: cfg.admissionsEmail, ...student });
-      const team = adminPaid({ ref, meta, amount: session.amount_total, sessionId: session.id, mode: event.livemode ? "live" : "test" });
+      const team = adminPaid({ ref, meta, amount: FEE_CENTS, sessionId: session.id, mode: event.livemode ? "live" : "test", others });
       await sendMail({ cfg, fetchImpl, key: `paid-${ref}`, to: cfg.admissionsEmail, replyTo: email, ...team });
     } catch (err) {
       console.error("webhook: e-mail", ref, redact(err.message));
       return json(500, { error: "mail" }); // Stripe réessaie plus tard
     }
+    await markNotified({ cfg, fetchImpl, id: intent });
     try {
       await sendConversion({ cfg, fetchImpl, session, email, time: Math.floor(now() / 1000) });
     } catch (err) {
@@ -217,7 +231,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     const expired = session.status === "expired";
     // Rien de personnel : ni nom, ni adresse, ni numéro.
     return json(200, {
-      paid: session.payment_status === "paid",
+      paid: isFeePaid(session),
       processing: session.status === "complete" && session.payment_status !== "paid",
       expired,
       ...(expired && session.after_expiration?.recovery?.url ? { recovery: session.after_expiration.recovery.url } : {}),
