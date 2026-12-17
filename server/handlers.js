@@ -8,6 +8,7 @@
 //                             avec les documents sortis du coffre ;
 //                             paiement refusé (payment_intent.payment_failed) : message d'aide avec le lien pour réessayer
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
+//   GET  /payer/:ref, /pay/:ref  (api/pay.js) lien court de paiement, à envoyer par WhatsApp ou e-mail (voir paylink.js)
 //   POST /api/lead            personne qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS, FEE_CENTS,
@@ -18,6 +19,7 @@ import { studentConfirmation, adminReceived, adminPaid, adminDocument, adminChec
 import { MODE } from "./campaign.js";
 import { randomBytes } from "node:crypto";
 import { blobVault, vaultPath, VAULT_ID, VAULT_FILE_MAX } from "./vault.js";
+import { readPayLink, sessionsForRef, payableUrl, payPage } from "./paylink.js";
 
 const ATTACH_MAX = 18 * 1024 * 1024; // au-delà, un e-mail par document (Resend : 40 Mo une fois encodé)
 
@@ -360,6 +362,32 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     });
   }
 
+  /** Lien court : une page au nom de l'université, puis la page de paiement Stripe au clic. */
+  async function pay(request) {
+    const cfg = settings(env);
+    if (!["GET", "HEAD"].includes(request.method)) return json(405, { error: "method" });
+    const { ref, lang, go } = readPayLink(request.url);
+    if (!ref) return payPage(404, { lang, state: "unknown" });
+    if (!go) return payPage(200, { lang, state: "ready", ref });
+    if (!cfg.stripeKey) return payPage(503, { lang, state: "retry", ref });
+    try {
+      const found = await sessionsForRef({ cfg, fetchImpl, ref });
+      if (!found.length) return payPage(404, { lang, state: "unknown", ref });
+      const meta = found.find((s) => s.metadata?.ref === ref).metadata;
+      // Jamais deux paiements : ni sur cette référence, ni pour la même personne et le même programme.
+      if (found.some((s) => s.payment_status === "paid") || (meta.email
+        && await findPaidApplication({ cfg, fetchImpl, dedupe: dedupeKey(String(meta.email).toLowerCase(), meta.program) }))) {
+        return payPage(200, { lang, state: "paid", ref });
+      }
+      const url = payableUrl(found, now());
+      if (url) return new Response(null, { status: 303, headers: { location: url, "cache-control": "no-store" } });
+      return payPage(200, { lang, state: "expired", ref, apply: `${campaignUrl(cfg, lang, "apply")}?program=${meta.program}` });
+    } catch (err) {
+      console.error("lien de paiement", ref, redact(err.message));
+      return payPage(502, { lang, state: "retry", ref });
+    }
+  }
+
   async function lead(request) {
     const cfg = settings(env);
     if (request.method !== "POST") return json(405, { error: "method" });
@@ -410,5 +438,5 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     return wantsPage(request) ? back(cfg, data.language, confirmed ? "notified" : "noted") : json(200, { ok: true, confirmed });
   }
 
-  return { apply, upload, webhook, status, lead };
+  return { apply, upload, webhook, status, lead, pay };
 }

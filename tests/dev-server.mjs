@@ -21,6 +21,7 @@ const intentOf = (id) => `pi_${id.slice(8)}`;
 const asObject = (id, s) => ({ id, status: s.status, payment_status: s.paid ? "paid" : "unpaid", amount_total: 2000, currency: "usd", payment_intent: intentOf(id),
   customer_details: { email: s.meta.email }, metadata: s.meta, after_expiration: { recovery: { url: `${BASE}/_fake-stripe?s=${id}` } } });
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
+const listed = (id, s) => ({ ...asObject(id, s), created: s.created, url: s.status === "open" ? `${BASE}/_fake-stripe?s=${id}` : null });
 
 const fakeFetch = async (url, init) => {
   if (url.includes("/payment_intents/search")) {
@@ -33,6 +34,7 @@ const fakeFetch = async (url, init) => {
     if (init.method === "POST") s.notified = "1";
     return reply({ metadata: s.notified ? { notified: s.notified } : {} });
   }
+  if (url.includes("/checkout/sessions?limit=")) return reply({ has_more: false, data: [...sessions].map(([id, s]) => listed(id, s)) });
   if (url.includes("/checkout/sessions/")) {
     const id = decodeURIComponent(url.split("/checkout/sessions/")[1]);
     return sessions.has(id) ? reply(asObject(id, sessions.get(id))) : reply({}, 404);
@@ -43,7 +45,7 @@ const fakeFetch = async (url, init) => {
     const id = "cs_test_" + createHmac("sha256", "dev").update(key).digest("hex").slice(0, 24);
     if (!sessions.has(id)) {
       const meta = Object.fromEntries([...p].filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v]));
-      sessions.set(id, { p: Object.fromEntries(p), meta, status: "open", paid: false });
+      sessions.set(id, { p: Object.fromEntries(p), meta, status: "open", paid: false, created: Date.now() });
     }
     return reply({ id, url: `${BASE}/_fake-stripe?s=${id}` });
   }
@@ -68,6 +70,7 @@ const vault = {
 const handlers = createHandlers({ env: ENV, fetchImpl: fakeFetch, vault });
 const api = { "/api/upload": nodeAdapter(handlers.upload), "/api/apply": nodeAdapter(handlers.apply), "/api/stripe-webhook": nodeAdapter(handlers.webhook),
   "/api/status": nodeAdapter(handlers.status), "/api/lead": nodeAdapter(handlers.lead) };
+const payLink = nodeAdapter(handlers.pay); // comme les réécritures de vercel.json
 const notify = (type, id) => {
   const raw = JSON.stringify({ id: "evt_" + Date.now(), type, livemode: false, data: { object: asObject(id, sessions.get(id)) } });
   return handlers.webhook(new Request(`${BASE}/api/stripe-webhook`, { method: "POST", body: raw, headers: { "stripe-signature": sign(raw) } }));
@@ -77,6 +80,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
   if (api[url.pathname]) return api[url.pathname](req, res);
+  if (/^\/(payer|pay)\//.test(url.pathname)) return payLink(req, res);
   if (url.pathname === "/_vault" && req.method === "PUT") {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);

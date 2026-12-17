@@ -6,7 +6,14 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    { "source": "/payer/:ref", "destination": "/api/pay?lang=fr&ref=:ref" },
+    { "source": "/pay/:ref", "destination": "/api/pay?lang=en&ref=:ref" }
+  ],
   "functions": {
+    "api/pay.js": {
+      "maxDuration": 15
+    },
     "api/apply.js": {
       "maxDuration": 30
     },

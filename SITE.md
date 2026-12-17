@@ -48,6 +48,10 @@ Une fois le parcours en service, désactiver l'ancien lien de paiement Stripe (i
 
 - Anglais complet ; français sur l'accueil, la préparation en anglais, la candidature et la page de confirmation.
 
+## Lien court de paiement
+
+`https://ameribridge-univ.org/payer/AB-XXXXXXXX` (français) ou `/pay/AB-XXXXXXXX` (anglais), avec la référence de la candidature. À envoyer par WhatsApp à la place de l'adresse Stripe. La page ne montre rien de personnel ; au clic, `api/pay.js` retrouve chez Stripe la page de paiement encore ouverte ou le lien de reprise, et ne propose jamais un second paiement. Aucun lien de paiement n'est enregistré dans le dépôt.
+
 ## Campagne Admissions 2027 : deux modes
 Réglage unique dans `src/campaign.py`, puis `python3 src/build.py`. Les pages et `server/campaign.js` changent ensemble.
 
