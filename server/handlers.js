@@ -152,6 +152,14 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       return fail(request, cfg, 502, "payment_unavailable", undefined, data);
     }
     if (held) {
+      // L'équipe est prévenue tout de suite (sans les pièces, qui restent au coffre) pour pouvoir aider à payer.
+      try {
+        const mail = adminReceived({ ref, data, files: docs.files.map((f) => ({ name: `${ref}-${f.label}.pdf` })), held });
+        await sendMail({ cfg, fetchImpl, key: `unpaid-${ref}-${sha256(mail.text).slice(0, 16)}`, to: cfg.admissionsEmail, replyTo: data.email,
+          subject: mail.subject, text: mail.text, html: mail.html });
+      } catch (err) {
+        console.error("apply: e-mail non payé", ref, redact(err.message)); // ne bloque pas le paiement
+      }
       if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: session.url } });
       return json(200, { url: session.url, ref, session: session.id });
     }

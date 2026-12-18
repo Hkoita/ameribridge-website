@@ -70,8 +70,10 @@ const detailLines = (d) => [
 ];
 
 /** Pour l'équipe, avant paiement : les documents mis de côté. Ce n'est pas une candidature soumise. */
-export function adminReceived({ ref, data, files }) {
-  const warning = `NOT SUBMITTED. Do not process yet: the application fee has not been paid. This message only keeps the documents. If Stripe confirms the payment, a second e-mail “APPLICATION SUBMITTED” follows with the reference ${ref}.`;
+export function adminReceived({ ref, data, files, held = "" }) {
+  const warning = held
+    ? `NOT SUBMITTED. Do not process yet: the application fee has not been paid. You can contact this person to help them pay. The documents wait in private storage; if Stripe confirms the payment, a second e-mail “APPLICATION SUBMITTED” follows with the reference ${ref} and the documents attached.`
+    : `NOT SUBMITTED. Do not process yet: the application fee has not been paid. This message only keeps the documents. If Stripe confirms the payment, a second e-mail “APPLICATION SUBMITTED” follows with the reference ${ref}.`;
   const text = [
     warning,
     "",
@@ -81,7 +83,7 @@ export function adminReceived({ ref, data, files }) {
     data.motivation || "-",
     ...(data.research_summary ? ["", "Research project (summary):", data.research_summary] : []),
     "",
-    `Attached: ${files.map((f) => f.name).join(", ")}`,
+    held ? `Documents in storage (not attached): ${files.map((f) => f.name).join(", ") || "-"}` : `Attached: ${files.map((f) => f.name).join(", ")}`,
   ].join("\n");
   return {
     subject: `[${ref}] NOT SUBMITTED (unpaid), ${programName(data.program)}: ${data.full_name}`,
