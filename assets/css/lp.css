@@ -45,6 +45,7 @@ body.lp{padding-bottom:0}
 .lp-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:var(--s3)}
 .lp-main{min-height:58px;font-size:1.1rem}
 .lp-ask{min-height:48px;font-size:.98rem}
+.lp-second .wa-glyph{width:20px;height:20px;margin-right:8px}
 .lp-second{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:700;text-decoration:underline}
 .js .lp-hero h1,.js .lp-hero .lp-picks,.js .lp-hero .lp-offer{animation:lp-rise var(--title) var(--ease) both}
 .js .lp-hero .lp-picks,.js .lp-hero .lp-offer{animation-delay:90ms}

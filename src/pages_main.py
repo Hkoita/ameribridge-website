@@ -2,7 +2,7 @@
 from kit import *  # noqa: F401,F403
 import kit
 from about_home import about_section
-from pages_landing import hero_art, journey
+from pages_landing import booking, call_first, hero_art, journey, wa_hero
 
 def home_hero():
     """Le même premier écran que la page Admissions 2027 : visage dégagé, titre dessous, peu de texte."""
@@ -20,7 +20,8 @@ def home_hero():
 <h1>{title}</h1>
 <ul class="lp-picks" aria-label="{t("Programs open for applications", "Programmes ouverts à la candidature")}">{picks}</ul>
 <div class="lp-actions"><a class="btn lp-main" href="{register_url()}">{t("Start your application", "Commencer ma candidature")}</a>
-<a class="btn ghost lp-ask" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}</a></div>
+{booking("home", "btn ghost lp-ask")}
+{wa_hero()}</div>
 </div>
 </section>'''
 
@@ -269,6 +270,7 @@ def register_form():
 {consent(t("The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is non-refundable and is not an admission.", "Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US sont non remboursables et ne valent pas admission."), "application_consent")}
 </div>
 <div class="status" role="alert" aria-live="assertive"></div>
+{call_first()}
 <div class="full"><button class="btn" type="submit">{send_label}</button></div>
 <p class="full data">{t("Your documents are used only for your application.", "Vos documents servent uniquement à votre candidature.")} <a href="{url("privacy-policy.html")}">{t("Privacy policy", "Politique de confidentialité")}</a></p>
 </form>

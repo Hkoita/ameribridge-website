@@ -61,7 +61,21 @@ def booking(place, cls):
     if not BOOKING_URL:
         return ""
     return (f'<a class="{cls}" data-booking="{place}" href="{html.escape(BOOKING_URL)}" target="_blank" rel="noopener">'
-            f'{t("Book an Admissions Call", "Réserver un appel de 15 minutes")}</a>')
+            f'{t("Talk to an advisor", "Parler à un conseiller")}</a>')
+
+
+def wa_hero():
+    """WhatsApp reste proposé ; il passe en lien simple quand le bouton d'appel est là."""
+    return (f'<a class="{"lp-second" if BOOKING_URL else "btn ghost lp-ask"}" href="{wa_url()}" rel="noopener">'
+            f'{wa_icon("wa-glyph")}{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}</a>')
+
+
+def call_first():
+    """Avant de payer : parler à un conseiller. Nouvel onglet, le formulaire reste rempli."""
+    call = booking("pay", "call-link")
+    if not call:
+        return ""
+    return f'<p class="full lp-call-first">{t("Want to talk to someone before you pay?", "Vous voulez parler à quelqu’un avant de payer ?")} {call}</p>'
 
 
 def policy(name):
@@ -220,7 +234,8 @@ def hero(program):
 <h1>{titles[program]}</h1>
 {offer}
 <div class="lp-actions">{goal("hero", program or "", "btn lp-main")}
-{booking("hero", "lp-second") or f'<a class="btn ghost lp-ask" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}</a>'}</div>
+{booking("hero", "btn ghost lp-ask")}
+{wa_hero()}</div>
 </div>
 </section>'''
 
@@ -763,6 +778,7 @@ def funnel():
 <li>{t("Tuition and other fees come later, only if you are admitted and enroll.", "La scolarité et les autres frais viennent plus tard, seulement si vous êtes admis et inscrit.")}</li>
 </ul></div>
 <p class="full prep-note">{committee_note()}</p>
+{call_first()}
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="application_consent" name="application_consent" required>
 <span>{either(t("The information and documents are mine.", "Les informations et documents sont les miens."), t("The information is mine.", "Les informations sont les miennes."))} {t("AmeriBridge University may use them to review my application. I accept the", "AmeriBridge University peut les utiliser pour examiner ma candidature. J’accepte les")} <a href="{policy("application-terms.html")}" target="_blank" rel="noopener">{t("application terms", "conditions de candidature")}</a> {t("and the", "et la")} <a href="{policy("payment-refunds.html")}" target="_blank" rel="noopener">{t("payment and refund policy", "politique de paiement et de remboursement")}</a>.</span></label></div>
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="marketing_consent" name="marketing_consent">
