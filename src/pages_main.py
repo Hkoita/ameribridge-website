@@ -12,7 +12,7 @@ def home_hero():
     for code, name, meaning in programs:
         small = f"<small>{meaning}</small>" if meaning else ""
         picks += f'<li><a href="{register_url(code)}"><span>{name}{small}</span><i aria-hidden="true"></i></a></li>'
-    title = t("Study at a U.S. university. <em>From your own country.</em>",
+    title = t("Study at an American university. <em>From your own country.</em>",
               "Étudiez dans une université américaine. <em>Depuis votre pays.</em>")
     return f'''<section class="lp-hero is-all home-hero">
 {hero_art(None)}

@@ -95,7 +95,7 @@ def graticule():
 def map_svg():
     from kit import lane_paths
     wx, wy = xy(*WILMINGTON)
-    ribbon = t("AMERIBRIDGE UNIVERSITY · U.S. UNIVERSITY · WILMINGTON, DELAWARE · ONLINE, WHEREVER YOU STUDY",
+    ribbon = t("AMERIBRIDGE UNIVERSITY · AMERICAN UNIVERSITY · WILMINGTON, DELAWARE · ONLINE, WHEREVER YOU STUDY",
                "AMERIBRIDGE UNIVERSITY · UNIVERSITÉ AMÉRICAINE · WILMINGTON, DELAWARE · EN LIGNE, OÙ QUE VOUS ÉTUDIEZ")
     return f'''<svg class="ab-map" viewBox="0 0 {W} {H}" aria-hidden="true" focusable="false">
 <defs><pattern id="ab-dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.7"/></pattern>
@@ -122,7 +122,7 @@ def words(text, start=0):
 
 
 def about_section():
-    line1 = t("A U.S. university.", "Une université américaine.")
+    line1 = t("An American university.", "Une université américaine.")
     line2 = t("A global vision.", "Une vision internationale.")
     facts = [
         (t("Based in", "Siège"), t("Wilmington, Delaware, U.S.", "Wilmington, Delaware, États-Unis")),

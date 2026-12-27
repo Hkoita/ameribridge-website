@@ -221,7 +221,7 @@ def hero_art(program):
 
 def hero(program):
     titles = {
-        None: t("Study at a U.S. university. <em>From your own country.</em>",
+        None: t("Study at an American university. <em>From your own country.</em>",
                 "Étudiez dans une université américaine. <em>Depuis votre pays.</em>"),
         "mgph": t("A Master of Global Public Health, <em>from your own country.</em>",
                   "Un Master of Global Public Health, <em>depuis votre pays.</em>"),
@@ -237,8 +237,8 @@ def hero(program):
         offer = (f'<ul class="lp-picks" aria-label="{either_mode(t("Programs starting in 2027", "Programmes de 2027"), t("Programs open for applications", "Programmes ouverts à la candidature"))}">'
                  + "".join(f'<li>{pick(*entry)}</li>' for entry in (("mgph", "Master of Global Public Health", t("", "Santé publique mondiale")), ("phd", "PhD in Health Sciences", t("", "Doctorat en sciences de la santé")))) + '</ul>')
     else:
-        facts = {"mgph": t("U.S. online university · Master’s · 36\u00a0credit\u00a0hours", "Santé publique mondiale · université américaine en ligne · Master, 36\u00a0crédits"),
-                 "phd": t("U.S. online university · Doctorate · research, three years minimum", "Doctorat en sciences de la santé · université américaine en ligne · trois ans minimum")}[program]
+        facts = {"mgph": t("American online university · Master’s · 36\u00a0credit\u00a0hours", "Santé publique mondiale · université américaine en ligne · Master, 36\u00a0crédits"),
+                 "phd": t("American online university · Doctorate · research, three years minimum", "Doctorat en sciences de la santé · université américaine en ligne · trois ans minimum")}[program]
         offer = f'<p class="lp-offer">{facts}</p>'
     return f'''<section class="lp-hero {"is-" + program if program else "is-all"}" data-hero>
 {hero_art(program)}
@@ -551,7 +551,7 @@ def trust():
 # ------------------------------------------------------------------ 10 questions
 def questions(program):
     items = [
-        (t("Is AmeriBridge a U.S. university?", "AmeriBridge est-elle une université américaine ?"),
+        (t("Is AmeriBridge an American university?", "AmeriBridge est-elle une université américaine ?"),
          t("AmeriBridge University is an online university based in Wilmington, Delaware, in the United States. It is in its launch phase.",
            "AmeriBridge University est une université en ligne basée à Wilmington, dans le Delaware (États-Unis). Elle est en phase de lancement.")),
         (t("Will my degree be recognized in my country?", "Mon diplôme sera-t-il reconnu dans mon pays ?"),
@@ -652,11 +652,11 @@ def landing(program=None):
                  "PhD in Health Sciences en ligne : candidatez pour 2027 | AmeriBridge University"),
     }
     descriptions = {
-        None: t("Apply online to a U.S. university from your country. English preparation from January 18, 2027; programs begin June 18. Apply, then talk with an advisor.",
+        None: t("Apply online to an American university from your country. English preparation from January 18, 2027; programs begin June 18. Apply, then talk with an advisor.",
                 "Candidatez en ligne à une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Puis rendez-vous avec un conseiller."),
         "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Apply, then talk with an advisor.",
                   "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Candidatez, puis échangez avec un conseiller."),
-        "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s required. Apply now.",
+        "phd": t("A research doctorate in health sciences from an American online university. Master’s required. Apply now.",
                  "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master requis."),
     }
     if INTEREST:
@@ -665,11 +665,11 @@ def landing(program=None):
             "phd": t("Online PhD in Health Sciences, 2027 | AmeriBridge University", "PhD in Health Sciences en ligne, 2027 | AmeriBridge University"),
         }
         descriptions = {
-            None: t("Study at a U.S. university from your country. English preparation from January 18, 2027; programs begin June 18. Get notified when applications open: it is free.",
+            None: t("Study at an American university from your country. English preparation from January 18, 2027; programs begin June 18. Get notified when applications open: it is free.",
                     "Étudiez dans une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Soyez informé de l’ouverture : c’est gratuit."),
             "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Get notified when applications open: it is free.",
                       "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Soyez informé de l’ouverture : c’est gratuit."),
-            "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s required. Get notified when applications open.",
+            "phd": t("A research doctorate in health sciences from an American online university. Master’s required. Get notified when applications open.",
                      "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master requis. Soyez informé de l’ouverture."),
         }
     share = "lp-share-phd.jpg" if program == "phd" else "lp-share.jpg"

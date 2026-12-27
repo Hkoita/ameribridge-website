@@ -52,7 +52,7 @@ const TEXT = {
     share: "Paiement sécurisé des frais de candidature, 20 $ US.",
   },
   en: {
-    tagline: "A U.S. university, fully online", ref: "Reference", question: "A question? Write to us on WhatsApp:",
+    tagline: "An American university, fully online", ref: "Reference", question: "A question? Write to us on WhatsApp:",
     ready: ["Application fee", "USD 20, non-refundable.", "Pay USD 20", "You pay on Stripe’s secure page. This payment does not mean admission."],
     paid: ["Payment already received", "You have nothing to pay."],
     unknown: ["Link not found", "Check the link you received, or write to us."],
