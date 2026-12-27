@@ -1,4 +1,4 @@
-// Coffre privé : l'équipe est prévenue sans les pièces avant le paiement, documents joints après, repli si le coffre tombe en panne.
+// Coffre privé : dépôt depuis le navigateur, pièces envoyées à l'équipe à la réception, anciens dossiers, repli en cas de panne.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -60,61 +60,63 @@ async function viaVault(w, files) {
   return { plan, res: await post(w.handlers.apply, "/api/apply", form({ vault: plan.id, vault_files: names })) };
 }
 
-test("coffre : l'équipe est prévenue sans pièces avant le paiement, documents joints après", async () => {
+/** Ancien dossier, déposé quand la candidature se payait à l'envoi : réponses et pièces restées dans le coffre. */
+function oldDossier(w, size = 20) {
+  const id = "0".repeat(32);
+  const files = [{ field: "cv" }, { field: "diplomas" }];
+  w.stored.set(`candidatures/${id}/application.json`, new TextEncoder().encode(JSON.stringify({ files, data: { motivation: "I want to study public health next year." } })));
+  w.stored.set(`candidatures/${id}/cv-and-id.pdf`, pdf(size));
+  w.stored.set(`candidatures/${id}/last-diploma.pdf`, pdf(size));
+  return { kind: "application", ref: "AB-ABCDEFGH", language: "en", full_name: "Awa Diallo", email: "awa@example.com", program: "mgph", flow: "2027", vault: id };
+}
+
+test("coffre : les documents partent à l'équipe dès l'envoi, avant tout paiement", async () => {
   const w = world();
-  const { plan, res } = await viaVault(w, { cv: pdf(), diplomas: pdf() });
+  const { res } = await viaVault(w, { cv: pdf(), diplomas: pdf() });
   assert.equal(res.status, 200);
-  assert.equal(w.mails.length, 1);
-  const unpaid = w.mails.shift();
-  assert.equal(unpaid.to[0], "team@example.test");
-  assert.match(unpaid.subject, /NOT SUBMITTED \(unpaid\)/);
-  assert.match(unpaid.text, /\+221 77 123 45 67/);
-  assert.equal(unpaid.attachments, undefined);
-  assert.equal(w.sessions[0].vault, plan.id);
-  assert.ok(w.stored.has(`candidatures/${plan.id}/application.json`));
+  assert.deepEqual(w.mails.map((m) => m.to[0]), ["team@example.test", "awa@example.com"]);
+  const [team] = w.mails;
+  assert.match(team.subject, /APPLICATION RECEIVED/);
+  assert.equal(team.attachments.length, 2);
+  assert.equal(w.sessions[0].vault, undefined);
+  w.mails.length = 0;
   assert.equal((await deliver(w, w.sessions[0])).status, 200);
   assert.deepEqual(w.mails.map((m) => m.to[0]), ["awa@example.com", "team@example.test"]);
-  const team = w.mails[1];
-  assert.match(team.subject, /APPLICATION SUBMITTED \(paid\)/);
-  assert.match(team.text, /I want to study public health next year\./);
-  assert.deepEqual(team.attachments.map((a) => a.filename.slice(12)), ["cv-and-id.pdf", "last-diploma.pdf"]);
+  assert.match(w.mails[1].subject, /APPLICATION SUBMITTED \(paid\)/);
+  assert.equal(w.mails[1].attachments, undefined);
 });
 
 test("dossier lourd : un e-mail par document", async () => {
   const w = world();
   await viaVault(w, { cv: pdf(9_500_000), diplomas: pdf(9_500_000) });
-  w.mails.length = 0;
-  await deliver(w, w.sessions[0]);
   assert.equal(w.mails.length, 4);
-  assert.equal(w.mails[1].attachments, undefined);
-  assert.deepEqual(w.mails.slice(2).map((m) => m.attachments.length), [1, 1]);
-});
-
-test("envoi classique avec coffre : les pièces y sont rangées, l'équipe est prévenue sans elles", async () => {
-  const w = world();
-  const res = await post(w.handlers.apply, "/api/apply", form({}, { cv: pdf(), diplomas: pdf() }));
-  assert.equal(res.status, 200);
-  assert.equal(w.mails.length, 1);
   assert.equal(w.mails[0].attachments, undefined);
-  assert.equal(w.stored.size, 3);
+  assert.deepEqual(w.mails.slice(1, 3).map((m) => m.attachments.length), [1, 1]);
+  assert.deepEqual(w.mails[3].to, ["awa@example.com"]);
 });
 
-test("coffre en panne : l'envoi classique garde les pièces par e-mail, marquées non soumises", async () => {
+test("coffre en panne : l'envoi classique garde les pièces par e-mail", async () => {
   const w = world();
   w.state.down = true;
   assert.equal((await post(w.handlers.upload, "/api/upload", form({ vault_files: "cv,diplomas" }))).status, 502);
   const res = await post(w.handlers.apply, "/api/apply", form({}, { cv: pdf(), diplomas: pdf() }));
   assert.equal(res.status, 200);
-  assert.match(w.mails[0].subject, /NOT SUBMITTED/);
-  assert.equal(w.sessions[0].vault, undefined);
+  assert.equal(w.mails[0].attachments.length, 2);
+});
+
+test("ancien dossier payé maintenant : pièces du coffre jointes pour l'équipe", async () => {
+  const w = world();
+  assert.equal((await deliver(w, oldDossier(w))).status, 200);
+  const team = w.mails[1];
+  assert.match(team.text, /I want to study public health next year\./);
+  assert.deepEqual(team.attachments.map((a) => a.filename.slice(12)), ["cv-and-id.pdf", "last-diploma.pdf"]);
 });
 
 test("coffre illisible au moment du paiement : Stripe réessaie, le candidat est déjà confirmé", async () => {
   const w = world();
-  await viaVault(w, { cv: pdf(), diplomas: pdf() });
-  w.mails.length = 0;
+  const meta = oldDossier(w);
   w.state.down = true;
-  assert.equal((await deliver(w, w.sessions[0])).status, 500);
+  assert.equal((await deliver(w, meta)).status, 500);
   assert.deepEqual(w.mails.map((m) => m.to[0]), ["awa@example.com"]);
 });
 

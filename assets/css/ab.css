@@ -372,6 +372,9 @@ html:not(.js) .controls{display:none}
   .js .reveal{opacity:1;transform:none}
   .js .wipe{clip-path:none}
 }
+/* Candidature déjà envoyée : plus d’invitation à candidater. */
+body[data-page="received"] .announce,body[data-page="received"] .dock .reg{display:none}
+@media (max-width:760px){body[data-page="received"] .dock{left:auto;right:12px;bottom:12px;background:none;box-shadow:none}}
 @media print{.top,.announce,.dock,.controls{display:none}}
 
 /* ---------- Disponibilité ---------- */

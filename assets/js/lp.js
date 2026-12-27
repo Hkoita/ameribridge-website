@@ -145,7 +145,7 @@
   /* Les événements déposés par ab.js sont relayés vers la mesure. */
   const relay = (e) => {
     if (e.event === "apply_start") send("application_started", { program: chosen() });
-    if (e.event === "apply_submit") { send("application_completed", { program: e.program }); send("checkout_started", { program: e.program }); }
+    if (e.event === "apply_submit") send("application_completed", { program: e.program }); // rien n'est payé à l'envoi
     if (e.event === "whatsapp_click") send("contact");
     // Mode « intérêt » : les coordonnées sont bien arrivées. Une fois par programme et par visite.
     if (e.event === "interest_submit" && store.get("ab-lead", true) !== chosen()) {
@@ -234,7 +234,7 @@
     document.addEventListener("click", (e) => { const link = e.target.closest("[data-pick]"); if (link) pick(link.dataset.pick); });
   }
 
-  /* Appel de 15 minutes : la provenance suit le lien (jamais d'information personnelle). */
+  /* Rendez-vous avec un conseiller : la provenance suit le lien (jamais d'information personnelle). */
   $$("[data-booking]").forEach((a) => {
     const link = new URL(a.href);
     UTM.forEach((k) => { if (origin[k] && !link.searchParams.has(k)) link.searchParams.set(k, origin[k]); });
@@ -315,7 +315,7 @@
       const warn = points.length > 0;
       const title = !warn ? t("Your profile seems to match.", "Votre profil semble correspondre.")
         : points.length > 1 ? t("A few points need checking.", "Quelques points restent à vérifier.") : t("One point needs checking.", "Un point reste à vérifier.");
-      const before = interest ? t("Write to us before you apply.", "Écrivez-nous avant de candidater.") : t("Write to us before you pay.", "Écrivez-nous avant de payer.");
+      const before = t("Write to us before you apply.", "Écrivez-nous avant de candidater.");
       const later = docs === "soon" ? " " + t("Keep your transcripts ready for your application.", "Gardez vos relevés prêts pour votre candidature.") : "";
       const text = warn ? (points.length > 1 ? `</p><ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul><p>${before}` : `${points[0]} ${before}`) : t("Only the Admissions Committee can confirm it.", "Seul le comité d’admission peut le confirmer.") + later;
       const main = interest ? t("Get notified", "Être informé de l’ouverture") : t("Start my application", "Commencer ma candidature");
@@ -338,7 +338,7 @@
     $$(".status", form).forEach((box) => new MutationObserver(() => {
       if (box.textContent.trim() && box.classList.contains("bad")) box.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }).observe(box, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] }));
-    const DRAFT = "ab-draft", PENDING = "ab-pending";
+    const DRAFT = "ab-draft";
     const SAVED = ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "marketing_consent"];
     const LABELS = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification")];
     /* closed : paiement en ligne pas encore réglé, on ne demande ni pièces ni paiement. */
@@ -375,7 +375,7 @@
     const wanted = query.get("program");
     if (wanted && ["english", "mgph", "phd"].includes(wanted)) form.elements.program.value = wanted;
     erase.addEventListener("click", () => {
-      store.del(DRAFT); store.del(PENDING);
+      store.del(DRAFT); store.del("ab-pending");
       location.href = location.pathname;
     });
 
@@ -549,54 +549,16 @@
       form.elements.fbc.value = yes ? cookie("_fbc") || (origin.fbclid ? `fb.1.${Date.now()}.${origin.fbclid}` : "") : "";
     };
 
-    /* Paiement commencé : on garde la page de paiement 23 heures, pour y revenir sans tout renvoyer. */
-    form.addEventListener("ab:checkout", (e) => {
-      store.set(PENDING, { at: Date.now(), url: e.detail.url, ref: e.detail.ref, session: e.detail.session || "", program: program() });
-    });
-    const pending = store.get(PENDING);
-    const panel = $("[data-pending]");
-    const usable = pending && Date.now() - pending.at < 23 * 36e5 && /^https?:\/\//.test(pending.url) && (!wanted || wanted === pending.program);
-    if (usable) {
-      $("[data-pending-ref]", panel).textContent = pending.ref;
-      $("[data-pending-pay]", panel).href = pending.url;
-      panel.hidden = false;
-      $("[data-formbox]").hidden = true;
-      $("[data-pending-pay]", panel).addEventListener("click", () => send("checkout_started", { program: pending.program }));
-      $("[data-pending-restart]", panel).addEventListener("click", () => {
-        store.del(PENDING);
-        panel.hidden = true;
-        $("[data-formbox]").hidden = false;
-        go(current, true);
-      });
-      /* Stripe a le dernier mot : déjà payé, on va à la confirmation ; page expirée, on prend son lien de reprise. */
-      if (/^cs_[\w-]+$/.test(pending.session || "")) {
-        fetch(`/api/status?session_id=${encodeURIComponent(pending.session)}`, { headers: { Accept: "application/json" } })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((s) => {
-            if (!s) return;
-            const done = location.pathname.replace(/\/apply\/?$/, "/confirmation") + `?session_id=${encodeURIComponent(pending.session)}`;
-            if (s.paid || s.processing) { location.replace(done); return; }
-            if (s.expired) {
-              const pay = $("[data-pending-pay]", panel);
-              if (s.recovery) { pay.href = s.recovery; store.set(PENDING, { ...pending, url: s.recovery }); }
-              else { pay.hidden = true; $("[data-pending-gone]", panel).hidden = false; }
-            }
-          })
-          .catch(() => { /* hors ligne : le lien reste celui de départ */ });
-      }
-    }
+    /* Candidature reçue : le brouillon n'a plus de raison d'être. */
+    form.addEventListener("ab:sent", () => { touched = false; store.del(DRAFT); });
+    store.del("ab-pending"); // ancien parcours avec paiement à l'envoi
 
     history.replaceState({ step: 1 }, "");
     // Brouillon : on reprend où l'on était (les fichiers sont à rejoindre à l'étape 4).
-    const startAt = fresh && !query.get("payment") ? Math.min(fresh.step || 1, 3) : 1;
+    const startAt = fresh ? Math.min(fresh.step || 1, 3) : 1;
     go(startAt, true);
     for (let i = 2; i <= startAt; i += 1) history.pushState({ step: i }, "");
     save();
-    // Paiement en attente : la barre montre que seule la dernière étape reste.
-    if (usable) {
-      marks.forEach((m, i) => { m.classList.toggle("now", i === 5); m.classList.toggle("past", i < 5); });
-      $("[data-step-count]").textContent = t("Step 6 of 6 · Payment", "Étape 6 sur 6 · Paiement");
-    }
     showMeter();
 
     /* Le service de candidature dit lui-même s'il est réglé : 503 = pas encore, 405 = prêt. */
@@ -609,7 +571,7 @@
         $("[data-funnel]").classList.add("closed");
         $$("input[type=file]", form).forEach((el) => { el.disabled = true; });
         marks[3].hidden = marks[5].hidden = true;
-        if (!usable) go(current, true);
+        go(current, true);
       })
       .catch(() => { /* hors ligne : le tunnel complet reste affiché, l'envoi dira ce qui manque */ });
   }
@@ -631,11 +593,12 @@
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
         $$("[data-ref]", done).forEach((el) => { el.textContent = data.ref || ""; });
+        if (data.ref) $$("[data-pay-link]", done).forEach((a) => { a.href = `/${fr ? "payer" : "pay"}/${encodeURIComponent(data.ref)}`; });
         if (data.paid) {
           $("[data-program]", done).textContent = data.programName;
           $("[data-amount]", done).textContent = new Intl.NumberFormat(fr ? "fr-FR" : "en-US", { style: "currency", currency: data.currency }).format(data.amount / 100);
           show("paid");
-          store.del("ab-draft"); store.del("ab-pending");
+          store.del("ab-draft");
           // Une seule mesure par paiement, même si la page est rouverte.
           if (!store.get("ab-paid-" + data.ref)) {
             send("application_fee_paid", { program: data.program, value: data.amount / 100, currency: data.currency, ref: data.ref }, id);

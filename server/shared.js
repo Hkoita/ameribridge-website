@@ -2,7 +2,13 @@
 // Stripe et Resend sont appelés avec fetch ; seule dépendance du site : le coffre (vault.js).
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-export const FEE_CENTS = 2000; // 20 $ US, frais de candidature non remboursables
+export const FEE_CENTS = 2000; // 20 $ US, frais de candidature non remboursables, payés après l'échange avec un conseiller
+/** Réservation de l'appel avec un conseiller (même page que BOOKING_URL dans src/campaign.py). */
+export const BOOKING_URL = "https://calendly.com/contact-ameribridge-univ/30min";
+/** La référence préremplit la première question de Calendly : le conseiller retrouve le dossier. */
+export const bookingUrl = (ref) => `${BOOKING_URL}?a1=${ref}`;
+/** Le lien court de paiement (voir paylink.js), à envoyer après l'échange. */
+export const payPageUrl = (cfg, language, ref) => `${cfg.siteUrl}/${language === "fr" ? "payer" : "pay"}/${ref}`;
 export const TOTAL_MAX = 4 * 1024 * 1024; // tous les documents (la plateforme refuse 4,5 Mo par requête)
 export const FILE_MAX = TOTAL_MAX; // un seul document peut prendre toute la place : c'est la requête qui est limitée
 
@@ -148,7 +154,12 @@ export async function readDocuments(form) {
 // ---------------------------------------------------------------- Stripe
 const formEncode = (pairs) => pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
 
-export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
+/** Les informations d'une candidature, relues sur une session Stripe, pour en rouvrir une. */
+export const sessionData = (meta) => ({ ...meta, language: meta.language === "fr" ? "fr" : "en", consent_ads: meta.consent_ads === "1" });
+
+/** `hold` : page préparée à l'envoi de la candidature, jamais montrée avant l'échange (ni rappel ni reprise).
+    `again` : page rouverte au clic sur le lien de paiement. */
+export async function createCheckoutSession({ cfg, fetchImpl, ref, data, hold = false, again = "" }) {
   const lang = data.language;
   const program = PROGRAMS[data.program];
   const campaign = data.flow === "2027";
@@ -159,8 +170,8 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
     ["customer_email", data.email],
     ["client_reference_id", ref],
     // Le retour n'est jamais une preuve de paiement : la page de confirmation interroge Stripe (/api/status).
-    ["success_url", campaign ? `${base}/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}` : `${base}/application-received.html?ref=${ref}`],
-    ["cancel_url", campaign ? `${base}/admissions-2027/apply?program=${data.program}&payment=cancelled` : `${base}/apply.html?program=${data.program}&payment=cancelled`],
+    ["success_url", `${base}/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}`],
+    ["cancel_url", payPageUrl(cfg, lang, ref)],
     ["line_items[0][quantity]", "1"],
     ["line_items[0][price_data][currency]", "usd"],
     ["line_items[0][price_data][unit_amount]", String(FEE_CENTS)],
@@ -185,12 +196,11 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
     // Dossier du coffre où le webhook retrouvera les documents.
     ...(data.vault ? [["metadata[vault]", data.vault]] : []),
   ];
+  if (hold) pairs.push(["metadata[hold]", "call"]);
   if (campaign) {
-    pairs.push(
-      ["metadata[flow]", "2027"],
-      // À l'expiration, Stripe fournit un lien pour reprendre le même paiement (voir le webhook).
-      ["after_expiration[recovery][enabled]", "true"],
-    );
+    pairs.push(["metadata[flow]", "2027"]);
+    // À l'expiration, Stripe fournit un lien pour reprendre le même paiement (voir le webhook).
+    if (!hold) pairs.push(["after_expiration[recovery][enabled]", "true"]);
     if (data.consent_ads) {
       pairs.push(["metadata[consent_ads]", "1"]);
       for (const name of ["fbp", "fbc", "ua"]) if (data[name]) pairs.push([`metadata[${name}]`, data[name]]);
@@ -203,7 +213,8 @@ export async function createCheckoutSession({ cfg, fetchImpl, ref, data }) {
       authorization: `Bearer ${cfg.stripeKey}`,
       "content-type": "application/x-www-form-urlencoded",
       // Une réponse modifiée donne une nouvelle clé : Stripe refuse de réutiliser une clé avec d'autres paramètres.
-      "idempotency-key": campaign ? `apply-${ref}-${sha256(payload).slice(0, 16)}` : `apply-${ref}`,
+      "idempotency-key": again ? `pay-${ref}-${again}-${sha256(payload).slice(0, 16)}`
+        : campaign ? `apply-${ref}-${sha256(payload).slice(0, 16)}` : `apply-${ref}`,
     },
     body: payload,
   });

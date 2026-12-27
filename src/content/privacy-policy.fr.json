@@ -189,7 +189,7 @@
     ],
     [
      "li",
-     "ces informations et documents sont envoyés par e-mail à l’équipe AmeriBridge, qui les utilise pour examiner votre candidature ;"
+     "ces informations et documents sont envoyés par e-mail à l’équipe AmeriBridge dès l’envoi de votre candidature, pour l’examiner et préparer votre rendez-vous ; s’ils passent par un espace de stockage privé chez notre hébergeur, ils en sont effacés automatiquement après 45 jours ;"
     ],
     [
      "li",
@@ -205,11 +205,11 @@
     ],
     [
      "li",
-     "vous recevez un e-mail automatique de confirmation dès que le paiement des frais de candidature est reçu ;"
+     "à l’envoi de votre candidature, vous recevez un e-mail automatique avec votre référence et un lien pour prendre rendez-vous avec un conseiller ; une fois les frais payés, un second e-mail confirme que votre candidature est soumise ;"
     ],
     [
      "li",
-     "depuis la page Admissions 2027, vous recevez aussi un e-mail avec le lien de paiement tant que le paiement n’est pas reçu, un seul rappel si cette page expire, et un message si un paiement échoue ;"
+     "les frais de candidature se paient après le rendez-vous ; vous pouvez recevoir un message si un paiement échoue, et un seul rappel si une page de paiement que vous avez ouverte expire sans paiement ;"
     ],
     [
      "li",
@@ -225,7 +225,7 @@
     ],
     [
      "p",
-     "Les 20 $ US de frais de candidature se paient sur une page sécurisée hébergée par Stripe, à la fin de la même candidature. Les données de carte sont saisies sur cette page, pas sur notre site. AmeriBridge University reçoit les coordonnées que vous y saisissez et la trace du paiement. Stripe traite vos informations selon sa propre politique de confidentialité."
+     "Les 20 $ US de frais de candidature se paient après votre rendez-vous avec un conseiller, sur une page sécurisée hébergée par Stripe. À l’envoi de votre candidature, cette page de paiement est préparée avec vos coordonnées et vos réponses courtes (ni vos documents ni votre lettre de motivation), pour que le lien envoyé par votre conseiller puisse l’ouvrir. Les données de carte sont saisies sur cette page, pas sur notre site. AmeriBridge University reçoit les coordonnées que vous y saisissez et la trace du paiement. Stripe traite vos informations selon sa propre politique de confidentialité."
     ],
     [
      "p",
@@ -254,7 +254,15 @@
     ],
     [
      "li",
-     "Stripe, pour le paiement des frais de candidature"
+     "Stripe, pour préparer votre page de paiement à l’envoi de la candidature et encaisser les frais"
+    ],
+    [
+     "li",
+     "Calendly, pour la réservation du rendez-vous avec un conseiller : votre nom, votre adresse e-mail, votre numéro WhatsApp et ce que vous écrivez en réservant"
+    ],
+    [
+     "li",
+     "Vercel, notre hébergeur, pour conserver les documents de candidature dans un espace privé jusqu’à leur effacement"
     ],
     [
      "li",
@@ -279,7 +287,7 @@
    "blocks": [
     [
      "p",
-     "Nous ne déposons aucun cookie publicitaire ou de mesure d’audience sans votre accord. Les pages Admissions 2027 utilisent le stockage de votre navigateur pour conserver le brouillon de candidature, le lien de paiement, les informations de campagne et vos choix. Notre politique des cookies décrit chaque élément et la manière de changer d’avis. Les services tiers peuvent utiliser leurs propres technologies, selon leurs politiques de confidentialité."
+     "Nous ne déposons aucun cookie publicitaire ou de mesure d’audience sans votre accord. Les pages Admissions 2027 utilisent le stockage de votre navigateur pour conserver le brouillon de candidature, les informations de campagne et vos choix. Notre politique des cookies décrit chaque élément et la manière de changer d’avis. Les services tiers peuvent utiliser leurs propres technologies, selon leurs politiques de confidentialité."
     ]
    ]
   },

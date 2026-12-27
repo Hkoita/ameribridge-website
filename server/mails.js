@@ -11,6 +11,9 @@ const wrap = (inner) => `<!doctype html><html><body style="margin:0;background:#
 <div style="background:#fff;padding:24px 22px;border-radius:0 0 12px 12px;line-height:1.55;font-size:15px">${inner}</div>
 <p style="font-size:12px;color:#5a6b7d;text-align:center">${h(ADDRESS)}</p></div></body></html>`;
 
+/** Un « nom » qui contient un lien ne part jamais dans un e-mail à notre en-tête. */
+const greetable = (name) => (name.length <= 60 && !/[/@<>:]|www\.|\.(com|net|org|info|xyz|ru|top|io|co)\b/i.test(name) ? name : "");
+
 /** Message automatique envoyé au candidat dès que le paiement est confirmé. */
 export function studentConfirmation({ ref, name, language, program }) {
   const fr = language === "fr";
@@ -69,13 +72,54 @@ const detailLines = (d) => [
   ...(d.flow === "2027" ? [`Landing page: Admissions 2027`, `Wants news about programs: ${d.marketing_consent ? "yes" : "no"}`] : []),
 ];
 
-/** Pour l'équipe, avant paiement : les documents mis de côté. Ce n'est pas une candidature soumise. */
-export function adminReceived({ ref, data, files, held = "" }) {
-  const warning = held
-    ? `NOT SUBMITTED. Do not process yet: the application fee has not been paid. You can contact this person to help them pay. The documents wait in private storage; if Stripe confirms the payment, a second e-mail “APPLICATION SUBMITTED” follows with the reference ${ref} and the documents attached.`
-    : `NOT SUBMITTED. Do not process yet: the application fee has not been paid. This message only keeps the documents. If Stripe confirms the payment, a second e-mail “APPLICATION SUBMITTED” follows with the reference ${ref}.`;
+/** Au candidat, dès l'envoi : dossier reçu, prendre rendez-vous, rien à payer avant cet échange. */
+export function applicationReceived({ ref, name, language, program, url }) {
+  const fr = language === "fr";
+  const p = PROGRAMS[program] || PROGRAMS.mgph;
+  const who = greetable(name);
+  const copy = fr ? {
+    subject: `Candidature reçue (${ref}) : prenez rendez-vous`,
+    hello: who ? `Bonjour ${who},` : "Bonjour,",
+    lead: `Nous avons bien reçu votre candidature au ${p.fr} d’AmeriBridge University.`,
+    next: "Prochaine étape : prenez rendez-vous avec un conseiller pour parler de votre projet. C’est un appel audio WhatsApp de 30 minutes.",
+    label: "Prendre rendez-vous",
+    ref: "Référence",
+    money: "Vous n’avez rien à payer maintenant. Les frais de candidature (20 $ US, non remboursables) se paient après cet échange, avec le lien que le conseiller vous envoie. Votre candidature est ensuite soumise à la commission d’admission. Ce message ne vaut pas admission.",
+    ask: `Une question ? WhatsApp ${PHONE} ou ${EMAIL}. Indiquez votre référence ${ref}.`,
+    stray: "Vous n’êtes pas à l’origine de cette candidature ? Ignorez ce message.",
+  } : {
+    subject: `Application received (${ref}): book your call`,
+    hello: who ? `Hello ${who},` : "Hello,",
+    lead: `We have received your application to the ${p.name} at AmeriBridge University.`,
+    next: "Next step: book a call with an advisor to talk about your project. It is a 30-minute WhatsApp voice call.",
+    label: "Book my call",
+    ref: "Reference",
+    money: "You have nothing to pay now. The application fee (USD 20, non-refundable) is paid after that call, with the link the advisor sends you. Your application then goes to the Admissions Committee. This message is not an admission.",
+    ask: `Questions? WhatsApp ${PHONE} or ${EMAIL}. Quote your reference ${ref}.`,
+    stray: "You did not send this application? Please ignore this message.",
+  };
+  const label = `${copy.ref}${fr ? " :" : ":"} ${ref}`;
+  return {
+    subject: copy.subject,
+    text: [copy.hello, "", copy.lead, label, "", copy.next, `${copy.label}${fr ? " :" : ":"} ${url}`, "", copy.money, "", copy.ask, copy.stray, "", "AmeriBridge University", ADDRESS].join("\n"),
+    html: wrap(`<p>${h(copy.hello)}</p><p><strong>${h(copy.lead)}</strong></p>
+<p style="background:#eef6f9;padding:12px 14px;border-radius:8px">${h(label)}</p>
+<p>${h(copy.next)}</p>
+<p><a href="${h(url)}" style="display:inline-block;background:#f2bb26;color:#001f3f;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:0 0 14px 0">${h(copy.label)}</a></p>
+<p>${h(copy.money)}</p><p>${h(copy.ask)}</p><p style="font-size:13px;color:#5a6b7d">${h(copy.stray)}</p>`),
+  };
+}
+
+/** Pour l'équipe, à l'envoi : le dossier. Rien n'est payé : l'échange avec un conseiller vient d'abord. */
+export function adminReceived({ ref, data, files, payLink = "", split = false }) {
+  const todo = [
+    `APPLICATION RECEIVED, fee not paid yet. The applicant is asked to book a call with an advisor: look for the Calendly e-mail (reference ${ref}).`,
+    payLink ? `After the call, send this payment link (USD 20): ${payLink}`
+      : "WARNING: the payment link could not be prepared (Stripe did not answer). Ask the applicant to send the form again before paying.",
+  ];
+  const names = files.map((f) => f.name).join(", ");
   const text = [
-    warning,
+    ...todo,
     "",
     ...detailLines(data),
     "",
@@ -83,12 +127,12 @@ export function adminReceived({ ref, data, files, held = "" }) {
     data.motivation || "-",
     ...(data.research_summary ? ["", "Research project (summary):", data.research_summary] : []),
     "",
-    held ? `Documents in storage (not attached): ${files.map((f) => f.name).join(", ") || "-"}` : `Attached: ${files.map((f) => f.name).join(", ")}`,
+    split ? `Documents (one e-mail each, they follow this one): ${names}` : `Attached: ${names}`,
   ].join("\n");
   return {
-    subject: `[${ref}] NOT SUBMITTED (unpaid), ${programName(data.program)}: ${data.full_name}`,
+    subject: `[${ref}] APPLICATION RECEIVED (call, then payment), ${programName(data.program)}: ${data.full_name}`,
     text,
-    html: wrap(`<p style="background:#fff1ef;color:#7a1a14;padding:12px 14px;border-radius:8px"><strong>${h(warning)}</strong></p><pre style="white-space:pre-wrap;font-family:inherit">${h(text.split("\n").slice(2).join("\n"))}</pre>`),
+    html: wrap(`<p style="background:#eef6f9;padding:12px 14px;border-radius:8px"><strong>${h(todo[0])}</strong><br>${h(todo[1])}</p><pre style="white-space:pre-wrap;font-family:inherit">${h(text.split("\n").slice(3).join("\n"))}</pre>`),
   };
 }
 
@@ -186,7 +230,7 @@ export function paymentFailed({ ref, name, language, url, retry = false }) {
   return note({
     fr, ref, name, link: url,
     subject: fr ? `Le paiement n’a pas abouti (${ref})` : `The payment did not go through (${ref})`,
-    label: retry ? (fr ? "Réessayer le paiement" : "Try the payment again") : (fr ? "Revenir à ma candidature" : "Back to my application"),
+    label: fr ? "Réessayer le paiement" : "Try the payment again",
     lines: retry
       ? (fr
         ? ["Votre paiement des frais de candidature n’a pas abouti : votre candidature n’est pas encore soumise.", "Rien à saisir de nouveau, il ne manque que le paiement. Vérifiez que votre carte ou votre portefeuille a les fonds nécessaires et autorise les paiements internationaux en ligne, ou essayez un autre moyen de paiement.", "Si vous avez été débité, ne payez pas à nouveau : écrivez-nous."]
@@ -218,9 +262,6 @@ export function interestNotice(d) {
     html: wrap(`<pre style="white-space:pre-wrap;font-family:inherit">${h(text)}</pre>`),
   };
 }
-
-/** Un « nom » qui contient un lien ne part jamais dans un e-mail à notre en-tête. */
-const greetable = (name) => (name.length <= 60 && !/[/@<>:]|www\.|\.(com|net|org|info|xyz|ru|top|io|co)\b/i.test(name) ? name : "");
 
 /** Confirmation à la personne : ce qu'elle a demandé, ce que cela ne vaut pas, et comment arrêter. */
 export function interestConfirmation({ name, language, program, url }) {

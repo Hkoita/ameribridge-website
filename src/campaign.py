@@ -13,6 +13,9 @@ MODE = os.environ.get("AB_MODE") or "application"
 # Page de réservation des appels avec un conseiller (30 minutes, appel audio). Vide : aucun bouton d'appel n'apparaît.
 BOOKING_URL = os.environ.get("AB_BOOKING_URL") or "https://calendly.com/contact-ameribridge-univ/30min"
 
+# Vidéo de présentation : à réafficher quand elle décrira le parcours actuel.
+SHOW_FILM = False
+
 if MODE not in ("interest", "application"):
     raise SystemExit(f"campaign.MODE inconnu : {MODE}")
 if BOOKING_URL and not BOOKING_URL.startswith("https://"):

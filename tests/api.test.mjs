@@ -37,32 +37,40 @@ function formWith(overrides = {}, { cv = PDF, diplomas = PDF, other = null, skip
 }
 const post = (form, headers = {}) => new Request("https://site.test/api/apply", { method: "POST", body: form, headers });
 
-test("dossier complet : Stripe ouvert, documents envoyés à l'équipe, rien n'est dit au candidat avant le paiement", async () => {
+test("dossier complet : reçu sans paiement, documents à l'équipe, rendez-vous proposé au candidat", async () => {
   const { calls, fetchImpl } = fakeWorld();
   const { apply } = createHandlers({ env: ENV, fetchImpl });
   const res = await apply(post(formWith()));
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.match(body.ref, /^AB-[A-Z2-9]{8}$/);
-  assert.equal(body.url, "https://checkout.stripe.test/pay/cs_test_1");
+  assert.equal(body.url, `https://site.test/application-received.html?ref=${body.ref}`);
   const stripe = new URLSearchParams(calls[0].init.body);
   assert.equal(stripe.get("line_items[0][price_data][unit_amount]"), "2000");
   assert.equal(stripe.get("line_items[0][price_data][currency]"), "usd");
   assert.equal(stripe.get("customer_email"), "awa@example.com");
   assert.equal(stripe.get("metadata[ref]"), body.ref);
-  assert.equal(stripe.get("success_url"), `https://site.test/application-received.html?ref=${body.ref}`);
-  assert.equal(stripe.get("cancel_url"), "https://site.test/apply.html?program=mgph&payment=cancelled");
+  assert.equal(stripe.get("metadata[hold]"), "call");
+  assert.equal(stripe.get("success_url"), "https://site.test/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}");
+  assert.equal(stripe.get("cancel_url"), `https://site.test/pay/${body.ref}`);
   assert.equal(stripe.get("metadata[program]"), "mgph");
   assert.match(stripe.get("line_items[0][price_data][product_data][description]"), /Master of Global Public Health/);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   const mail = JSON.parse(calls[1].init.body);
   assert.deepEqual(mail.to, ["team@example.test"]);
   assert.equal(mail.reply_to, "awa@example.com");
   assert.deepEqual(mail.attachments.map((a) => a.filename), [`${body.ref}-cv-and-id.pdf`, `${body.ref}-last-diploma.pdf`]);
-  assert.match(mail.subject, /Master of Global Public Health/);
+  assert.match(mail.subject, /APPLICATION RECEIVED \(call, then payment\), Master of Global Public Health/);
+  assert.match(mail.text, new RegExp(`https://site\\.test/pay/${body.ref}`));
   assert.match(mail.text, /Profession: Nurse/);
   assert.match(mail.text, /Motivation:\nI am a nurse/);
-  assert.equal(calls.filter((c) => c.url.includes("resend")).length, 1, "un seul e-mail, pour l’équipe : le candidat n’en reçoit pas avant le paiement");
+  const ack = JSON.parse(calls[2].init.body);
+  assert.deepEqual(ack.to, ["awa@example.com"]);
+  assert.match(ack.subject, /book your call/);
+  assert.match(ack.text, new RegExp(`calendly\\.com/.+\\?a1=${body.ref}`));
+  assert.match(ack.text, /nothing to pay now/);
+  assert.doesNotMatch(ack.text, /checkout\.stripe|\/pay\//, "aucun lien de paiement avant l'échange");
+  assert.equal(ack.attachments, undefined);
 });
 
 test("PhD : le résumé du projet de recherche est exigé et transmis à l'équipe", async () => {
@@ -90,7 +98,9 @@ test("page française : paiement et retour en français", async () => {
   await createHandlers({ env: ENV, fetchImpl }).apply(post(formWith({ language: "fr" })));
   const stripe = new URLSearchParams(calls[0].init.body);
   assert.equal(stripe.get("locale"), "fr");
-  assert.match(stripe.get("success_url"), /\/fr\/application-received\.html/);
+  assert.match(stripe.get("success_url"), /\/fr\/admissions-2027\/confirmation/);
+  assert.match(stripe.get("cancel_url"), /\/payer\/AB-/);
+  assert.match(JSON.parse(calls[2].init.body).subject, /prenez rendez-vous/);
 });
 
 test("refus : programme absent, pièce manquante, type faux, fichier trop lourd, case non cochée, e-mail invalide", async () => {
@@ -151,24 +161,24 @@ test("réglages manquants : service indisponible, jamais de faux succès", async
   assert.equal(calls.length, 0);
 });
 
-test("Stripe en panne : pas de documents envoyés ; e-mail en panne : pas de redirection vers le paiement", async () => {
-  let world = fakeWorld();
-  let res = await createHandlers({ env: ENV, fetchImpl: async () => new Response("{}", { status: 500 }) }).apply(post(formWith()));
-  assert.equal(res.status, 502);
-  assert.equal((await res.json()).error, "payment_unavailable");
-  world = fakeWorld();
-  const failMail = async (url, init) => url.includes("resend") ? new Response("{}", { status: 500 }) : world.fetchImpl(url, init);
+test("Stripe en panne : la candidature est gardée et l'équipe est avertie ; e-mail à l'équipe en panne : pas de faux succès", async () => {
+  const world = fakeWorld();
+  const noStripe = async (url, init) => url.includes("stripe.com/v1/checkout") ? new Response("{}", { status: 500 }) : world.fetchImpl(url, init);
+  let res = await createHandlers({ env: ENV, fetchImpl: noStripe }).apply(post(formWith()));
+  assert.equal(res.status, 200);
+  assert.match(JSON.parse(world.calls[0].init.body).text, /WARNING: the payment link could not be prepared/);
+  const failMail = async (url, init) => url.includes("resend") ? new Response("{}", { status: 500 }) : fakeWorld().fetchImpl(url, init);
   res = await createHandlers({ env: ENV, fetchImpl: failMail }).apply(post(formWith()));
   assert.equal(res.status, 502);
   assert.equal((await res.json()).error, "documents_not_sent");
 });
 
-test("sans JavaScript : redirection 303 vers Stripe, ou vers la page avec un code d'erreur", async () => {
+test("sans JavaScript : redirection 303 vers la page « rendez-vous », ou vers le formulaire avec un code d'erreur", async () => {
   const { fetchImpl } = fakeWorld();
   const { apply } = createHandlers({ env: ENV, fetchImpl });
   let res = await apply(post(formWith(), { accept: "text/html" }));
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get("location"), "https://checkout.stripe.test/pay/cs_test_1");
+  assert.match(res.headers.get("location"), /^https:\/\/site\.test\/application-received\.html\?ref=AB-/);
   res = await apply(post(formWith({ email: "x" }), { accept: "text/html" }));
   assert.equal(res.status, 303);
   assert.equal(res.headers.get("location"), "https://site.test/apply.html?apply=invalid_fields");

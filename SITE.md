@@ -17,20 +17,20 @@ python3 src/art.py       # images (lit ../_STUDIO en lecture seule ; Pillow requ
 - Contact : Formspree (intégration existante). Anti-spam par champ piège.
 - « Register your interest » sur les formations non ouvertes : même adresse Formspree, champ `application_type = Register interest`, nom de la formation dans `program`. Ce n'est pas une candidature et rien n'est envoyé automatiquement à la personne.
 - Liens WhatsApp, téléphone, e-mail.
-- **Candidature en ligne (`/apply.html`, EN et FR) : un seul parcours.** Choix du programme (`?program=mgph` ou `?program=phd` le présélectionne), informations, diplôme le plus élevé, profession, lettre de motivation, résumé du projet de recherche (PhD seulement), CV à jour, copies des diplômes et des relevés de notes (obligatoires), tout autre document pertinent (facultatif), 10 Mo par document, puis paiement des frais (20 $ US, non remboursables) sur la page Stripe, puis e-mail automatique de confirmation qui nomme le programme. Processus d'admission affiché : les 7 étapes officielles (page Admissions, `#process`). Frais (`#tuition`) et calendrier académique (`#calendar`) tirés de `Tuition_Final.docx` et du document programmes. Le code est dans `api/` et `server/` (voir « Candidature en ligne » ci-dessous). **Il ne fonctionne qu'une fois les réglages ci-dessous faits** ; sans eux `/api/apply` répond « indisponible » et le formulaire le dit au candidat.
+- **Candidature en ligne (`/apply.html`, EN et FR) : un seul parcours.** Choix du programme (`?program=mgph` ou `?program=phd` le présélectionne), informations, diplôme le plus élevé, profession, lettre de motivation, résumé du projet de recherche (PhD seulement), CV à jour, copies des diplômes et des relevés de notes (obligatoires), tout autre document pertinent (facultatif), 10 Mo par document, puis envoi **sans paiement**, rendez-vous avec un conseiller (Calendly), et enfin paiement des frais (20 $ US, non remboursables) sur la page Stripe avec le lien envoyé après l’échange (depuis le 27 déc. 2026). Processus d'admission affiché : les 7 étapes officielles (page Admissions, `#process`). Frais (`#tuition`) et calendrier académique (`#calendar`) tirés de `Tuition_Final.docx` et du document programmes. Le code est dans `api/` et `server/` (voir « Candidature en ligne » ci-dessous). **Il ne fonctionne qu'une fois les réglages ci-dessous faits** ; sans eux `/api/apply` répond « indisponible » et le formulaire le dit au candidat.
 - Anglais complet ; français sur l'accueil, la préparation en anglais, la candidature et la page de confirmation.
 
 ## Candidature en ligne
 Fonctionnement :
 1. Au choix d'une pièce, la page demande `GET /api/upload` : le coffre est-il relié ? Si oui, chaque document peut faire 10 Mo.
 2. À l'envoi, `POST /api/upload` contrôle le formulaire et renvoie une adresse de dépôt signée par document (30 minutes, ce seul fichier, PDF, 10 Mo). Le navigateur y dépose les PDF directement.
-3. `POST /api/apply` (`server/handlers.js`) relit les documents au coffre (type réel lu dans les premiers octets), écrit à côté les réponses (`application.json`) et crée la session de paiement Stripe (20 $ US fixé côté serveur, référence `AB-XXXXXXXX`), puis envoie à l'équipe un e-mail « NOT SUBMITTED (unpaid) » **sans pièces jointes** (coordonnées et réponses, pour pouvoir relancer et aider à payer ; depuis le 18 déc. 2026). Si cet e-mail échoue, le candidat va quand même payer. Le candidat ne reçoit rien avant le paiement.
-4. Le candidat paie sur la page Stripe.
-5. `POST /api/stripe-webhook` reçoit `checkout.session.completed` (signature vérifiée), contrôle que le paiement est bien de 20 $ US, envoie la confirmation au candidat puis « APPLICATION SUBMITTED (paid) » à l'équipe, **avec les documents joints** (au-delà de 18 Mo, un e-mail par document). Il marque ensuite le paiement chez Stripe (`metadata.notified`) contre les doublons et signale un éventuel second paiement. Les autres paiements du compte sont ignorés (`metadata.kind = application`).
+3. `POST /api/apply` (`server/handlers.js`) relit les documents (au coffre ou dans l'envoi, type réel lu dans les premiers octets). Il prépare sans la montrer une session de paiement Stripe (20 $ US fixé côté serveur, référence `AB-XXXXXXXX`, `metadata.hold`), envoie à l'équipe « APPLICATION RECEIVED (call, then payment) » **avec les documents** (au-delà de 18 Mo, un e-mail par document) et le lien de paiement à transmettre après l'échange, puis envoie au candidat un accusé de réception avec le lien de rendez-vous. Si Stripe ne répond pas, la candidature est gardée et l'e-mail à l'équipe le signale.
+4. Le candidat arrive sur `application-received.html`, réserve son appel, puis reçoit du conseiller le lien `/payer/…` ou `/pay/…`. Si la page préparée a expiré, ce lien en ouvre une nouvelle.
+5. `POST /api/stripe-webhook` reçoit `checkout.session.completed` (signature vérifiée), contrôle que le paiement est bien de 20 $ US, envoie la confirmation au candidat puis « APPLICATION SUBMITTED (paid) » à l'équipe. Il marque ensuite le paiement chez Stripe (`metadata.notified`) contre les doublons et signale un éventuel second paiement. Les autres paiements du compte sont ignorés (`metadata.kind = application`).
 
-**Le coffre** (`server/vault.js`) : magasin Vercel Blob privé `ameribridge-candidatures` (région iad1), relié au projet (`BLOB_STORE_ID`, aucune clé à copier : OIDC). Dossier `candidatures/<identifiant>/` par candidature. **Tout s'efface seul au bout de 45 jours**, payé ou non. Les dossiers jamais payés se consultent dans Vercel, onglet Storage. Offre gratuite : 1 Go, 2 000 envois ou écritures par mois ; au-delà le coffre est bloqué 30 jours et l'envoi classique prend le relais.
+**Le coffre** (`server/vault.js`) : magasin Vercel Blob privé `ameribridge-candidatures` (région iad1), relié au projet (`BLOB_STORE_ID`, aucune clé à copier : OIDC). Dossier `candidatures/<identifiant>/` par candidature. **Tout s'efface seul au bout de 45 jours.** Offre gratuite : 1 Go, 2 000 envois ou écritures par mois ; au-delà le coffre est bloqué 30 jours et l'envoi classique prend le relais.
 
-**Si le coffre manque ou tombe en panne**, le site revient à l'ancien envoi : 4 Mo au total, documents gardés dans un e-mail « NOT SUBMITTED (unpaid) » à l'équipe.
+**Si le coffre manque ou tombe en panne**, le site revient à l'envoi classique : 4 Mo au total, documents joints au même e-mail à l'équipe.
 
 - Aucune base de données : les informations sont dans le coffre et dans les métadonnées de la session Stripe.
 - Les photos (une ou plusieurs pages) deviennent un PDF dans le navigateur.
@@ -43,14 +43,14 @@ Réglages à faire dans Vercel (Project Settings, Environment Variables), jamais
 - `ADMISSIONS_EMAIL` : adresse qui reçoit les dossiers et les documents.
 - `SITE_URL` (facultatif) : adresse de retour après paiement, `https://www.ameribridge-univ.org` par défaut.
 
-Contrôles : `npm test` (41 essais, Stripe et Resend simulés) ; `node tests/dev-server.mjs` lance le site en local avec Stripe et Resend simulés pour essayer le parcours complet sans rien envoyer ni payer.
+Contrôles : `npm test` (68 essais, Stripe et Resend simulés) ; `node tests/dev-server.mjs` lance le site en local avec Stripe et Resend simulés pour essayer le parcours complet sans rien envoyer ni payer.
 Une fois le parcours en service, désactiver l'ancien lien de paiement Stripe (il permettrait de payer sans déposer de documents).
 
 - Anglais complet ; français sur l'accueil, la préparation en anglais, la candidature et la page de confirmation.
 
 ## Lien court de paiement
 
-`https://ameribridge-univ.org/payer/AB-XXXXXXXX` (français) ou `/pay/AB-XXXXXXXX` (anglais), avec la référence de la candidature. À envoyer par WhatsApp à la place de l'adresse Stripe. La page ne montre rien de personnel ; au clic, `api/pay.js` retrouve chez Stripe la page de paiement encore ouverte ou le lien de reprise, et ne propose jamais un second paiement. Aucun lien de paiement n'est enregistré dans le dépôt.
+`https://ameribridge-univ.org/payer/AB-XXXXXXXX` (français) ou `/pay/AB-XXXXXXXX` (anglais), avec la référence de la candidature. À envoyer par WhatsApp à la place de l'adresse Stripe. La page ne montre rien de personnel ; au clic, `api/pay.js` retrouve chez Stripe la page de paiement encore ouverte ou le lien de reprise, sinon en ouvre une nouvelle avec les mêmes informations, et ne propose jamais un second paiement. Aucun lien de paiement n'est enregistré dans le dépôt.
 
 ## Campagne Admissions 2027 : deux modes
 Réglage unique dans `src/campaign.py`, puis `python3 src/build.py`. Les pages et `server/campaign.js` changent ensemble.
@@ -65,7 +65,7 @@ Le mode ne concerne que les pages `/admissions-2027`. La candidature habituelle 
 Mesure : l'événement `Lead` part quand les coordonnées sont arrivées, avec l'accord du visiteur et sans donnée personnelle. Identifiants publics à la génération : `AB_PIXEL_ID`, `AB_GA4_ID`.
 
 ## Événements prêts à mesurer (`window.dataLayer`)
-`view_program`, `whatsapp_click`, `register_click`, `apply_start`, `apply_submit` (envoi du dossier, avant le paiement), `apply_received` (retour de la page de paiement), `contact_start`, `contact_submit`, `interest_start`, `interest_submit`.
+`view_program`, `whatsapp_click`, `register_click`, `apply_start`, `apply_submit` (envoi du dossier, sans paiement), `apply_received` (page « candidature reçue »), `contact_start`, `contact_submit`, `interest_start`, `interest_submit`.
 Aucun outil de mesure ni cookie n'est installé. Le paramètre `utm_source` (ou équivalent lu par `ab.js`) est transmis dans le champ `source` des formulaires.
 
 ## À intégrer avant d'être annoncé

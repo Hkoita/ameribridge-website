@@ -1,21 +1,19 @@
-// Candidature en ligne : réception du dossier (formulaire + documents) puis confirmation du paiement.
+// Candidature en ligne : réception du dossier, rendez-vous avec un conseiller, puis paiement des frais.
 //
 //   GET/POST /api/upload      le coffre est-il disponible ? puis une adresse de dépôt par document (voir vault.js)
-//   POST /api/apply           reçoit le dossier, met les documents au coffre et ouvre la page de paiement Stripe :
-//                             aucun e-mail avant le paiement. Sans coffre (ou s'il est en panne), les documents
-//                             sont gardés dans un e-mail « non soumis » à l'équipe.
-//   POST /api/stripe-webhook  Stripe confirme le paiement : la candidature est soumise, message au candidat et à l'équipe,
-//                             avec les documents sortis du coffre ;
+//   POST /api/apply           reçoit le dossier et l'envoie à l'équipe avec ses documents ; le candidat reçoit le lien
+//                             de rendez-vous. Aucun paiement à cette étape : la page Stripe est préparée sans être montrée.
+//   GET  /payer/:ref, /pay/:ref  (api/pay.js) lien de paiement, envoyé par le conseiller après l'échange (voir paylink.js)
+//   POST /api/stripe-webhook  Stripe confirme le paiement : la candidature est soumise, message au candidat et à l'équipe ;
 //                             paiement refusé (payment_intent.payment_failed) : message d'aide avec le lien pour réessayer
 //   GET  /api/status          la page de confirmation demande à Stripe si les frais sont réellement payés
-//   GET  /payer/:ref, /pay/:ref  (api/pay.js) lien court de paiement, à envoyer par WhatsApp ou e-mail (voir paylink.js)
 //   POST /api/lead            personne qui demande à être informée de l'ouverture (mode « interest »)
 import {
   json, clean, settings, validate, readDocuments, newReference, stableReference, sha256, dedupeKey, campaignUrl, PROGRAMS, FEE_CENTS,
   DOCUMENTS, sniff, redact, createCheckoutSession, findPaidApplication, paidIntents, isFeePaid, wasNotified, markNotified,
-  retrieveSession, sessionForIntent, sendConversion, verifyStripeSignature, sendMail,
+  retrieveSession, sessionForIntent, sendConversion, verifyStripeSignature, sendMail, sessionData, bookingUrl, payPageUrl,
 } from "./shared.js";
-import { studentConfirmation, adminReceived, adminPaid, adminDocument, adminCheckPayment, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
+import { studentConfirmation, applicationReceived, adminReceived, adminPaid, adminDocument, adminCheckPayment, paymentReminder, paymentFailed, interestNotice, interestConfirmation } from "./mails.js";
 import { MODE } from "./campaign.js";
 import { randomBytes } from "node:crypto";
 import { blobVault, vaultPath, VAULT_ID, VAULT_FILE_MAX } from "./vault.js";
@@ -128,61 +126,48 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     }
     if (data.consent_ads) data.ua = clean(request.headers.get("user-agent"), 400);
     const ref = campaign && data.submission_id ? stableReference(`${data.submission_id}|${data.email}|${data.program}`) : newReference();
-    // Coffre : les pièces y attendent le paiement, personne ne reçoit rien avant.
-    let held = "";
-    if (vault) {
-      const id = stored || vaultId(data);
-      try {
-        if (!stored) for (const f of docs.files) await vault.write(vaultPath(id, `${f.label}.pdf`), Buffer.from(f.bytes), "application/pdf");
-        const { ua, fbp, fbc, ...record } = data; // les identifiants de mesure ne sont pas recopiés
-        const list = docs.files.map(({ field, label, bytes }) => ({ field, label, size: bytes.length }));
-        await vault.write(vaultPath(id, "application.json"), JSON.stringify({ ref, data: record, files: list }), "application/json");
-        held = id;
-      } catch (err) {
-        console.error("apply: coffre", ref, redact(err.message));
-        if (stored) return fail(request, cfg, 502, "documents_not_sent", undefined, data);
-        // Envoi classique et coffre en panne : on garde les pièces par e-mail, comme sans coffre.
-      }
-    }
-    let session;
+    // Aucun paiement ici : la personne prend d'abord rendez-vous. La page Stripe est préparée sans être montrée ;
+    // le lien /payer/AB-… la retrouve après l'échange, ou en rouvre une avec les mêmes informations.
+    let payLink = "";
     try {
-      session = await createCheckoutSession({ cfg, fetchImpl, ref, data: { ...data, vault: held } });
+      await createCheckoutSession({ cfg, fetchImpl, ref, data, hold: true });
+      payLink = payPageUrl(cfg, data.language, ref);
     } catch (err) {
-      console.error("apply: Stripe", ref, redact(err.message));
-      return fail(request, cfg, 502, "payment_unavailable", undefined, data);
+      console.error("apply: Stripe", ref, redact(err.message)); // la candidature est gardée quand même
     }
-    if (held) {
-      // L'équipe est prévenue tout de suite (sans les pièces, qui restent au coffre) pour pouvoir aider à payer.
-      try {
-        const mail = adminReceived({ ref, data, files: docs.files.map((f) => ({ name: `${ref}-${f.label}.pdf` })), held });
-        await sendMail({ cfg, fetchImpl, key: `unpaid-${ref}-${sha256(mail.text).slice(0, 16)}`, to: cfg.admissionsEmail, replyTo: data.email,
-          subject: mail.subject, text: mail.text, html: mail.html });
-      } catch (err) {
-        console.error("apply: e-mail non payé", ref, redact(err.message)); // ne bloque pas le paiement
-      }
-      if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: session.url } });
-      return json(200, { url: session.url, ref, session: session.id });
-    }
-    const attachments = docs.files.map((f) => {
-      const name = `${ref}-${f.label}.${f.ext}`;
-      return { filename: name, content: Buffer.from(f.bytes).toString("base64"), name };
-    });
     try {
-      const mail = adminReceived({ ref, data, files: attachments });
-      // Campagne : la clé suit le contenu, pour qu'un renvoi identique ne produise pas de doublon.
-      const fingerprint = campaign ? `-${sha256([mail.text, ...attachments.map((a) => sha256(a.content))].join("|")).slice(0, 16)}` : "";
-      await sendMail({
-        cfg, fetchImpl, key: `received-${ref}${fingerprint}`, to: cfg.admissionsEmail, replyTo: data.email,
-        subject: mail.subject, text: mail.text, html: mail.html,
-        attachments: attachments.map(({ filename, content }) => ({ filename, content })),
-      });
+      await sendDossier({ cfg, ref, data, files: docs.files, payLink, campaign });
     } catch (err) {
-      // Sans l'envoi des documents, on n'envoie pas le candidat payer.
       console.error("apply: e-mail", ref, redact(err.message));
       return fail(request, cfg, 502, "documents_not_sent", undefined, data);
     }
-    if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: session.url } });
-    return json(200, { url: session.url, ref, session: session.id });
+    try {
+      const mail = applicationReceived({ ref, name: data.full_name, language: data.language, program: data.program, url: bookingUrl(ref) });
+      // Une seule par adresse, programme et jour : le formulaire ne peut pas servir à inonder une boîte.
+      await sendMail({ cfg, fetchImpl, key: `ack-${dedupeKey(data.email, data.program)}-${new Date(now()).toISOString().slice(0, 10)}`,
+        to: data.email, replyTo: cfg.admissionsEmail, ...mail });
+    } catch (err) {
+      if (err.message !== "resend 409") console.error("apply: accusé de réception", ref, redact(err.message)); // jamais bloquant
+    }
+    const received = `${cfg.siteUrl}${data.language === "fr" ? "/fr" : ""}/application-received.html?ref=${ref}`;
+    if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: received } });
+    return json(200, { url: received, ref });
+  }
+
+  /** Le dossier et ses documents à l'équipe, en un e-mail ou un par document quand il est lourd. */
+  async function sendDossier({ cfg, ref, data, files, payLink, campaign }) {
+    const attachments = files.map((f) => ({ filename: `${ref}-${f.label}.${f.ext}`, content: Buffer.from(f.bytes).toString("base64") }));
+    const split = files.reduce((n, f) => n + f.bytes.length, 0) > ATTACH_MAX;
+    const mail = adminReceived({ ref, data, files: attachments.map((a) => ({ name: a.filename })), payLink, split });
+    // Campagne : la clé suit le contenu, pour qu'un renvoi identique ne produise pas de doublon.
+    const key = `received-${ref}${campaign ? `-${sha256([mail.text, ...attachments.map((a) => sha256(a.content))].join("|")).slice(0, 16)}` : ""}`;
+    const send = (extra) => sendMail({ cfg, fetchImpl, to: cfg.admissionsEmail, replyTo: data.email, ...extra });
+    await send({ key, ...mail, ...(split ? {} : { attachments }) });
+    if (!split) return;
+    for (const [i, attachment] of attachments.entries()) {
+      const part = adminDocument({ ref, meta: data, filename: attachment.filename, index: i + 1, count: attachments.length });
+      await send({ key: `${key}-doc${i + 1}`, ...part, attachments: [attachment] });
+    }
   }
 
   async function webhook(request) {
@@ -304,7 +289,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     }
     const email = intent.receipt_email || session.customer_details?.email || session.customer_email || sm.email;
     if (!email || await findPaidApplication({ cfg, fetchImpl, dedupe: meta.dedupe })) return json(200, { ignored: true });
-    const page = `${campaignUrl(cfg, sm.language, "apply")}?program=${sm.program}`;
+    const page = payPageUrl(cfg, sm.language, sm.ref);
     const mail = paymentFailed({ ref: sm.ref, name: sm.full_name, language: sm.language, url: session.url || page, retry: true });
     try {
       await sendMail({ cfg, fetchImpl, key: `failed-${sm.ref}`, to: email, replyTo: cfg.admissionsEmail, ...mail });
@@ -320,7 +305,9 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
   async function follow(cfg, type, session) {
     const meta = session?.metadata || {};
     // Une session déjà « reprise » qui expire à son tour ne relance pas une seconde fois.
-    if (meta.kind !== "application" || meta.flow !== "2027" || !meta.ref || session.payment_status === "paid" || session.recovered_from) {
+    if (meta.kind !== "application" || meta.flow !== "2027" || !meta.ref || session.payment_status === "paid" || session.recovered_from
+      // Page préparée à l'envoi : la personne n'est pas censée avoir payé avant son rendez-vous.
+      || (meta.hold && type === "checkout.session.expired")) {
       return json(200, { ignored: true });
     }
     const email = session.customer_details?.email || session.customer_email || meta.email;
@@ -329,7 +316,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       return json(200, { ignored: true });
     }
     const failed = type === "checkout.session.async_payment_failed";
-    const page = `${campaignUrl(cfg, meta.language, "apply")}?program=${meta.program}`;
+    const page = payPageUrl(cfg, meta.language, meta.ref);
     const mail = failed ? paymentFailed({ ...about, url: page }) : paymentReminder({ ...about, url: session.after_expiration?.recovery?.url || page });
     try {
       await sendMail({ cfg, fetchImpl, key: `${failed ? "failed" : "expired"}-${meta.ref}`, to: email, replyTo: cfg.admissionsEmail, ...mail });
@@ -387,7 +374,11 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
         && await findPaidApplication({ cfg, fetchImpl, dedupe: dedupeKey(String(meta.email).toLowerCase(), meta.program) }))) {
         return payPage(200, { lang, state: "paid", ref });
       }
-      const url = payableUrl(found, now());
+      let url = payableUrl(found, now());
+      // Après un rendez-vous pris des jours plus tard, la page préparée a expiré : on en rouvre une.
+      if (!url && meta.email && PROGRAMS[meta.program]) {
+        url = (await createCheckoutSession({ cfg, fetchImpl, ref, data: sessionData(meta), again: String(Math.floor(now() / 600000)) })).url;
+      }
       if (url) return new Response(null, { status: 303, headers: { location: url, "cache-control": "no-store" } });
       return payPage(200, { lang, state: "expired", ref, apply: `${campaignUrl(cfg, lang, "apply")}?program=${meta.program}` });
     } catch (err) {

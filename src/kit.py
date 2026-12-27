@@ -4,6 +4,7 @@ import re
 import math
 
 import catalog
+from campaign import SHOW_FILM
 
 SITE_URL = "https://www.ameribridge-univ.org"
 PHONE = "+1 (302) 293-7499"
@@ -443,6 +444,8 @@ def film(cta, cls="", autoplay=False):
     dès que la section est visible (bouton pour activer le son) ;
     sous-titres français ou anglais selon la page ; chapitres qui suivent la lecture ; transcription.
     `cta` : le bloc d'action placé à côté (bouton et mention des frais)."""
+    if not SHOW_FILM:
+        return ""
     tracks = [("fr", "-fr", "Français"), ("en", "-en", "English")]
     if LANG == "en":
         tracks.reverse()

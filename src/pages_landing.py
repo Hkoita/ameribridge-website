@@ -2,8 +2,8 @@
 
     /admissions-2027                  les deux programmes (indexée)
     /admissions-2027/master | phd     message adapté à l'annonce (noindex)
-    /admissions-2027/apply            candidature en étapes, puis paiement Stripe
-    /admissions-2027/confirmation     confirmation après vérification du paiement
+    /admissions-2027/apply            candidature en étapes, puis rendez-vous avec un conseiller (sans paiement)
+    /admissions-2027/confirmation     confirmation après le paiement des frais (lien envoyé après l'échange)
 
 Deux modes, réglés dans campaign.py. En mode « interest », le bouton principal mène au formulaire #notify
 (gratuit, sans pièces ni paiement) et /apply affiche ce même formulaire au lieu de la candidature.
@@ -53,15 +53,15 @@ def goal(place, program="", cls="btn", label=""):
 
 def goal_note():
     return either_mode(t("Free. No payment is requested.", "Gratuit. Aucun paiement ne vous est demandé."),
-                       t("Online · Application fee USD 20, non-refundable", "En ligne · Frais de candidature 20 $ US, non remboursables"))
+                       t("Online · Advisor call, then USD 20 application fee", "En ligne · Rendez-vous, puis 20 $ US de frais de candidature"))
 
 
-def booking(place, cls):
+def booking(place, cls, label=None):
     """Second choix, jamais obligatoire. Rien tant que la page de réservation n'existe pas."""
     if not BOOKING_URL:
         return ""
     return (f'<a class="{cls}" data-booking="{place}" href="{html.escape(BOOKING_URL)}" target="_blank" rel="noopener">'
-            f'{t("Talk to an advisor", "Parler à un conseiller")}</a>')
+            f'{label or t("Talk to an advisor", "Parler à un conseiller")}</a>')
 
 
 def wa_hero():
@@ -70,12 +70,9 @@ def wa_hero():
             f'{wa_icon("wa-glyph")}{t("Ask a question on WhatsApp", "Poser une question sur WhatsApp")}</a>')
 
 
-def call_first():
-    """Avant de payer : parler à un conseiller. Nouvel onglet, le formulaire reste rempli."""
-    call = booking("pay", "call-link")
-    if not call:
-        return ""
-    return f'<p class="full lp-call-first">{t("Want to talk to someone before you pay?", "Vous voulez parler à quelqu’un avant de payer ?")} {call}</p>'
+def call_note():
+    """Sous le formulaire : rien à payer à l'envoi, le rendez-vous vient d'abord."""
+    return f'<p class="full lp-call-first">{t("You pay nothing when you send. Next, you book a call with an advisor; the USD 20 fee is paid after it.", "Vous ne payez rien à l’envoi. Vous prenez ensuite rendez-vous avec un conseiller ; les 20 $ US se paient après cet échange.")}</p>'
 
 
 def policy(name):
@@ -340,7 +337,7 @@ def journey(program, anchor="journey"):
     steps = [
         (t("Today", "Aujourd’hui"), t("You apply", "Vous candidatez"),
          either_mode(t("Leave your details: it is free.", "Vous laissez vos coordonnées : c’est gratuit."),
-                     t("Online, with the USD 20 application fee.", "En ligne, avec 20 $ US de frais de candidature."))),
+                     t("Online, then a call with an advisor.", "En ligne, puis un rendez-vous avec un conseiller."))),
         (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("English preparation", "Préparation en anglais"),
          t("Academic and medical English, online.", "Anglais académique et médical, en ligne.")),
         (t("June 18, 2027", "18 juin 2027"), t("Your program", "Votre programme"),
@@ -434,14 +431,14 @@ def fees():
     other = table(x for x in later if x[0] in small)
     now = either_mode(f'''<p class="lp-now-label">{t("To pay today", "À payer aujourd’hui")}</p>
 <p class="lp-now-sum">{t("Nothing", "Rien")}</p>
-<p>{t("Being notified is free and without commitment. No card, no documents.", "Être informé est gratuit et sans engagement. Ni carte, ni documents.")}</p>''', f'''<p class="lp-now-label">{t("Required to apply", "Obligatoire pour candidater")}</p>
+<p>{t("Being notified is free and without commitment. No card, no documents.", "Être informé est gratuit et sans engagement. Ni carte, ni documents.")}</p>''', f'''<p class="lp-now-label">{t("After your advisor call", "Après votre rendez-vous")}</p>
 <p class="lp-now-sum">{t("USD 20", "20 $ US")}</p>
 <p>{t("Application fee. Non-refundable. It pays for the review of your file: it is not an admission and not part of tuition.",
       "Frais de candidature. Non remboursables. Ils couvrent l’examen de votre dossier : ce n’est ni une admission ni une partie de la scolarité.")}</p>
-<p class="data">{t("Card payment on Stripe’s secure page. No card? Write to us before you apply.", "Paiement par carte sur la page sécurisée de Stripe. Pas de carte ? Écrivez-nous avant de candidater.")}</p>''')
+<p class="data">{t("You pay by card on Stripe’s secure page, with the link your advisor sends you. No card? Tell your advisor.", "Vous payez par carte sur la page sécurisée de Stripe, avec le lien envoyé par votre conseiller. Pas de carte ? Dites-le-lui.")}</p>''')
     return f'''<section class="lp-fees white" id="fees"><div class="wrap">
 <div class="lp-head reveal"><h2>{t("Every fee, <em>before you start.</em>", "Tous les frais, <em>avant de commencer.</em>")}</h2>
-<p class="lead">{either_mode(t("Nothing is paid today. Here is what comes later, so you know before you decide.", "Rien ne se paie aujourd’hui. Voici ce qui vient ensuite, pour le savoir avant de décider."), t("Only the application fee is paid today. Everything else comes later, and only if you are admitted and enroll.", "Seuls les frais de candidature se paient aujourd’hui. Le reste vient plus tard, et seulement si vous êtes admis et inscrit."))}</p></div>
+<p class="lead">{either_mode(t("Nothing is paid today. Here is what comes later, so you know before you decide.", "Rien ne se paie aujourd’hui. Voici ce qui vient ensuite, pour le savoir avant de décider."), t("Nothing is paid when you send your application. The USD 20 fee comes after your advisor call; everything else later, only if you are admitted and enroll.", "Rien ne se paie à l’envoi de la candidature. Les 20 $ US viennent après votre rendez-vous ; le reste plus tard, seulement si vous êtes admis et inscrit."))}</p></div>
 <div class="lp-fees-grid">
 <div class="lp-now reveal">{now}
 <div class="actions">{goal("fees", cls="btn dark")}</div></div>
@@ -518,8 +515,8 @@ def trust():
 <p>{t("They go to the admissions team, to tell you about the opening and this program. You can stop at any time.", "Elles vont à l’équipe des admissions, pour vous parler de l’ouverture et de ce programme. Vous pouvez arrêter à tout moment.")}</p>
 <h3>{t("Your documents and your card", "Vos documents et votre carte")}</h3>
 <p>{t("Keep them with you for now. When applications open, you will upload your documents on this website and pay on a page run by Stripe, never by message.", "Gardez-les pour l’instant. À l’ouverture, vous déposerez vos documents sur ce site et paierez sur une page gérée par Stripe, jamais par message.")}</p>''', f'''<h3>{t("Your payment", "Votre paiement")}</h3>
-<p>{t("The fee is paid on a page run by Stripe. Your card number is typed there and never reaches AmeriBridge or this website.",
-      "Les frais se paient sur une page gérée par Stripe. Votre numéro de carte y est saisi et ne parvient jamais à AmeriBridge ni à ce site.")}</p>
+<p>{t("The fee is paid after your advisor call, on a page run by Stripe. Your card number is typed there and never reaches AmeriBridge or this website.",
+      "Les frais se paient après votre rendez-vous, sur une page gérée par Stripe. Votre numéro de carte y est saisi et ne parvient jamais à AmeriBridge ni à ce site.")}</p>
 <h3>{t("Your documents", "Vos documents")}</h3>
 <p>{t("They are sent to the admissions team to review your application, and for nothing else.", "Ils sont transmis à l’équipe des admissions pour examiner votre candidature, et rien d’autre.")}</p>''')
     return f'''<section class="lp-trust" id="trust"><div class="wrap">
@@ -556,14 +553,14 @@ def questions(program):
          t("The PhD takes at least three years. The Master’s is 36 credit hours; a 3-credit course typically runs 8 to 10 weeks.",
            "Le PhD dure au moins trois ans. Le Master compte 36 crédits ; un cours de 3 crédits dure en général 8 à 10 semaines.")),
         (t("How do I pay, and can I get the fee back?", "Comment payer, et les frais sont-ils remboursables ?"),
-         t("By card in US dollars on Stripe. The USD 20 application fee is not refundable. Tuition and fees follow the published refund schedule.",
-           "Par carte, en dollars américains, sur Stripe. Les 20 $ US de frais de candidature ne sont pas remboursables. La scolarité suit le barème de remboursement publié.")),
+         t("After your call with an advisor, by card in US dollars on Stripe, with the link they send you. The USD 20 application fee is not refundable. Tuition and fees follow the published refund schedule.",
+           "Après votre rendez-vous avec un conseiller, par carte, en dollars américains, sur Stripe, avec le lien qu’il vous envoie. Les 20 $ US de frais de candidature ne sont pas remboursables. La scolarité suit le barème de remboursement publié.")),
         (t("I have no international card. What can I do?", "Je n’ai pas de carte internationale. Que faire ?"),
-         t(f"Write to admissions before you apply, on WhatsApp or at {EMAIL}, to ask about another way to pay. We cannot confirm a method until they reply.",
-           f"Écrivez aux admissions avant de candidater, sur WhatsApp ou à {EMAIL}, pour demander une autre façon de payer. Aucune méthode n’est confirmée avant leur réponse.")),
-        (t("What happens after I pay?", "Que se passe-t-il après le paiement ?"),
-         t("You receive an e-mail with your reference. Admissions writes to you within 5 business days to arrange an online interview; a decision can take up to 3 weeks after it.",
-           "Vous recevez un e-mail avec votre référence. Les admissions vous écrivent sous 5 jours ouvrés pour fixer un entretien en ligne ; la décision peut prendre jusqu’à 3 semaines ensuite.")),
+         t(f"Raise it during your advisor call, or write to admissions on WhatsApp or at {EMAIL}, to ask about another way to pay. We cannot confirm a method until they reply.",
+           f"Parlez-en pendant votre rendez-vous, ou écrivez aux admissions, sur WhatsApp ou à {EMAIL}, pour demander une autre façon de payer. Aucune méthode n’est confirmée avant leur réponse.")),
+        (t("What happens after I send my application?", "Que se passe-t-il après l’envoi de ma candidature ?"),
+         t("You book a call with an advisor to talk about your project. After it, you pay the USD 20 application fee and receive an e-mail with your reference. Admissions writes to you within 5 business days to arrange an online interview; a decision can take up to 3 weeks after it.",
+           "Vous prenez rendez-vous avec un conseiller pour parler de votre projet. Après cet échange, vous payez les 20 $ US de frais de candidature et recevez un e-mail avec votre référence. Les admissions vous écrivent sous 5 jours ouvrés pour fixer un entretien en ligne ; la décision peut prendre jusqu’à 3 semaines ensuite.")),
     ]
     if INTEREST:
         items[2] = (t("Can I apply now?", "Puis-je candidater maintenant ?"),
@@ -591,7 +588,7 @@ def final(program):
                f'{lanes((1080, 1350), route, 12)}{img("closing-cut", (640, 1080), "(max-width: 900px) 90vw, 40vw", "", cls="cut")}</div>')
     return f'''<section class="lp-final"><div class="wrap lp-final-grid">
 <div class="lp-final-text reveal"><h2>{t("January starts <em>your path.</em>", "Janvier ouvre <em>votre parcours.</em>")}</h2>
-<p class="lead">{either_mode(t("English preparation begins January 18, 2027. Leave your details: we will write to you when applications open.", "La préparation en anglais commence le 18 janvier 2027. Laissez vos coordonnées : nous vous écrivons à l’ouverture des candidatures."), t("English preparation begins January 18, 2027. Send your application now so your file can be reviewed.", "La préparation en anglais commence le 18 janvier 2027. Envoyez votre candidature pour que votre dossier soit examiné."))}</p>
+<p class="lead">{either_mode(t("English preparation begins January 18, 2027. Leave your details: we will write to you when applications open.", "La préparation en anglais commence le 18 janvier 2027. Laissez vos coordonnées : nous vous écrivons à l’ouverture des candidatures."), t("English preparation begins January 18, 2027. Send your application, then book your call with an advisor.", "La préparation en anglais commence le 18 janvier 2027. Envoyez votre candidature, puis prenez rendez-vous avec un conseiller."))}</p>
 <div class="actions">{goal("final", program or "")}
 <a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
 {picture}</div></section>'''
@@ -640,10 +637,10 @@ def landing(program=None):
                  "PhD in Health Sciences en ligne : candidatez pour 2027 | AmeriBridge University"),
     }
     descriptions = {
-        None: t("Apply online to a U.S. university from your country. English preparation from January 18, 2027; programs begin June 18. Application fee USD 20.",
-                "Candidatez en ligne à une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Frais : 20 $ US."),
-        "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Apply now: USD 20 application fee.",
-                  "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Candidatez : 20 $ US de frais."),
+        None: t("Apply online to a U.S. university from your country. English preparation from January 18, 2027; programs begin June 18. Apply, then talk with an advisor.",
+                "Candidatez en ligne à une université américaine depuis votre pays. Préparation en anglais dès le 18 janvier 2027 ; programmes le 18 juin. Puis rendez-vous avec un conseiller."),
+        "mgph": t("36 credit hours online, from your own country. English preparation from January 18, 2027. Apply, then talk with an advisor.",
+                  "36 crédits en ligne, depuis votre pays. Préparation en anglais dès le 18 janvier 2027. Candidatez, puis échangez avec un conseiller."),
         "phd": t("A research doctorate in health sciences from a U.S. online university. Master’s required. Apply now.",
                  "Un doctorat de recherche en sciences de la santé, université américaine en ligne. Master requis."),
     }
@@ -727,11 +724,11 @@ def funnel():
                ("Doctor of Medicine (MD)", t("Doctor of Medicine (MD)", "Doctorat en médecine (MD)")),
                ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
                ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
-    names = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification"), t("Payment", "Paiement")]
+    names = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification"), t("Call", "Rendez-vous")]
     progress = "".join(f"<li><span>{n}</span></li>" for n in names)
 
-    # Tant que le paiement en ligne n'est pas réglé (/api/apply répond 503), lp.js montre
-    # les variantes « closed » : informations seulement, sans pièces ni paiement.
+    # Tant que la candidature en ligne n'est pas réglée (/api/apply répond 503), lp.js montre
+    # les variantes « closed » : informations seulement, sans pièces.
     def either(open_text, closed_text):
         return f'<span data-when="open">{open_text}</span><span data-when="closed">{closed_text}</span>'
 
@@ -741,7 +738,7 @@ def funnel():
                 f'<h2 class="part-title" id="step-{n}" tabindex="-1">{title}</h2>{lead}{inner}</section>')
 
     one = step(1, t("Choose your program", "Choisissez votre programme"),
-               program_choice() + f'<p class="full data">{either(t("The USD 20 application fee is paid at the end and is non-refundable.", "Les 20 $ US de frais de candidature se paient à la fin et ne sont pas remboursables."), t("No payment today. The USD 20 application fee is non-refundable.", "Aucun paiement aujourd’hui. Les 20 $ US de frais de candidature ne sont pas remboursables."))} '
+               program_choice() + f'<p class="full data">{t("No payment now. The USD 20 application fee is paid after your advisor call and is non-refundable.", "Aucun paiement maintenant. Les 20 $ US de frais de candidature se paient après votre rendez-vous et ne sont pas remboursables.")} '
                f'<a href="{policy("application-terms.html")}" target="_blank" rel="noopener">{t("Application terms", "Conditions de candidature")}</a></p>')
     two = step(2, t("About you", "Vous"), "".join([
         field("full_name", t("Full name, as on your diplomas", "Nom complet, comme sur vos diplômes"), extra='autocomplete="name"', full=True),
@@ -751,7 +748,7 @@ def funnel():
     ]))
     three = step(3, t("Your background", "Votre parcours"), "".join([
         field("highest_degree", t("Your highest degree", "Votre diplôme le plus élevé"), "select", options=degrees, full=True),
-        f'<p class="full lp-hint" data-phd-hint hidden role="status">{t("The PhD normally requires a master’s in a health field. Exceptional applicants may be accepted provisionally. You can ask admissions before paying.", "Le PhD demande en principe un master en santé. Des profils exceptionnels peuvent être admis à titre provisoire. Vous pouvez interroger les admissions avant de payer.")}</p>',
+        f'<p class="full lp-hint" data-phd-hint hidden role="status">{t("The PhD normally requires a master’s in a health field. Exceptional applicants may be accepted provisionally. You can discuss it with your advisor.", "Le PhD demande en principe un master en santé. Des profils exceptionnels peuvent être admis à titre provisoire. Vous pourrez en parler avec votre conseiller.")}</p>',
         field("profession", t("Your profession", "Votre profession"), extra='autocomplete="organization-title"', hint=t("Nurse, pharmacist, physician, researcher…", "Infirmier, pharmacien, médecin, chercheur…")),
         field("english_level", t("Your English today", "Votre anglais aujourd’hui"), "select", options=levels, hint=t("All levels can apply.", "Tous les niveaux peuvent candidater.")),
         field("motivation", t("Why this program?", "Pourquoi ce programme ?"), "textarea", full=True, maxlength=3000,
@@ -767,24 +764,23 @@ def funnel():
         f'<div class="full lp-meter" data-meter><div><i></i></div><p class="data" aria-live="polite">{t("10 MB per document at most.", "10 Mo au maximum par document.")}</p></div>',
     ]), t("No scanner needed: photograph your pages, we turn them into one light PDF. Your files go to the admissions team only.",
           "Pas besoin de scanner : photographiez vos pages, nous en faisons un PDF léger. Vos fichiers vont à l’équipe des admissions uniquement."))
-    five = step(5, either(t("Check, then pay", "Vérifiez, puis payez"), t("Check, then send", "Vérifiez, puis envoyez")), f'''<dl class="facts full lp-review" data-review></dl>
-<p class="full prep-note" data-when="closed">{t("Nothing is charged today. Your application is complete once your documents and the non-refundable USD 20 fee are received. Our team will contact you.", "Rien n’est débité aujourd’hui. Votre candidature est complète une fois vos pièces et les 20 $ US de frais, non remboursables, reçus. Notre équipe vous contactera.")}</p>
-<p class="full lp-almost" data-when="open"><strong>{t("Your application is almost complete.", "Votre candidature est presque terminée.")}</strong> {t("Complete your payment to officially submit your application.", "Réglez les frais pour la soumettre officiellement.")}</p>
+    five = step(5, t("Check, then send", "Vérifiez, puis envoyez"), f'''<dl class="facts full lp-review" data-review></dl>
+<p class="full prep-note" data-when="closed">{t("Nothing is charged today. Our team will contact you to complete your application. The non-refundable USD 20 fee is paid after your call with an advisor.", "Rien n’est débité aujourd’hui. Notre équipe vous contactera pour compléter votre candidature. Les 20 $ US de frais, non remboursables, se paient après votre rendez-vous avec un conseiller.")}</p>
+<p class="full lp-almost" data-when="open"><strong>{t("Next: your advisor call.", "Ensuite : votre rendez-vous.")}</strong> {t("You book it right after sending, to talk about your project.", "Vous le prenez juste après l’envoi, pour parler de votre projet.")}</p>
 <div class="full lp-bill" data-when="open">
-<div><span>{t("Application fee", "Frais de candidature")}</span><strong>{t("USD 20.00", "20,00 $ US")}</strong></div>
+<div><span>{t("To pay now", "À payer maintenant")}</span><strong>{t("USD 0.00", "0,00 $ US")}</strong></div>
 <ul class="marks">
-<li>{t("Paid once, in US dollars, by card on Stripe’s secure page.", "Payés une fois, en dollars américains, par carte sur la page sécurisée Stripe.")}</li>
+<li>{t("Application fee of USD 20: paid after your advisor call, by card on Stripe’s secure page, with the link your advisor sends you.", "Frais de candidature de 20 $ US : à payer après votre rendez-vous, par carte sur la page sécurisée Stripe, avec le lien envoyé par votre conseiller.")}</li>
 <li>{t("Non-refundable. It is not an admission and not part of tuition.", "Non remboursables. Ce n’est ni une admission ni une partie de la scolarité.")}</li>
 <li>{t("Tuition and other fees come later, only if you are admitted and enroll.", "La scolarité et les autres frais viennent plus tard, seulement si vous êtes admis et inscrit.")}</li>
 </ul></div>
 <p class="full prep-note">{committee_note()}</p>
-{call_first()}
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="application_consent" name="application_consent" required>
 <span>{either(t("The information and documents are mine.", "Les informations et documents sont les miens."), t("The information is mine.", "Les informations sont les miennes."))} {t("AmeriBridge University may use them to review my application. I accept the", "AmeriBridge University peut les utiliser pour examiner ma candidature. J’accepte les")} <a href="{policy("application-terms.html")}" target="_blank" rel="noopener">{t("application terms", "conditions de candidature")}</a> {t("and the", "et la")} <a href="{policy("payment-refunds.html")}" target="_blank" rel="noopener">{t("payment and refund policy", "politique de paiement et de remboursement")}</a>.</span></label></div>
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="marketing_consent" name="marketing_consent">
 <span>{t("Optional: send me news about AmeriBridge programs. I can stop at any time.", "Facultatif : envoyez-moi des nouvelles des programmes AmeriBridge. Je peux arrêter à tout moment.")}</span></label></div>''')
 
-    send = t("<span>Pay <span class='nowrap'>USD 20</span> and submit</span>", "<span>Payer <span class='nowrap'>20 $ US</span> et soumettre</span>")
+    send = t("Send my application", "Envoyer ma candidature")
     form = f'''<form class="form apply lp-form" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
 {hidden([("language", kit.LANG), ("source", ""), ("flow", "2027"), ("submission_id", ""), ("consent_ads", ""), ("fbp", ""), ("fbc", "")])}
 {HONEYPOT}
@@ -800,22 +796,15 @@ def funnel():
 </form>'''
     fallback = f'''<div class="done" id="apply-fallback" tabindex="-1" hidden role="status">
 <h2>{t("We have your details.", "Nous avons bien reçu vos informations.")}</h2>
-<p>{t("Sending documents and paying online is not available right now. Our team will contact you to complete your application. No payment has been taken.", "L’envoi des pièces et le paiement en ligne sont indisponibles pour le moment. Notre équipe vous contactera pour compléter votre candidature. Aucun paiement n’a été effectué.")}</p>
+<p>{t("Sending documents online is not available right now. Our team will contact you to complete your application. No payment has been taken.", "L’envoi des pièces en ligne est indisponible pour le moment. Notre équipe vous contactera pour compléter votre candidature. Aucun paiement n’a été effectué.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Write to us now", "Nous écrire maintenant")}</a></div></div>'''
-    pending = f'''<div class="lp-pending" data-pending hidden tabindex="-1">
-<h2>{t("Your application is almost complete.", "Votre candidature est presque terminée.")}</h2>
-<p>{t("Complete your payment to officially submit it. Nothing to fill in or upload again. Reference", "Réglez les frais pour la soumettre officiellement. Rien à saisir ni à joindre de nouveau. Référence")} <strong data-pending-ref></strong>.</p>
-<div class="actions"><a class="btn" data-pending-pay href="#">{t("Return to the payment page", "Revenir à la page de paiement")}</a>
-<button type="button" class="btn ghost" data-pending-restart>{t("Start again", "Recommencer")}</button></div>
-<p class="data" data-pending-gone hidden>{t("This payment page has expired. Write to us on WhatsApp and we will send you a new link, or start again.", "Cette page de paiement a expiré. Écrivez-nous sur WhatsApp pour recevoir un nouveau lien, ou recommencez.")}</p></div>'''
     body = f'''{funnel_top("apply")}
 <main id="main" data-funnel>
 <div class="lp-progress" data-progress><div class="wrap"><ol aria-hidden="true">{progress}</ol>
 <p class="data" data-step-count aria-live="polite"></p></div></div>
 <div class="wrap lp-funnel-grid">
 <div class="lp-funnel-main"><h1>{t("Your application", "Votre candidature")}</h1>
-<p class="lp-closed" data-when="closed" role="status"><strong>{t("Online payment is not open yet.", "Le paiement en ligne n’est pas encore ouvert.")}</strong> {t("Send your details: our team will contact you to complete your application. Nothing to pay or upload today.", "Envoyez vos informations : notre équipe vous contactera pour compléter votre candidature. Rien à payer ni à joindre aujourd’hui.")}</p>
-{pending}
+<p class="lp-closed" data-when="closed" role="status"><strong>{t("Sending documents online is not open yet.", "L’envoi des pièces en ligne n’est pas encore ouvert.")}</strong> {t("Send your details: our team will contact you to complete your application. Nothing to pay or upload today.", "Envoyez vos informations : notre équipe vous contactera pour compléter votre candidature. Rien à payer ni à joindre aujourd’hui.")}</p>
 <div class="formbox" data-formbox>{form}{fallback}</div></div>
 <aside class="lp-aside" aria-label="{t("Summary", "Récapitulatif")}">
 <h2>{t("Your path", "Votre parcours")}</h2>
@@ -824,7 +813,7 @@ def funnel():
 <li><span>{t("January 18, 2027", "18 janvier 2027")}</span>{t("English preparation starts", "Début de la préparation en anglais")}</li>
 <li><span>{t("June 18, 2027", "18 juin 2027")}</span>{t("Your program starts, once admitted", "Début du programme, après admission")}</li>
 </ol>
-<p>{either(t("Today: USD 20, non-refundable.", "Aujourd’hui : 20 $ US, non remboursables."), t("Today: nothing to pay.", "Aujourd’hui : rien à payer."))}</p>
+<p>{t("Today: nothing to pay. USD 20, non-refundable, after your advisor call.", "Aujourd’hui : rien à payer. 20 $ US, non remboursables, après votre rendez-vous.")}</p>
 <p><a href="{wa_url()}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </aside>
 </div>
@@ -850,7 +839,7 @@ def confirmation():
 <div data-when="checking" role="status"><h1>{t("Checking your <em>payment…</em>", "Vérification du <em>paiement…</em>")}</h1>
 <p>{t("A few seconds. Do not pay again.", "Quelques secondes. Ne payez pas une seconde fois.")}</p></div>
 <div data-when="paid" hidden><h1>{t("Application <em>submitted.</em>", "Candidature <em>soumise.</em>")}</h1>
-<p class="lead">{t("Application successfully submitted. Our admissions team will now review your application.", "Votre candidature est soumise. Notre équipe des admissions va maintenant l’examiner.")}</p>
+<p class="lead">{t("Your payment is received and your application is submitted. The Admissions Committee will now review it.", "Votre paiement est reçu et votre candidature est soumise. La commission d’admission va maintenant l’examiner.")}</p>
 <dl class="facts"><div><dt>{t("Reference", "Référence")}</dt><dd data-ref></dd></div>
 <div><dt>{t("Program", "Programme")}</dt><dd data-program></dd></div>
 <div><dt>{t("Amount", "Montant")}</dt><dd data-amount></dd></div></dl>
@@ -858,7 +847,7 @@ def confirmation():
 <p>{t("Paying the fee is not an admission: the committee decides after reviewing your file.", "Le paiement des frais ne vaut pas admission : le comité décide après examen du dossier.")}</p></div>
 <div data-when="open" hidden><h1>{t("The payment is <em>not completed.</em>", "Le paiement <em>n’est pas terminé.</em>")}</h1>
 <p>{t("Your application is not submitted yet. If you were charged, do not pay again: write to us with your reference.", "Votre candidature n’est pas encore soumise. Si vous avez été débité, ne payez pas à nouveau : écrivez-nous avec votre référence.")} <strong data-ref></strong></p>
-<div class="actions"><a class="btn" href="{path("apply")}">{t("Back to my application", "Revenir à ma candidature")}</a></div></div>
+<div class="actions"><a class="btn" data-pay-link href="{path("apply")}">{t("Back to the payment", "Revenir au paiement")}</a></div></div>
 <div data-when="unknown" hidden><h1>{t("We could not check <em>your payment.</em>", "Impossible de vérifier <em>le paiement.</em>")}</h1>
 <p>{t("This does not mean it failed. Do not pay again. If you paid, a confirmation e-mail follows; otherwise write to us.", "Cela ne signifie pas qu’il a échoué. Ne payez pas à nouveau. Si vous avez payé, un e-mail de confirmation suit ; sinon écrivez-nous.")}</p>
 <div class="actions"><button type="button" class="btn" data-retry>{t("Check again", "Vérifier à nouveau")}</button></div></div>

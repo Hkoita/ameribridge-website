@@ -44,32 +44,43 @@ const post = (body, headers = {}, path = "apply") => new Request(`https://site.t
 const sent = (w) => new URLSearchParams(w.checkout().init.body);
 const make = (w, env = ENV) => createHandlers({ mode: "application", env, fetchImpl: w.fetchImpl, now: () => NOW });
 
-test("campagne : retour sur la confirmation, reprise Stripe, rien au candidat avant le paiement", async () => {
+test("campagne : rien à payer à l'envoi, page de paiement préparée sans reprise ni rappel", async () => {
   const w = world();
   const res = await make(w).apply(post(form()));
   assert.equal(res.status, 200);
   const { ref, url } = await res.json();
+  assert.equal(url, `https://site.test/application-received.html?ref=${ref}`);
   const stripe = sent(w);
   assert.equal(stripe.get("success_url"), "https://site.test/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}");
-  assert.equal(stripe.get("cancel_url"), "https://site.test/admissions-2027/apply?program=mgph&payment=cancelled");
-  assert.equal(stripe.get("after_expiration[recovery][enabled]"), "true");
+  assert.equal(stripe.get("cancel_url"), `https://site.test/pay/${ref}`);
+  assert.equal(stripe.get("after_expiration[recovery][enabled]"), null);
+  assert.equal(stripe.get("metadata[hold]"), "call");
   assert.equal(stripe.get("metadata[flow]"), "2027");
   assert.match(stripe.get("payment_intent_data[metadata][dedupe]"), /^[a-f0-9]{32}$/);
   assert.doesNotMatch(stripe.get("payment_intent_data[metadata][dedupe]"), /awa/);
-  assert.equal(w.mails().length, 1, "avant le paiement, le candidat ne reçoit rien");
-  const [team] = w.mails();
+  assert.equal(w.mails().length, 2);
+  const [team, ack] = w.mails();
   assert.deepEqual(team.to, ["team@example.test"]);
-  assert.match(team.subject, /NOT SUBMITTED \(unpaid\)/);
-  assert.match(team.text, /Do not process yet/);
+  assert.match(team.subject, /APPLICATION RECEIVED \(call, then payment\)/);
+  assert.match(team.text, /book a call with an advisor/);
   assert.match(team.text, /Landing page: Admissions 2027/);
   assert.match(team.text, /Wants news about programs: no/);
+  assert.deepEqual(ack.to, ["awa@example.com"]);
+  assert.match(ack.text, /calendly\.com/);
+});
+
+test("la page préparée à l'envoi qui expire ne relance personne", async () => {
+  const w = world();
+  const res = await make(w).webhook(event("checkout.session.expired", { metadata: { ...META, hold: "call" } }));
+  assert.equal((await res.json()).ignored, true);
+  assert.equal(w.mails().length, 0);
 });
 
 test("français : adresses et messages en français", async () => {
   const w = world();
   await make(w).apply(post(form({ language: "fr" })));
   assert.equal(sent(w).get("success_url"), "https://site.test/fr/admissions-2027/confirmation?session_id={CHECKOUT_SESSION_ID}");
-  assert.equal(w.mails().length, 1);
+  assert.match(w.mails()[1].subject, /Candidature reçue .+ : prenez rendez-vous/);
 });
 
 test("double envoi identique : même référence et mêmes clés d'idempotence", async () => {
@@ -82,8 +93,8 @@ test("double envoi identique : même référence et mêmes clés d'idempotence",
   assert.equal(keys.length, 2);
   assert.equal(keys[0], keys[1]);
   const mails = w.mails().map((m) => m.key);
-  assert.equal(mails.length, 2);
-  assert.equal(mails[0], mails[1]);
+  assert.equal(mails.length, 4);
+  assert.deepEqual(mails.slice(0, 2), mails.slice(2), "Resend écarte le second envoi");
   const changed = await (await apply(post(form({ profession: "Midwife" })))).json();
   assert.equal(changed.ref, first.ref, "même dossier");
   assert.notEqual(w.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")[2].init.headers["idempotency-key"], keys[0]);
@@ -198,7 +209,7 @@ test("paiement échoué : message d'aide qui interdit de payer deux fois", async
   await make(w).webhook(event("checkout.session.async_payment_failed"));
   assert.equal(w.mails()[0].key, "failed-AB-ABCDEFGH");
   assert.match(w.mails()[0].text, /do not pay again/);
-  assert.match(w.mails()[0].text, /admissions-2027\/apply\?program=mgph/);
+  assert.match(w.mails()[0].text, /\/pay\/AB-ABCDEFGH/);
 });
 
 // Carte ou portefeuille refusé : Stripe garde la page ouverte et envoie payment_intent.payment_failed.

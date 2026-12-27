@@ -103,7 +103,7 @@ def about():
 
 
 TUITION = [("Master’s programs", "USD 250"), ("PhD program", "USD 250"), ("Certificate programs", "USD 300")]
-FEES = [("Application fee", "USD 20", "Charged when you submit your online application. Non-refundable."),
+FEES = [("Application fee", "USD 20", "Paid after your call with an advisor. Non-refundable."),
         ("Technology fee", "USD 150 per year", "Learning management system, student information system and student e-mail, for Master’s and PhD students. Due at the beginning of each year; refundable according to the refund schedule."),
         ("Library fee", "USD 50 per year", "All library services, including the electronic library, for Master’s and PhD students. Due at the beginning of each year. Non-refundable."),
         ("Graduation fee", "USD 200", "Processing of diplomas and transcripts, charged only once all graduation requirements are met. Non-refundable.")]

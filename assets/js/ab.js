@@ -250,7 +250,7 @@
     $$("form.form, .foot, .home-hero .lp-actions").forEach((el) => watch.observe(el));
   }
 
-  /* Formulaires. Contact et intérêt : Formspree. Candidature : /api/apply, puis page de paiement Stripe.
+  /* Formulaires. Contact et intérêt : Formspree. Candidature : /api/apply, puis la page « prenez rendez-vous ».
      Sans JavaScript, l'envoi natif fonctionne dans les deux cas. */
   const T = {
     en: { required: "This field is required.", email: "Enter a valid email address, like name@example.com.",
@@ -263,14 +263,13 @@
       unreadable: "This photo could not be read. Try a JPG or PNG photo, or a PDF.", mix: "Choose one PDF, or one or several photos, not both.",
       tooMany: "Too many pages to stay under {max} MB. Remove some pages.", preparing: "Preparing your photos…",
       pages: (n) => (n > 1 ? `${n} pages` : "1 page"), addPage: "Add a page", remove: "Remove",
-      sendingDocs: "Sending your documents…", finishing: "Almost done…", opening: "Opening the secure payment page…",
+      sendingDocs: "Sending your documents…", finishing: "Almost done…", opening: "Application received…",
       unavailable: "Online applications are not available right now. Please write to us on WhatsApp.",
-      payment_unavailable: "The payment page could not be opened and nothing was sent. Please try again in a moment, or write to us on WhatsApp.",
-      documents_not_sent: "Your documents could not be sent, and nothing was charged. Please try again, or write to us on WhatsApp.",
+      documents_not_sent: "Your documents could not be sent, so your application was not received. Please try again, or write to us on WhatsApp.",
       invalid: "Your application could not be read. Please check the form and try again.",
       not_open: "Applications are not open yet: nothing was sent and nothing was charged. Reload this page to get notified.",
       already_paid: "A payment is already recorded for this e-mail and program. Do not pay again: check your inbox or write to us on WhatsApp.",
-      cancelled: "The payment was not completed, so your application is not submitted. Send it again to reach the payment page, or write to us on WhatsApp." },
+      cancelled: "The payment was not completed. The fee is paid after your call with an advisor: write to us on WhatsApp if you need help." },
     fr: { required: "Ce champ est obligatoire.", email: "Saisissez une adresse e-mail valide, comme nom@exemple.com.",
       phone: "Saisissez votre numéro avec l’indicatif du pays, comme +221 77 123 45 67.", consent: "Cochez cette case pour que nous puissions vous contacter.",
       sending: "Envoi en cours…", fail: "Votre demande n’a pas été envoyée. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.",
@@ -281,14 +280,13 @@
       unreadable: "Cette photo n’a pas pu être lue. Essayez une photo JPG ou PNG, ou un PDF.", mix: "Choisissez un seul PDF, ou une ou plusieurs photos, pas les deux.",
       tooMany: "Trop de pages pour rester sous {max} Mo. Retirez-en quelques-unes.", preparing: "Préparation de vos photos…",
       pages: (n) => (n > 1 ? `${n} pages` : "1 page"), addPage: "Ajouter une page", remove: "Retirer",
-      sendingDocs: "Envoi de vos documents…", finishing: "Presque terminé…", opening: "Ouverture de la page de paiement sécurisée…",
+      sendingDocs: "Envoi de vos documents…", finishing: "Presque terminé…", opening: "Candidature reçue…",
       unavailable: "La candidature en ligne n’est pas disponible pour le moment. Écrivez-nous sur WhatsApp.",
-      payment_unavailable: "La page de paiement n’a pas pu s’ouvrir et rien n’a été envoyé. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
-      documents_not_sent: "Vos documents n’ont pas pu être envoyés, et rien n’a été débité. Réessayez, ou écrivez-nous sur WhatsApp.",
+      documents_not_sent: "Vos documents n’ont pas pu être envoyés : votre candidature n’est pas reçue. Réessayez, ou écrivez-nous sur WhatsApp.",
       invalid: "Votre candidature n’a pas pu être lue. Vérifiez le formulaire et réessayez.",
       not_open: "Les candidatures ne sont pas encore ouvertes : rien n’a été envoyé ni débité. Rechargez cette page pour être informé de l’ouverture.",
       already_paid: "Un paiement est déjà enregistré pour cette adresse et ce programme. Ne payez pas à nouveau : consultez votre boîte ou écrivez-nous sur WhatsApp.",
-      cancelled: "Le paiement n’a pas été effectué : votre candidature n’est donc pas soumise. Renvoyez-la pour revenir au paiement, ou écrivez-nous sur WhatsApp." },
+      cancelled: "Le paiement n’a pas été effectué. Les frais se paient après votre rendez-vous avec un conseiller : écrivez-nous sur WhatsApp si besoin." },
   }[lang];
   const TOTAL_MAX = 4 * 1024 * 1024; // envoi classique : la plateforme refuse 4,5 Mo par requête
   const size = (n) => {
@@ -590,7 +588,7 @@
       /* La candidature par étapes (lp.js) affiche d'abord l'étape du champ à corriger. */
       if (bad.length) { form.dispatchEvent(new CustomEvent("ab:invalid", { detail: bad[0] })); bad[0].focus(); return; }
       button.disabled = true;
-      const closed = applying && form.dataset.closed === "1"; // paiement pas encore réglé (lp.js)
+      const closed = applying && form.dataset.closed === "1"; // candidature en ligne pas encore réglée (lp.js)
       button.textContent = applying && !closed ? T.sendingDocs : T.sending;
       status.className = "status";
       status.textContent = "";
@@ -646,7 +644,7 @@
             return reset(label);
           }
           track("apply_submit", { program: form.elements.program?.value || "" });
-          form.dispatchEvent(new CustomEvent("ab:checkout", { detail: data }));
+          form.dispatchEvent(new CustomEvent("ab:sent", { detail: data }));
           button.textContent = T.opening;
           location.href = data.url;
           return;
@@ -677,6 +675,10 @@
   /* Page de confirmation : la référence vient de l'adresse, elle n'est affichée que si elle a la bonne forme. */
   const refBox = $("#ref");
   const ref = new URLSearchParams(location.search).get("ref") || "";
-  if (refBox && /^AB-[A-Z2-9]{8}$/.test(ref)) { refBox.textContent = ref; $("#ref-line").hidden = false; }
+  if (refBox && /^AB-[A-Z2-9]{8}$/.test(ref)) {
+    refBox.textContent = ref; $("#ref-line").hidden = false;
+    /* La référence préremplit la première question de la réservation : le conseiller retrouve le dossier. */
+    $$("a[data-booking]").forEach((a) => { const link = new URL(a.href); link.searchParams.set("a1", ref); a.href = link.href; });
+  }
   if (refBox) track("apply_received");
 })();

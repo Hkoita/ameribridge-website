@@ -17,9 +17,10 @@ const other = (i) => ({ id: `cs_o${i}`, status: "open", payment_status: "unpaid"
 
 function visit(path, { pages = [[OPEN]], paid = [], down = false } = {}) {
   const calls = [];
-  const fetchImpl = async (url) => {
+  const fetchImpl = async (url, init) => {
     calls.push(url);
     if (down) return new Response("{}", { status: 500 });
+    if (init?.method === "POST") return new Response(JSON.stringify({ id: "cs_new", url: "https://checkout.test/new" }), { status: 200 });
     if (url.includes("/payment_intents/search")) return new Response(JSON.stringify({ data: paid }), { status: 200 });
     const after = new URL(url).searchParams.get("starting_after");
     const i = after ? pages.findIndex((p) => p.at(-1).id === after) + 1 : 0;
@@ -73,12 +74,18 @@ test("déjà payé : aucune redirection vers un second paiement", async () => {
   assert.doesNotMatch(elsewhere.html, /class="btn"/);
 });
 
-test("référence inconnue, lien périmé, Stripe en panne", async () => {
+test("après un rendez-vous tardif, une nouvelle page de paiement est ouverte", async () => {
+  const late = await visit(`/payer/${REF}?go=1`, { pages: [[{ ...EXPIRED, after_expiration: null }]] });
+  assert.equal(late.res.status, 303);
+  assert.equal(late.res.headers.get("location"), "https://checkout.test/new");
+});
+
+test("référence inconnue, dossier sans programme, Stripe en panne", async () => {
   const unknown = await visit(`/payer/AB-22222222?go=1`);
   assert.equal(unknown.res.status, 404);
   assert.match(unknown.html, /Lien introuvable/);
-  const stale = await visit(`/payer/${REF}?go=1`, { pages: [[{ ...EXPIRED, after_expiration: null }]] });
-  assert.match(stale.html, /https:\/\/site\.test\/fr\/admissions-2027\/apply\?program=mgph/);
+  const bare = await visit(`/payer/${REF}?go=1`, { pages: [[{ ...EXPIRED, after_expiration: null, metadata: { kind: "application", ref: REF } }]] });
+  assert.match(bare.html, /https:\/\/site\.test\/fr\/admissions-2027\/apply/);
   const down = await visit(`/payer/${REF}?go=1`, { down: true });
   assert.equal(down.res.status, 502);
 });

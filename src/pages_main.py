@@ -2,7 +2,7 @@
 from kit import *  # noqa: F401,F403
 import kit
 from about_home import about_section
-from pages_landing import booking, call_first, hero_art, journey, wa_hero
+from pages_landing import booking, call_note, hero_art, journey, wa_hero
 
 def home_hero():
     """Le même premier écran que la page Admissions 2027 : visage dégagé, titre dessous, peu de texte."""
@@ -32,9 +32,9 @@ def steps():
         (t("Selection of the academic program", "Choix du programme"),
          t("Master of Global Public Health or PhD in Health Sciences. Your path begins with English preparation on January 18, 2027.",
            "Master of Global Public Health ou PhD in Health Sciences. Votre parcours commence par la préparation en anglais le 18 janvier 2027.")),
-        (t("Online application and document submission", "Candidature en ligne et envoi des documents"),
-         t("One form on this website: your details and documents, then the USD 20 application fee on a secure Stripe page. An automatic e-mail confirms it.",
-           "Un seul formulaire sur ce site : vos informations et vos documents, puis les frais de candidature (20 $ US) sur une page sécurisée Stripe. Un e-mail automatique le confirme.")),
+        (t("Application, advisor call and application fee", "Candidature, rendez-vous et frais de candidature"),
+         t("You send your details and documents online, with nothing to pay. You then book a call with an advisor to talk about your project, and pay the USD 20 application fee after it, on a secure Stripe page.",
+           "Vous envoyez vos informations et vos documents en ligne, sans rien payer. Vous prenez ensuite rendez-vous avec un conseiller pour parler de votre projet, puis payez les frais de candidature (20 $ US) après cet échange, sur une page sécurisée Stripe.")),
         (t("Evaluation by the Admissions Committee", "Évaluation par le comité d’admission"),
          t("The Admissions Committee evaluates your application.", "La commission d’admission évalue votre dossier de candidature.")),
         (t("Interview or additional documents, if required", "Entretien ou documents complémentaires, si nécessaire"),
@@ -82,11 +82,11 @@ def faq_items():
          t("Holders of a master’s degree in a health science field, with a research project.",
            "Les titulaires d’un master dans une discipline de santé, avec un projet de recherche.")),
         (t("How much does it cost?", "Combien ça coûte ?"),
-         t("The application fee is USD 20, non-refundable. Tuition for the Master’s and the PhD is USD 250 per credit. University fees and the payment terms are on the Admissions page.",
-           "Les frais de candidature sont de 20 $ US, non remboursables. La scolarité du Master et du PhD est de 250 $ US par crédit. Les frais universitaires et les modalités de paiement sont sur la page Admissions.")),
+         t("The application fee is USD 20, non-refundable, paid after your call with an advisor. Tuition for the Master’s and the PhD is USD 250 per credit. University fees and the payment terms are on the Admissions page.",
+           "Les frais de candidature sont de 20 $ US, non remboursables, payés après votre rendez-vous avec un conseiller. La scolarité du Master et du PhD est de 250 $ US par crédit. Les frais universitaires et les modalités de paiement sont sur la page Admissions.")),
         (t("How do I apply?", "Comment candidater ?"),
-         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write a few words on your motivation, then pay the USD 20 application fee on a secure Stripe page. It is one continuous process, confirmed by an automatic e-mail.",
-           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), écrivez quelques mots sur votre motivation, puis payez les frais de candidature (20 $ US) sur une page sécurisée Stripe. C’est un seul parcours, confirmé par un e-mail automatique.")),
+         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write a few words on your motivation and send: there is nothing to pay yet. You then book a call with an advisor to talk about your project, and pay the USD 20 application fee after it.",
+           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), écrivez quelques mots sur votre motivation et envoyez : rien à payer à ce stade. Vous prenez ensuite rendez-vous avec un conseiller pour parler de votre projet, puis payez les frais de candidature (20 $ US) après cet échange.")),
         (t("Is applying the same as admission?", "Candidater, est-ce être admis ?"),
          t("No. Your application is evaluated by the Admissions Committee first. Admission is confirmed by an official letter.",
            "Non. Votre dossier est d’abord évalué par le comité d’admission. L’admission est confirmée par une lettre officielle.")),
@@ -230,7 +230,7 @@ def register_form():
                ("Doctor of Medicine (MD)", t("Doctor of Medicine (MD)", "Doctorat en médecine (MD)")),
                ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
                ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
-    send_label = t("<span>Pay <span class='nowrap'>USD 20</span> and submit</span>", "<span>Payer <span class='nowrap'>20 $ US</span> et soumettre</span>")
+    send_label = t("Send my application", "Envoyer ma candidature")
     return f'''<div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
 {hidden([("language", kit.LANG), ("source", "")])}
@@ -261,36 +261,36 @@ def register_form():
 <p class="full prep-note">{committee_note()}</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">
-<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>{t("Application fee", "Frais de candidature")}</h3>
+<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>{t("Advisor call, then fee", "Rendez-vous, puis frais")}</h3>
 <dl class="facts full" style="margin-top:0">
-<div><dt>{t("Amount", "Montant")}</dt><dd>{t("USD 20, non-refundable", "20 $ US, non remboursables")}</dd></div>
-<div><dt>{t("How", "Comment")}</dt><dd>{t("You continue to a secure Stripe page to pay. Card details are entered there, not on this website.", "Vous passez sur une page sécurisée Stripe pour payer. Les données de carte y sont saisies, pas sur ce site.")}</dd></div>
-<div><dt>{t("Then", "Ensuite")}</dt><dd>{t("Your application is officially submitted only once the payment is confirmed. You then receive an e-mail with your reference.", "Votre candidature n’est officiellement soumise qu’après confirmation du paiement. Vous recevez alors un e-mail avec votre référence.")}</dd></div>
+<div><dt>{t("To pay now", "À payer maintenant")}</dt><dd>{t("Nothing", "Rien")}</dd></div>
+<div><dt>{t("Next", "Ensuite")}</dt><dd>{t("You book a call with an advisor to talk about your project.", "Vous prenez rendez-vous avec un conseiller pour parler de votre projet.")}</dd></div>
+<div><dt>{t("After the call", "Après l’échange")}</dt><dd>{t("USD 20, non-refundable, on a secure Stripe page, with the link your advisor sends you. Your application is then submitted to the Admissions Committee.", "20 $ US, non remboursables, sur une page sécurisée Stripe, avec le lien envoyé par votre conseiller. Votre candidature est alors soumise à la commission d’admission.")}</dd></div>
 </dl>
-{consent(t("The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is non-refundable and is not an admission.", "Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US sont non remboursables et ne valent pas admission."), "application_consent")}
+{consent(t("The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is paid after the advisor call, is non-refundable and is not an admission.", "Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US se paient après le rendez-vous, sont non remboursables et ne valent pas admission."), "application_consent")}
 </div>
 <div class="status" role="alert" aria-live="assertive"></div>
-{call_first()}
+{call_note()}
 <div class="full"><button class="btn" type="submit">{send_label}</button></div>
 <p class="full data">{t("Your documents are used only for your application.", "Vos documents servent uniquement à votre candidature.")} <a href="{url("privacy-policy.html")}">{t("Privacy policy", "Politique de confidentialité")}</a></p>
 </form>
 <div class="done" id="apply-fallback" tabindex="-1" hidden role="status">
 <h3>{t("We have your details.", "Nous avons bien reçu vos informations.")}</h3>
-<p>{t("Sending documents and paying online is not available right now. Our team will contact you by e-mail, phone or WhatsApp to complete your application with you. No payment has been taken.", "L’envoi des documents et le paiement en ligne ne sont pas disponibles pour le moment. Notre équipe vous contactera par e-mail, téléphone ou WhatsApp pour compléter votre candidature avec vous. Aucun paiement n’a été effectué.")}</p>
+<p>{t("Sending documents online is not available right now. Our team will contact you by e-mail, phone or WhatsApp to complete your application with you. No payment has been taken.", "L’envoi des documents en ligne n’est pas disponible pour le moment. Notre équipe vous contactera par e-mail, téléphone ou WhatsApp pour compléter votre candidature avec vous. Aucun paiement n’a été effectué.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{t("Write to us now", "Nous écrire maintenant")}</a></div></div>
 </div>'''
 
 
 def apply_page():
     body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Apply. <em>Start with English.</em>", "Candidatez. <em>Commencez par l’anglais.</em>")}</h1>
-<p class="lead">{t("English only, or English then a Master’s or a PhD. One form, three PDF documents, USD 20.", "Anglais seul, ou anglais puis Master ou PhD. Un formulaire, trois documents PDF, 20 $ US.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+<p class="lead">{t("English only, or English then a Master’s or a PhD. One form, your documents, then a call with an advisor.", "Anglais seul, ou anglais puis Master ou PhD. Un formulaire, vos documents, puis un rendez-vous avec un conseiller.")}</p><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec mist" id="register"><div class="wrap apply-solo">
 {register_form()}
 </div></section>'''
     return page("apply.html",
                 t("Apply: Master of Global Public Health or PhD in Health Sciences | AmeriBridge", "Candidater au Master of Global Public Health ou au PhD in Health Sciences | AmeriBridge"),
-                t("Apply online to the Master of Global Public Health or the PhD in Health Sciences: your documents and the USD 20 application fee in one process.",
-                  "Candidatez en ligne au Master of Global Public Health ou au PhD in Health Sciences : vos documents et les frais de candidature de 20 $ US en un seul parcours."),
+                t("Apply online to the Master of Global Public Health or the PhD in Health Sciences, then talk with an advisor before paying the USD 20 application fee.",
+                  "Candidatez en ligne au Master of Global Public Health ou au PhD in Health Sciences, puis échangez avec un conseiller avant de payer les 20 $ US de frais."),
                 body, "apply")
 
 
@@ -340,17 +340,19 @@ def english_program():
 
 
 def application_received():
-    """Page où Stripe ramène le candidat une fois le paiement effectué."""
-    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>submitted.</em>", "Candidature <em>soumise.</em>")}</h1>
-<p class="lead">{t("Application successfully submitted. Our admissions team will now review your application.", "Votre candidature est soumise. Notre équipe des admissions va maintenant l’examiner.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+    """Après l'envoi (sans paiement) : prendre rendez-vous avec un conseiller."""
+    body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>received.</em>", "Candidature <em>reçue.</em>")}</h1>
+<p class="lead">{t("Next step: book your call with an advisor.", "Prochaine étape : prenez rendez-vous avec un conseiller.")}</p>
+<div class="actions">{booking("received", "btn", t("Book my call", "Prendre rendez-vous"))}</div><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec"><div class="wrap split top-align">
-<div class="reveal"><h2>{t("Your <em>confirmation.</em>", "Votre <em>confirmation.</em>")}</h2>
+<div class="reveal"><h2>{t("Your <em>call.</em>", "Votre <em>rendez-vous.</em>")}</h2>
 <p class="lead" id="ref-line" hidden>{t("Your reference:", "Votre référence :")} <strong id="ref"></strong></p>
-<p>{t("Once your payment is confirmed, you receive an automatic e-mail: keep it as your proof. If you do not see it, check your spam folder, then write to us with your reference.", "Dès que votre paiement est confirmé, vous recevez un e-mail automatique : gardez-le comme preuve. Si vous ne le voyez pas, regardez dans vos courriers indésirables, puis écrivez-nous en indiquant votre référence.")}</p></div>
-<div class="reveal"><h2>{t("What happens <em>next.</em>", "La <em>suite.</em>")}</h2>
-<p>{t("The Admissions Committee evaluates your application. It may invite you to an interview or ask for other documents. Admission is confirmed by an official letter. The application fee is non-refundable and is not an admission.", "Le comité d’admission évalue votre dossier. Il peut vous inviter à un entretien ou vous demander d’autres documents. L’admission est confirmée par une lettre officielle. Les frais de candidature sont non remboursables et ne valent pas admission.")}</p>
+<p>{t("A 30-minute WhatsApp voice call, on a Tuesday, Thursday or Saturday, to talk about your project. An e-mail with this booking link is sent to you: check your spam folder too.", "Un appel audio WhatsApp de 30 minutes, un mardi, jeudi ou samedi, pour parler de votre projet. Un e-mail avec ce lien de réservation vous est envoyé : regardez aussi vos courriers indésirables.")}</p></div>
+<div class="reveal"><h2>{t("After <em>the call.</em>", "Après <em>l’échange.</em>")}</h2>
+<p>{t("You pay the USD 20 application fee, non-refundable, with the link your advisor sends you. Your application then goes to the Admissions Committee. Admission is confirmed by an official letter; paying the fee is not an admission.", "Vous payez les 20 $ US de frais de candidature, non remboursables, avec le lien envoyé par votre conseiller. Votre dossier part alors à la commission d’admission. L’admission est confirmée par une lettre officielle ; payer les frais ne vaut pas admission.")}</p>
+<p class="data">{t("Already paid? Your confirmation arrives by e-mail: there is nothing else to do.", "Vous avez déjà payé ? Votre confirmation arrive par e-mail : rien d’autre à faire.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a><a class="btn dark" href="{url("index.html")}">{t("Back to the home page", "Retour à l’accueil")}</a></div></div>
 </div></section>'''
-    return page("application-received.html", t("Application submitted | AmeriBridge University", "Candidature soumise | AmeriBridge University"),
-                t("Your application to AmeriBridge University has been submitted.", "Votre candidature à AmeriBridge University a été soumise."),
-                body, "application", preload='<meta name="robots" content="noindex">')
+    return page("application-received.html", t("Application received: book your call | AmeriBridge University", "Candidature reçue : prenez rendez-vous | AmeriBridge University"),
+                t("Your application is received. Book your call with an AmeriBridge advisor.", "Votre candidature est reçue. Prenez rendez-vous avec un conseiller AmeriBridge."),
+                body, "received", preload='<meta name="robots" content="noindex">')

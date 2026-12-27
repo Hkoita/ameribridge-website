@@ -189,7 +189,7 @@
     ],
     [
      "li",
-     "These details and documents are first held in private storage at our web host, and are deleted from it automatically after 45 days. Once the application fee is paid, they are sent by e-mail to the AmeriBridge team, who use them to review your application. If that storage is unavailable, they are sent to the team by e-mail before payment, marked as not submitted."
+     "These details and documents are sent by e-mail to the AmeriBridge team as soon as you send your application; they use them to review it and to prepare your advisor call. When documents pass through private storage at our web host, they are deleted from it automatically after 45 days."
     ],
     [
      "li",
@@ -205,11 +205,11 @@
     ],
     [
      "li",
-     "You receive an automatic e-mail confirming your application once the application fee payment is received."
+     "When you send your application, you receive an automatic e-mail with your reference and a link to book a call with an advisor. Once the application fee payment is received, a second e-mail confirms that your application is submitted."
     ],
     [
      "li",
-     "Before the payment, no e-mail announces your application. On the Admissions 2027 page, you may receive one reminder if the payment page expires unpaid, and a message if a payment fails."
+     "The application fee is paid after the call. You may receive a message if a payment fails, and one reminder if a payment page you opened expires unpaid."
     ],
     [
      "li",
@@ -225,7 +225,7 @@
     ],
     [
      "p",
-     "The USD 20 application fee is paid on a secure page hosted by Stripe, as the last part of the same application. Card details are entered on that page, not on this website. AmeriBridge University receives the contact details you enter there and the record of the payment. Stripe processes your information under its own privacy policy."
+     "The USD 20 application fee is paid after your advisor call, on a secure page hosted by Stripe. When you send your application, that payment page is prepared with your contact details and short answers (not your documents or motivation letter), so that the link sent by your advisor can open it. Card details are entered on that page, not on this website. AmeriBridge University receives the contact details you enter there and the record of the payment. Stripe processes your information under its own privacy policy."
     ],
     [
      "p",
@@ -254,7 +254,7 @@
     ],
     [
      "li",
-     "Stripe to process the application fee payment."
+     "Stripe to prepare your payment page when you apply and to process the application fee payment."
     ],
     [
      "li",
@@ -287,7 +287,7 @@
    "blocks": [
     [
      "p",
-     "We place no advertising or audience-measurement cookies unless you accept them. The Admissions 2027 pages use your browser’s storage to keep your application draft, your payment link, campaign details and your choices. Our cookie policy describes each item and how to change your mind. Third-party services may use their own technologies in accordance with their privacy policies."
+     "We place no advertising or audience-measurement cookies unless you accept them. The Admissions 2027 pages use your browser’s storage to keep your application draft, campaign details and your choices. Our cookie policy describes each item and how to change your mind. Third-party services may use their own technologies in accordance with their privacy policies."
     ]
    ]
   },
