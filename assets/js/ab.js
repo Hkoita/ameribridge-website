@@ -617,7 +617,7 @@
           if ((closed || (!res.ok && data.error === "unavailable")) && form.dataset.fallback) {
             /* Service de candidature pas encore réglé : les informations (sans fichiers) partent par le formulaire habituel. */
             const text = new FormData();
-            ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "language", "source"]
+            ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "language", "source", "call"]
               .forEach((n) => text.set(n, form.elements[n]?.value || ""));
             ["application_consent", "marketing_consent"].forEach((n) => { const box = form.elements[n]; if (box) text.set(n, box.checked ? "yes" : "no"); });
             text.set("application_type", "Application without documents (online upload unavailable)");
@@ -646,6 +646,10 @@
           track("apply_submit", { program: form.elements.program?.value || "" });
           form.dispatchEvent(new CustomEvent("ab:sent", { detail: data }));
           button.textContent = T.opening;
+          /* Rendez-vous pas encore pris : la page suivante repropose le calendrier, déjà rempli. */
+          if (!form.elements.call?.value) {
+            try { sessionStorage.setItem(KEPT, JSON.stringify(Object.fromEntries(["full_name", "email", "phone", "program"].map((n) => [n, form.elements[n].value])))); } catch { /* stockage refusé */ }
+          }
           location.href = data.url;
           return;
         }
@@ -672,13 +676,104 @@
     });
   });
 
+  /* ---------------- Rendez-vous avec un conseiller : le calendrier Calendly s'ouvre dans la page.
+     Le nom, l'adresse, le programme et la référence y sont déjà remplis. Calendly prévient la page quand c'est réservé. */
+  const showBooked = (yes) => $$("[data-booked]").forEach((el) => { el.hidden = (el.dataset.booked === "yes") !== yes; });
+  const pageRef = (/^AB-[A-Z2-9]{8}$/.exec(new URLSearchParams(location.search).get("ref") || "") || [""])[0];
+  const CALENDLY = "https://calendly.com", KEPT = "ab-call";
+  const kept = () => { try { return JSON.parse(sessionStorage.getItem(KEPT)) || {}; } catch { return {}; } };
+  const PROGRAM_NAMES = { english: "English Preparation", mgph: "Master of Global Public Health", phd: "PhD in Health Sciences" };
+  $$("[data-call]").forEach((box) => {
+    const form = box.closest("form");
+    const value = (name) => (form ? form.elements[name]?.value : kept()[name])?.trim() || "";
+    const [open, wait, frame, help, told, done] = ["open", "wait", "frame", "help", "told", "done"].map((n) => $(`[data-call-${n}]`, box));
+    const skip = $("[data-call-skip]", form || box);
+    let iframe = null, ready = false, timer = 0, state = "", reference = "";
+    const booked = () => (form ? form.elements.call.value : state);
+
+    const paint = () => {
+      const yes = Boolean(booked());
+      open.hidden = yes || Boolean(iframe);
+      wait.hidden = yes || !iframe || ready;
+      frame.hidden = yes || !iframe;
+      frame.classList.toggle("ready", ready);
+      if (yes) help.hidden = true;
+      done.hidden = !yes;
+      if (skip) skip.hidden = yes;
+      showBooked(yes);
+    };
+
+    /* La référence de la candidature, calculée comme sur le serveur (stableReference, server/shared.js). */
+    const findReference = async () => {
+      const id = value("submission_id");
+      if (!form) return pageRef;
+      if (!id || !window.crypto?.subtle) return "";
+      const seed = new TextEncoder().encode(`${id}|${value("email").toLowerCase()}|${value("program")}`);
+      const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", seed)).subarray(0, 8);
+      return "AB-" + [...bytes].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+    };
+
+    const show = async () => {
+      if (booked()) return paint();
+      reference = await findReference().catch(() => "");
+      const link = new URL(box.dataset.call), phone = value("phone").replace(/^00/, "+");
+      Object.entries({
+        embed_domain: location.hostname, embed_type: "Inline", hide_event_type_details: "1",
+        name: value("full_name"), email: value("email"), a1: [reference, PROGRAM_NAMES[value("program")]].filter(Boolean).join(" · "),
+        a2: phone.startsWith("+") ? phone : "", // sans indicatif, Calendly devinerait un mauvais pays
+      }).forEach(([k, v]) => { if (v) link.searchParams.set(k, v); });
+      if (iframe?.src === link.href) return paint();
+      iframe?.remove(); // réponses modifiées depuis : on rouvre avec les bonnes
+      ready = false;
+      iframe = document.createElement("iframe");
+      iframe.title = lang === "fr" ? "Calendrier de rendez-vous (Calendly)" : "Appointment calendar (Calendly)";
+      iframe.src = link.href;
+      frame.append(iframe);
+      help.hidden = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (!ready && !booked()) help.hidden = false; }, 9000);
+      return paint();
+    };
+
+    const mark = (how) => {
+      state = how;
+      if (form) { form.elements.call.value = how; form.elements.call_ref.value = reference; }
+      iframe?.remove();
+      iframe = null;
+      try { sessionStorage.removeItem(KEPT); } catch { /* stockage refusé */ }
+      paint();
+      track("call_booked", { how });
+      box.dispatchEvent(new CustomEvent("ab:call-booked", { bubbles: true }));
+      const target = form ? done : $("h1");
+      if (!form) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center" });
+    };
+
+    open.addEventListener("click", (e) => { e.preventDefault(); show(); });
+    $("a", help).addEventListener("click", () => { told.hidden = false; });
+    told.addEventListener("click", () => mark("told"));
+    box.addEventListener("ab:call", (e) => (e.detail?.open ? show() : paint())); // candidature par étapes (lp.js)
+    if (!form) $("[data-call-go]")?.addEventListener("click", () => show());
+    addEventListener("message", (e) => {
+      if (!iframe || e.origin !== CALENDLY || e.source !== iframe.contentWindow) return;
+      const { event, payload } = e.data || {};
+      if (event === "calendly.event_type_viewed") { ready = true; help.hidden = true; paint(); }
+      if (event === "calendly.page_height") {
+        const height = parseInt(payload?.height, 10);
+        // 800 px au moins : le bandeau de cookies de Calendly reste sous le calendrier au lieu de cacher les jours.
+        if (height > 320 && !ready) { ready = true; help.hidden = true; paint(); }
+        if (height > 320) iframe.style.height = Math.min(Math.max(height, 800), 1700) + "px";
+      }
+      if (event === "calendly.date_and_time_selected") box.scrollIntoView({ block: "start" });
+      if (event === "calendly.event_scheduled") mark("booked");
+    });
+    if (form) paint();
+  });
+  if (new URLSearchParams(location.search).get("call") === "booked") showBooked(true);
+
   /* Page de confirmation : la référence vient de l'adresse, elle n'est affichée que si elle a la bonne forme. */
   const refBox = $("#ref");
-  const ref = new URLSearchParams(location.search).get("ref") || "";
-  if (refBox && /^AB-[A-Z2-9]{8}$/.test(ref)) {
-    refBox.textContent = ref; $("#ref-line").hidden = false;
-    /* La référence préremplit la première question de la réservation : le conseiller retrouve le dossier. */
-    $$("a[data-booking]").forEach((a) => { const link = new URL(a.href); link.searchParams.set("a1", ref); a.href = link.href; });
-  }
+  if (refBox && pageRef) { refBox.textContent = pageRef; $("#ref-line").hidden = false; }
   if (refBox) track("apply_received");
 })();

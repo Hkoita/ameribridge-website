@@ -2,7 +2,7 @@
 
     /admissions-2027                  les deux programmes (indexée)
     /admissions-2027/master | phd     message adapté à l'annonce (noindex)
-    /admissions-2027/apply            candidature en étapes, puis rendez-vous avec un conseiller (sans paiement)
+    /admissions-2027/apply            candidature en étapes, rendez-vous avec un conseiller compris (sans paiement)
     /admissions-2027/confirmation     confirmation après le paiement des frais (lien envoyé après l'échange)
 
 Deux modes, réglés dans campaign.py. En mode « interest », le bouton principal mène au formulaire #notify
@@ -71,8 +71,23 @@ def wa_hero():
 
 
 def call_note():
-    """Sous le formulaire : rien à payer à l'envoi, le rendez-vous vient d'abord."""
-    return f'<p class="full lp-call-first">{t("You pay nothing when you send. Next, you book a call with an advisor; the USD 20 fee is paid after it.", "Vous ne payez rien à l’envoi. Vous prenez ensuite rendez-vous avec un conseiller ; les 20 $ US se paient après cet échange.")}</p>'
+    """Sous le formulaire : rien à payer à l'envoi, les frais viennent après l'appel."""
+    return f'<p class="full lp-call-first">{t("You pay nothing when you send. The USD 20 fee is paid after your advisor call.", "Vous ne payez rien à l’envoi. Les 20 $ US se paient après votre rendez-vous.")}</p>'
+
+
+def call_box():
+    """Le calendrier de rendez-vous, dans la page (ab.js). Sans JavaScript, le bouton ouvre la page de réservation."""
+    if not BOOKING_URL:
+        return ""
+    link = html.escape(BOOKING_URL)
+    return f'''<div class="full callbox" data-call="{link}">
+<a class="btn" data-call-open href="{link}" target="_blank" rel="noopener">{t("Choose my day and time", "Choisir mon jour et mon heure")}</a>
+<p class="data" data-call-wait role="status" hidden>{t("Opening the calendar…", "Ouverture du calendrier…")}</p>
+<div data-call-frame hidden></div>
+<p class="data" data-call-help hidden>{t("The calendar does not appear?", "Le calendrier ne s’affiche pas ?")} <a href="{link}" target="_blank" rel="noopener">{t("Open it in a new tab", "Ouvrez-le dans un nouvel onglet")}</a> <button type="button" class="linkish" data-call-told hidden>{t("I have booked my call", "J’ai pris mon rendez-vous")}</button></p>
+<div class="callbox-done" data-call-done hidden role="status" tabindex="-1"><strong>{t("Your call is booked.", "Votre rendez-vous est pris.")}</strong>
+<p>{t("The day and time are in the e-mail you just received. Need another time? Use the link in that e-mail.", "Le jour et l’heure sont dans l’e-mail que vous venez de recevoir. Un autre horaire ? Utilisez le lien de cet e-mail.")}</p></div>
+</div>'''
 
 
 def policy(name):
@@ -337,7 +352,7 @@ def journey(program, anchor="journey"):
     steps = [
         (t("Today", "Aujourd’hui"), t("You apply", "Vous candidatez"),
          either_mode(t("Leave your details: it is free.", "Vous laissez vos coordonnées : c’est gratuit."),
-                     t("Online, then a call with an advisor.", "En ligne, puis un rendez-vous avec un conseiller."))),
+                     t("Online, and you choose the time of your advisor call.", "En ligne, et vous choisissez l’heure de votre rendez-vous."))),
         (t("From January 18, 2027", "Dès le 18 janvier 2027"), t("English preparation", "Préparation en anglais"),
          t("Academic and medical English, online.", "Anglais académique et médical, en ligne.")),
         (t("June 18, 2027", "18 juin 2027"), t("Your program", "Votre programme"),
@@ -559,8 +574,8 @@ def questions(program):
          t(f"Raise it during your advisor call, or write to admissions on WhatsApp or at {EMAIL}, to ask about another way to pay. We cannot confirm a method until they reply.",
            f"Parlez-en pendant votre rendez-vous, ou écrivez aux admissions, sur WhatsApp ou à {EMAIL}, pour demander une autre façon de payer. Aucune méthode n’est confirmée avant leur réponse.")),
         (t("What happens after I send my application?", "Que se passe-t-il après l’envoi de ma candidature ?"),
-         t("You book a call with an advisor to talk about your project. After it, you pay the USD 20 application fee and receive an e-mail with your reference. Admissions writes to you within 5 business days to arrange an online interview; a decision can take up to 3 weeks after it.",
-           "Vous prenez rendez-vous avec un conseiller pour parler de votre projet. Après cet échange, vous payez les 20 $ US de frais de candidature et recevez un e-mail avec votre référence. Les admissions vous écrivent sous 5 jours ouvrés pour fixer un entretien en ligne ; la décision peut prendre jusqu’à 3 semaines ensuite.")),
+         t("An advisor calls you on WhatsApp at the time you chose in the form, to talk about your project. After the call, you pay the USD 20 application fee and receive an e-mail with your reference. Admissions writes to you within 5 business days to arrange an online interview; a decision can take up to 3 weeks after it.",
+           "Un conseiller vous appelle sur WhatsApp, à l’heure choisie dans le formulaire, pour parler de votre projet. Après cet échange, vous payez les 20 $ US de frais de candidature et recevez un e-mail avec votre référence. Les admissions vous écrivent sous 5 jours ouvrés pour fixer un entretien en ligne ; la décision peut prendre jusqu’à 3 semaines ensuite.")),
     ]
     if INTEREST:
         items[2] = (t("Can I apply now?", "Puis-je candidater maintenant ?"),
@@ -588,7 +603,7 @@ def final(program):
                f'{lanes((1080, 1350), route, 12)}{img("closing-cut", (640, 1080), "(max-width: 900px) 90vw, 40vw", "", cls="cut")}</div>')
     return f'''<section class="lp-final"><div class="wrap lp-final-grid">
 <div class="lp-final-text reveal"><h2>{t("January starts <em>your path.</em>", "Janvier ouvre <em>votre parcours.</em>")}</h2>
-<p class="lead">{either_mode(t("English preparation begins January 18, 2027. Leave your details: we will write to you when applications open.", "La préparation en anglais commence le 18 janvier 2027. Laissez vos coordonnées : nous vous écrivons à l’ouverture des candidatures."), t("English preparation begins January 18, 2027. Send your application, then book your call with an advisor.", "La préparation en anglais commence le 18 janvier 2027. Envoyez votre candidature, puis prenez rendez-vous avec un conseiller."))}</p>
+<p class="lead">{either_mode(t("English preparation begins January 18, 2027. Leave your details: we will write to you when applications open.", "La préparation en anglais commence le 18 janvier 2027. Laissez vos coordonnées : nous vous écrivons à l’ouverture des candidatures."), t("English preparation begins January 18, 2027. Apply online and choose the time of your advisor call.", "La préparation en anglais commence le 18 janvier 2027. Candidatez en ligne et choisissez l’heure de votre rendez-vous."))}</p>
 <div class="actions">{goal("final", program or "")}
 <a class="btn ghost" href="{wa_url()}" rel="noopener">{wa_icon()}WhatsApp</a></div></div>
 {picture}</div></section>'''
@@ -724,7 +739,7 @@ def funnel():
                ("Doctor of Medicine (MD)", t("Doctor of Medicine (MD)", "Doctorat en médecine (MD)")),
                ("Doctor of Pharmacy (PharmD)", t("Doctor of Pharmacy (PharmD)", "Doctorat en pharmacie (PharmD)")),
                ("Other doctorate", t("Other doctorate", "Autre doctorat")), ("Other", t("Other", "Autre"))]
-    names = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification"), t("Call", "Rendez-vous")]
+    names = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Advisor call", "Rendez-vous"), t("Review", "Vérification")]
     progress = "".join(f"<li><span>{n}</span></li>" for n in names)
 
     # Tant que la candidature en ligne n'est pas réglée (/api/apply répond 503), lp.js montre
@@ -764,9 +779,13 @@ def funnel():
         f'<div class="full lp-meter" data-meter><div><i></i></div><p class="data" aria-live="polite">{t("10 MB per document at most.", "10 Mo au maximum par document.")}</p></div>',
     ]), t("No scanner needed: photograph your pages, we turn them into one light PDF. Your files go to the admissions team only.",
           "Pas besoin de scanner : photographiez vos pages, nous en faisons un PDF léger. Vos fichiers vont à l’équipe des admissions uniquement."))
-    five = step(5, t("Check, then send", "Vérifiez, puis envoyez"), f'''<dl class="facts full lp-review" data-review></dl>
+    five = step(5, t("Your advisor call", "Votre rendez-vous"), call_box() + f'''<p class="full lp-skip" data-call-skip><button type="button" class="linkish">{t("No time suits me: continue without booking", "Aucun horaire ne me convient : continuer sans rendez-vous")}</button></p>''',
+                t("Choose a day and a time, then tap “Schedule Event”. An advisor calls you on WhatsApp for 30 minutes.",
+                  "Choisissez un jour et une heure, puis touchez « Schedule Event » pour confirmer. Un conseiller vous appelle sur WhatsApp, 30 minutes."))
+    six = step(6, t("Check, then send", "Vérifiez, puis envoyez"), f'''<dl class="facts full lp-review" data-review></dl>
 <p class="full prep-note" data-when="closed">{t("Nothing is charged today. Our team will contact you to complete your application. The non-refundable USD 20 fee is paid after your call with an advisor.", "Rien n’est débité aujourd’hui. Notre équipe vous contactera pour compléter votre candidature. Les 20 $ US de frais, non remboursables, se paient après votre rendez-vous avec un conseiller.")}</p>
-<p class="full lp-almost" data-when="open"><strong>{t("Next: your advisor call.", "Ensuite : votre rendez-vous.")}</strong> {t("You book it right after sending, to talk about your project.", "Vous le prenez juste après l’envoi, pour parler de votre projet.")}</p>
+<p class="full lp-almost" data-when="open" data-booked="yes" hidden><strong>{t("Your call is booked.", "Votre rendez-vous est pris.")}</strong> {t("Last step: check your answers and send your application.", "Dernière étape : vérifiez vos réponses et envoyez votre candidature.")}</p>
+<p class="full lp-almost" data-when="open" data-booked="no"><strong>{t("Your advisor call is not booked yet.", "Votre rendez-vous n’est pas encore pris.")}</strong> {t("You can still send your application: the calendar is offered again after sending.", "Vous pouvez quand même envoyer votre candidature : le calendrier vous est reproposé après l’envoi.")}</p>
 <div class="full lp-bill" data-when="open">
 <div><span>{t("To pay now", "À payer maintenant")}</span><strong>{t("USD 0.00", "0,00 $ US")}</strong></div>
 <ul class="marks">
@@ -782,10 +801,10 @@ def funnel():
 
     send = t("Send my application", "Envoyer ma candidature")
     form = f'''<form class="form apply lp-form" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
-{hidden([("language", kit.LANG), ("source", ""), ("flow", "2027"), ("submission_id", ""), ("consent_ads", ""), ("fbp", ""), ("fbc", "")])}
+{hidden([("language", kit.LANG), ("source", ""), ("flow", "2027"), ("submission_id", ""), ("consent_ads", ""), ("fbp", ""), ("fbc", ""), ("call", ""), ("call_ref", "")])}
 {HONEYPOT}
 <div class="status top" role="alert" aria-live="assertive"></div>
-{one}{two}{three}{four}{five}
+{one}{two}{three}{four}{five}{six}
 <div class="status" role="alert" aria-live="assertive"></div>
 <div class="full lp-nav">
 <button class="btn ghost" type="button" data-back>{t("Back", "Retour")}</button>

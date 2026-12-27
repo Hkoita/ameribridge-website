@@ -2,7 +2,7 @@
 from kit import *  # noqa: F401,F403
 import kit
 from about_home import about_section
-from pages_landing import booking, call_note, hero_art, journey, wa_hero
+from pages_landing import booking, call_box, call_note, hero_art, journey, wa_hero
 
 def home_hero():
     """Le même premier écran que la page Admissions 2027 : visage dégagé, titre dessous, peu de texte."""
@@ -33,8 +33,8 @@ def steps():
          t("Master of Global Public Health or PhD in Health Sciences. Your path begins with English preparation on January 18, 2027.",
            "Master of Global Public Health ou PhD in Health Sciences. Votre parcours commence par la préparation en anglais le 18 janvier 2027.")),
         (t("Application, advisor call and application fee", "Candidature, rendez-vous et frais de candidature"),
-         t("You send your details and documents online, with nothing to pay. You then book a call with an advisor to talk about your project, and pay the USD 20 application fee after it, on a secure Stripe page.",
-           "Vous envoyez vos informations et vos documents en ligne, sans rien payer. Vous prenez ensuite rendez-vous avec un conseiller pour parler de votre projet, puis payez les frais de candidature (20 $ US) après cet échange, sur une page sécurisée Stripe.")),
+         t("You send your details and documents online, with nothing to pay, and choose the time of your advisor call in the same form. An advisor calls you to talk about your project; you pay the USD 20 application fee after it, on a secure Stripe page.",
+           "Vous envoyez vos informations et vos documents en ligne, sans rien payer, et vous choisissez l’heure de votre rendez-vous dans le même formulaire. Un conseiller vous appelle pour parler de votre projet ; les frais de candidature (20 $ US) se paient après cet échange, sur une page sécurisée Stripe.")),
         (t("Evaluation by the Admissions Committee", "Évaluation par le comité d’admission"),
          t("The Admissions Committee evaluates your application.", "La commission d’admission évalue votre dossier de candidature.")),
         (t("Interview or additional documents, if required", "Entretien ou documents complémentaires, si nécessaire"),
@@ -85,8 +85,8 @@ def faq_items():
          t("The application fee is USD 20, non-refundable, paid after your call with an advisor. Tuition for the Master’s and the PhD is USD 250 per credit. University fees and the payment terms are on the Admissions page.",
            "Les frais de candidature sont de 20 $ US, non remboursables, payés après votre rendez-vous avec un conseiller. La scolarité du Master et du PhD est de 250 $ US par crédit. Les frais universitaires et les modalités de paiement sont sur la page Admissions.")),
         (t("How do I apply?", "Comment candidater ?"),
-         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write a few words on your motivation and send: there is nothing to pay yet. You then book a call with an advisor to talk about your project, and pay the USD 20 application fee after it.",
-           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), écrivez quelques mots sur votre motivation et envoyez : rien à payer à ce stade. Vous prenez ensuite rendez-vous avec un conseiller pour parler de votre projet, puis payez les frais de candidature (20 $ US) après cet échange.")),
+         t("Choose your program, fill in the online form, add your CV with your ID, your last diploma and any document related to your program (PDF), write a few words on your motivation, choose the time of your advisor call and send: there is nothing to pay yet. An advisor calls you to talk about your project; you pay the USD 20 application fee after it.",
+           "Choisissez votre programme, remplissez le formulaire en ligne, ajoutez votre CV avec votre pièce d’identité, votre dernier diplôme et les documents liés à la formation (PDF), écrivez quelques mots sur votre motivation, choisissez l’heure de votre rendez-vous et envoyez : rien à payer à ce stade. Un conseiller vous appelle pour parler de votre projet ; les frais de candidature (20 $ US) se paient après cet échange.")),
         (t("Is applying the same as admission?", "Candidater, est-ce être admis ?"),
          t("No. Your application is evaluated by the Admissions Committee first. Admission is confirmed by an official letter.",
            "Non. Votre dossier est d’abord évalué par le comité d’admission. L’admission est confirmée par une lettre officielle.")),
@@ -233,7 +233,7 @@ def register_form():
     send_label = t("Send my application", "Envoyer ma candidature")
     return f'''<div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="{FORM_URL}">
-{hidden([("language", kit.LANG), ("source", "")])}
+{hidden([("language", kit.LANG), ("source", ""), ("call", ""), ("call_ref", "")])}
 {HONEYPOT}
 <div class="status top" role="alert" aria-live="assertive"></div>
 <div class="part full" role="group" aria-labelledby="part-1">
@@ -261,10 +261,11 @@ def register_form():
 <p class="full prep-note">{committee_note()}</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">
-<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>{t("Advisor call, then fee", "Rendez-vous, puis frais")}</h3>
+<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>{t("Your advisor call", "Votre rendez-vous")}</h3>
+<p class="full lp-call-first">{t("Choose a day and a time, then tap “Schedule Event”. An advisor calls you on WhatsApp for 30 minutes.", "Choisissez un jour et une heure, puis touchez « Schedule Event » pour confirmer. Un conseiller vous appelle sur WhatsApp, 30 minutes.")}</p>
+{call_box()}
 <dl class="facts full" style="margin-top:0">
 <div><dt>{t("To pay now", "À payer maintenant")}</dt><dd>{t("Nothing", "Rien")}</dd></div>
-<div><dt>{t("Next", "Ensuite")}</dt><dd>{t("You book a call with an advisor to talk about your project.", "Vous prenez rendez-vous avec un conseiller pour parler de votre projet.")}</dd></div>
 <div><dt>{t("After the call", "Après l’échange")}</dt><dd>{t("USD 20, non-refundable, on a secure Stripe page, with the link your advisor sends you. Your application is then submitted to the Admissions Committee.", "20 $ US, non remboursables, sur une page sécurisée Stripe, avec le lien envoyé par votre conseiller. Votre candidature est alors soumise à la commission d’admission.")}</dd></div>
 </dl>
 {consent(t("The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is paid after the advisor call, is non-refundable and is not an admission.", "Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US se paient après le rendez-vous, sont non remboursables et ne valent pas admission."), "application_consent")}
@@ -283,7 +284,7 @@ def register_form():
 
 def apply_page():
     body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Apply. <em>Start with English.</em>", "Candidatez. <em>Commencez par l’anglais.</em>")}</h1>
-<p class="lead">{t("English only, or English then a Master’s or a PhD. One form, your documents, then a call with an advisor.", "Anglais seul, ou anglais puis Master ou PhD. Un formulaire, vos documents, puis un rendez-vous avec un conseiller.")}</p><span class="tail" aria-hidden="true"></span></div></header>
+<p class="lead">{t("English only, or English then a Master’s or a PhD. One form: your documents and your advisor call.", "Anglais seul, ou anglais puis Master ou PhD. Un seul formulaire : vos documents et votre rendez-vous.")}</p><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec mist" id="register"><div class="wrap apply-solo">
 {register_form()}
 </div></section>'''
@@ -340,19 +341,23 @@ def english_program():
 
 
 def application_received():
-    """Après l'envoi (sans paiement) : prendre rendez-vous avec un conseiller."""
+    """Après l'envoi (sans paiement). Rendez-vous pris dans le formulaire (?call=booked, lu par ab.js) ou calendrier à nouveau proposé."""
     body = f'''<header class="pagehead"><div class="wrap"><h1>{t("Application <em>received.</em>", "Candidature <em>reçue.</em>")}</h1>
-<p class="lead">{t("Next step: book your call with an advisor.", "Prochaine étape : prenez rendez-vous avec un conseiller.")}</p>
-<div class="actions">{booking("received", "btn", t("Book my call", "Prendre rendez-vous"))}</div><span class="tail" aria-hidden="true"></span></div></header>
+<p class="lead" data-booked="yes" hidden>{t("Your advisor call is booked. There is nothing else to do for now.", "Votre rendez-vous est pris. Rien d’autre à faire pour le moment.")}</p>
+<p class="lead" data-booked="no">{t("One thing left: choose the time of your advisor call.", "Il reste une chose : choisir l’heure de votre rendez-vous.")}</p>
+<div class="actions" data-booked="no"><a class="btn" href="#call" data-call-go>{t("Choose my day and time", "Choisir mon jour et mon heure")}</a></div><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec"><div class="wrap split top-align">
-<div class="reveal"><h2>{t("Your <em>call.</em>", "Votre <em>rendez-vous.</em>")}</h2>
+<div class="reveal" id="call"><h2>{t("Your <em>call.</em>", "Votre <em>rendez-vous.</em>")}</h2>
 <p class="lead" id="ref-line" hidden>{t("Your reference:", "Votre référence :")} <strong id="ref"></strong></p>
-<p>{t("A 30-minute WhatsApp voice call, on a Tuesday, Thursday or Saturday, to talk about your project. An e-mail with this booking link is sent to you: check your spam folder too.", "Un appel audio WhatsApp de 30 minutes, un mardi, jeudi ou samedi, pour parler de votre projet. Un e-mail avec ce lien de réservation vous est envoyé : regardez aussi vos courriers indésirables.")}</p></div>
+<div data-booked="yes" hidden><p>{t("An advisor calls you on WhatsApp at the time you chose, for 30 minutes, to talk about your project. The call comes from this number:", "Un conseiller vous appelle sur WhatsApp à l’heure choisie, 30 minutes, pour parler de votre projet. L’appel vient de ce numéro :")} <strong style="white-space:nowrap">{PHONE}</strong></p>
+<p>{t("The day and time are in your e-mail: check your spam folder too.", "Le jour et l’heure sont dans votre e-mail : regardez aussi vos courriers indésirables.")}</p></div>
+<div data-booked="no"><p>{t("A 30-minute WhatsApp voice call, on a Tuesday, Thursday or Saturday, to talk about your project. Choose a day and a time, then tap “Schedule Event”.", "Un appel audio WhatsApp de 30 minutes, un mardi, jeudi ou samedi, pour parler de votre projet. Choisissez un jour et une heure, puis touchez « Schedule Event » pour confirmer.")}</p>
+{call_box()}</div></div>
 <div class="reveal"><h2>{t("After <em>the call.</em>", "Après <em>l’échange.</em>")}</h2>
 <p>{t("You pay the USD 20 application fee, non-refundable, with the link your advisor sends you. Your application then goes to the Admissions Committee. Admission is confirmed by an official letter; paying the fee is not an admission.", "Vous payez les 20 $ US de frais de candidature, non remboursables, avec le lien envoyé par votre conseiller. Votre dossier part alors à la commission d’admission. L’admission est confirmée par une lettre officielle ; payer les frais ne vaut pas admission.")}</p>
 <p class="data">{t("Already paid? Your confirmation arrives by e-mail: there is nothing else to do.", "Vous avez déjà payé ? Votre confirmation arrive par e-mail : rien d’autre à faire.")}</p>
 <div class="actions"><a class="btn wa" href="{wa_url()}" rel="noopener">{wa_icon("wa-glyph")}{PHONE}</a><a class="btn dark" href="{url("index.html")}">{t("Back to the home page", "Retour à l’accueil")}</a></div></div>
 </div></section>'''
-    return page("application-received.html", t("Application received: book your call | AmeriBridge University", "Candidature reçue : prenez rendez-vous | AmeriBridge University"),
-                t("Your application is received. Book your call with an AmeriBridge advisor.", "Votre candidature est reçue. Prenez rendez-vous avec un conseiller AmeriBridge."),
+    return page("application-received.html", t("Application received | AmeriBridge University", "Candidature reçue | AmeriBridge University"),
+                t("Your application to AmeriBridge University is received.", "Votre candidature à AmeriBridge University est reçue."),
                 body, "received", preload='<meta name="robots" content="noindex">')

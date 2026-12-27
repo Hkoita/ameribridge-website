@@ -205,7 +205,7 @@
     ],
     [
      "li",
-     "When you send your application, you receive an automatic e-mail with your reference and a link to book a call with an advisor. Once the application fee payment is received, a second e-mail confirms that your application is submitted."
+     "When you send your application, you receive an automatic e-mail with your reference and, if your advisor call is not booked yet, a link to book it. Once the application fee payment is received, a second e-mail confirms that your application is submitted."
     ],
     [
      "li",
@@ -258,7 +258,7 @@
     ],
     [
      "li",
-     "Calendly to take advisor call bookings: your name, e-mail address, WhatsApp number and anything you write when booking."
+     "Calendly to take advisor call bookings: your name, e-mail address, WhatsApp number, program, application reference and anything you write when booking. In the application form, the Calendly calendar opens at the advisor call step, already filled in with these details; Calendly may use its own cookies there."
     ],
     [
      "li",

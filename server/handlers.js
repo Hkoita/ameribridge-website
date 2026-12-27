@@ -126,7 +126,7 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
     }
     if (data.consent_ads) data.ua = clean(request.headers.get("user-agent"), 400);
     const ref = campaign && data.submission_id ? stableReference(`${data.submission_id}|${data.email}|${data.program}`) : newReference();
-    // Aucun paiement ici : la personne prend d'abord rendez-vous. La page Stripe est préparée sans être montrée ;
+    // Aucun paiement ici : l'échange avec un conseiller vient d'abord (rendez-vous pris dans le formulaire, ou après). La page Stripe est préparée sans être montrée ;
     // le lien /payer/AB-… la retrouve après l'échange, ou en rouvre une avec les mêmes informations.
     let payLink = "";
     try {
@@ -142,14 +142,14 @@ export function createHandlers({ env = process.env, fetchImpl = fetch, now = () 
       return fail(request, cfg, 502, "documents_not_sent", undefined, data);
     }
     try {
-      const mail = applicationReceived({ ref, name: data.full_name, language: data.language, program: data.program, url: bookingUrl(ref) });
+      const mail = applicationReceived({ ref, name: data.full_name, language: data.language, program: data.program, url: bookingUrl(ref), call: data.call });
       // Une seule par adresse, programme et jour : le formulaire ne peut pas servir à inonder une boîte.
       await sendMail({ cfg, fetchImpl, key: `ack-${dedupeKey(data.email, data.program)}-${new Date(now()).toISOString().slice(0, 10)}`,
         to: data.email, replyTo: cfg.admissionsEmail, ...mail });
     } catch (err) {
       if (err.message !== "resend 409") console.error("apply: accusé de réception", ref, redact(err.message)); // jamais bloquant
     }
-    const received = `${cfg.siteUrl}${data.language === "fr" ? "/fr" : ""}/application-received.html?ref=${ref}`;
+    const received = `${cfg.siteUrl}${data.language === "fr" ? "/fr" : ""}/application-received.html?ref=${ref}${data.call ? "&call=booked" : ""}`;
     if (wantsPage(request)) return new Response(null, { status: 303, headers: { location: received } });
     return json(200, { url: received, ref });
   }

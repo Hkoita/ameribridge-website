@@ -348,6 +348,9 @@ html:not(.js) .lp-progress{display:none}
 @keyframes lp-step{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .lp-step-lead{margin:0;color:var(--slate)}
 .lp-hint{margin:0;padding:var(--s2) var(--s3);border-radius:var(--turn);background:#FFF5DB;line-height:1.45}
+.lp-skip{margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.lp-skip button{text-align:left}
+html:not(.js) .lp-skip{display:none}
 .lp-nav{display:flex;gap:12px}
 .lp-nav .btn{flex:1}
 .lp-nav [data-back]{flex:0 0 auto}

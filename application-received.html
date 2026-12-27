@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Application received: book your call | AmeriBridge University</title>
-<meta name="description" content="Your application is received. Book your call with an AmeriBridge advisor.">
+<title>Application received | AmeriBridge University</title>
+<meta name="description" content="Your application to AmeriBridge University is received.">
 <link rel="canonical" href="https://www.ameribridge-univ.org/application-received.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AmeriBridge University">
-<meta property="og:title" content="Application received: book your call | AmeriBridge University"><meta property="og:description" content="Your application is received. Book your call with an AmeriBridge advisor.">
+<meta property="og:title" content="Application received | AmeriBridge University"><meta property="og:description" content="Your application to AmeriBridge University is received.">
 <meta property="og:url" content="https://www.ameribridge-univ.org/application-received.html"><meta property="og:image" content="https://www.ameribridge-univ.org/assets/img/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,12 +30,23 @@
 </div></header>
 <main id="main">
 <header class="pagehead"><div class="wrap"><h1>Application <em>received.</em></h1>
-<p class="lead">Next step: book your call with an advisor.</p>
-<div class="actions"><a class="btn" data-booking="received" href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Book my call</a></div><span class="tail" aria-hidden="true"></span></div></header>
+<p class="lead" data-booked="yes" hidden>Your advisor call is booked. There is nothing else to do for now.</p>
+<p class="lead" data-booked="no">One thing left: choose the time of your advisor call.</p>
+<div class="actions" data-booked="no"><a class="btn" href="#call" data-call-go>Choose my day and time</a></div><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec"><div class="wrap split top-align">
-<div class="reveal"><h2>Your <em>call.</em></h2>
+<div class="reveal" id="call"><h2>Your <em>call.</em></h2>
 <p class="lead" id="ref-line" hidden>Your reference: <strong id="ref"></strong></p>
-<p>A 30-minute WhatsApp voice call, on a Tuesday, Thursday or Saturday, to talk about your project. An e-mail with this booking link is sent to you: check your spam folder too.</p></div>
+<div data-booked="yes" hidden><p>An advisor calls you on WhatsApp at the time you chose, for 30 minutes, to talk about your project. The call comes from this number: <strong style="white-space:nowrap">+1 (302) 293-7499</strong></p>
+<p>The day and time are in your e-mail: check your spam folder too.</p></div>
+<div data-booked="no"><p>A 30-minute WhatsApp voice call, on a Tuesday, Thursday or Saturday, to talk about your project. Choose a day and a time, then tap “Schedule Event”.</p>
+<div class="full callbox" data-call="https://calendly.com/contact-ameribridge-univ/30min">
+<a class="btn" data-call-open href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Choose my day and time</a>
+<p class="data" data-call-wait role="status" hidden>Opening the calendar…</p>
+<div data-call-frame hidden></div>
+<p class="data" data-call-help hidden>The calendar does not appear? <a href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Open it in a new tab</a> <button type="button" class="linkish" data-call-told hidden>I have booked my call</button></p>
+<div class="callbox-done" data-call-done hidden role="status" tabindex="-1"><strong>Your call is booked.</strong>
+<p>The day and time are in the e-mail you just received. Need another time? Use the link in that e-mail.</p></div>
+</div></div></div>
 <div class="reveal"><h2>After <em>the call.</em></h2>
 <p>You pay the USD 20 application fee, non-refundable, with the link your advisor sends you. Your application then goes to the Admissions Committee. Admission is confirmed by an official letter; paying the fee is not an admission.</p>
 <p class="data">Already paid? Your confirmation arrives by e-mail: there is nothing else to do.</p>

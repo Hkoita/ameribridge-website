@@ -102,6 +102,9 @@ export function validate(form) {
     // Parcours de la campagne Admissions 2027 (la page de candidature habituelle n'envoie pas ces champs).
     flow: form.get("flow") === "2027" ? "2027" : "",
     submission_id: /^[a-f0-9]{16,64}$/.test(String(form.get("submission_id") || "")) ? String(form.get("submission_id")) : "",
+    // Rendez-vous pris dans le formulaire : confirmé par Calendly (booked) ou déclaré par le candidat (told).
+    call: ["booked", "told"].includes(form.get("call")) ? form.get("call") : "",
+    call_ref: /^AB-[A-Z2-9]{8}$/.test(String(form.get("call_ref") || "")) ? form.get("call_ref") : "",
     marketing_consent: form.get("marketing_consent") === "on",
     consent_ads: form.get("consent_ads") === "1",
     fbp: "", fbc: "",

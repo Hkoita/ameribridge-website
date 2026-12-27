@@ -30,11 +30,11 @@
 </div></header>
 <main id="main">
 <header class="pagehead"><div class="wrap"><h1>Candidatez. <em>Commencez par l’anglais.</em></h1>
-<p class="lead">Anglais seul, ou anglais puis Master ou PhD. Un formulaire, vos documents, puis un rendez-vous avec un conseiller.</p><span class="tail" aria-hidden="true"></span></div></header>
+<p class="lead">Anglais seul, ou anglais puis Master ou PhD. Un seul formulaire : vos documents et votre rendez-vous.</p><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec mist" id="register"><div class="wrap apply-solo">
 <div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="https://formspree.io/f/xaqgkpjw">
-<input type="hidden" name="language" value="fr"><input type="hidden" name="source" value="">
+<input type="hidden" name="language" value="fr"><input type="hidden" name="source" value=""><input type="hidden" name="call" value=""><input type="hidden" name="call_ref" value="">
 <input type="text" name="_gotcha" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="status top" role="alert" aria-live="assertive"></div>
 <div class="part full" role="group" aria-labelledby="part-1">
@@ -62,16 +62,24 @@
 <p class="full prep-note">NB : la commission d’admission procédera à l’évaluation de votre dossier de candidature. Elle pourra, si nécessaire, solliciter un entretien d’évaluation avec vous et/ou demander des documents complémentaires avant de se prononcer sur votre admission définitive.</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">
-<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>Rendez-vous, puis frais</h3>
+<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>Votre rendez-vous</h3>
+<p class="full lp-call-first">Choisissez un jour et une heure, puis touchez « Schedule Event » pour confirmer. Un conseiller vous appelle sur WhatsApp, 30 minutes.</p>
+<div class="full callbox" data-call="https://calendly.com/contact-ameribridge-univ/30min">
+<a class="btn" data-call-open href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Choisir mon jour et mon heure</a>
+<p class="data" data-call-wait role="status" hidden>Ouverture du calendrier…</p>
+<div data-call-frame hidden></div>
+<p class="data" data-call-help hidden>Le calendrier ne s’affiche pas ? <a href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Ouvrez-le dans un nouvel onglet</a> <button type="button" class="linkish" data-call-told hidden>J’ai pris mon rendez-vous</button></p>
+<div class="callbox-done" data-call-done hidden role="status" tabindex="-1"><strong>Votre rendez-vous est pris.</strong>
+<p>Le jour et l’heure sont dans l’e-mail que vous venez de recevoir. Un autre horaire ? Utilisez le lien de cet e-mail.</p></div>
+</div>
 <dl class="facts full" style="margin-top:0">
 <div><dt>À payer maintenant</dt><dd>Rien</dd></div>
-<div><dt>Ensuite</dt><dd>Vous prenez rendez-vous avec un conseiller pour parler de votre projet.</dd></div>
 <div><dt>Après l’échange</dt><dd>20 $ US, non remboursables, sur une page sécurisée Stripe, avec le lien envoyé par votre conseiller. Votre candidature est alors soumise à la commission d’admission.</dd></div>
 </dl>
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="application_consent" name="application_consent" required><span>Les informations et documents que j’envoie sont les miens. AmeriBridge University peut les utiliser pour examiner ma candidature. Je comprends que les frais de candidature de 20 $ US se paient après le rendez-vous, sont non remboursables et ne valent pas admission.</span></label></div>
 </div>
 <div class="status" role="alert" aria-live="assertive"></div>
-<p class="full lp-call-first">Vous ne payez rien à l’envoi. Vous prenez ensuite rendez-vous avec un conseiller ; les 20 $ US se paient après cet échange.</p>
+<p class="full lp-call-first">Vous ne payez rien à l’envoi. Les 20 $ US se paient après votre rendez-vous.</p>
 <div class="full"><button class="btn" type="submit">Envoyer ma candidature</button></div>
 <p class="full data">Vos documents servent uniquement à votre candidature. <a href="/fr/privacy-policy.html">Politique de confidentialité</a></p>
 </form>

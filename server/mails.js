@@ -73,25 +73,29 @@ const detailLines = (d) => [
 ];
 
 /** Au candidat, dès l'envoi : dossier reçu, prendre rendez-vous, rien à payer avant cet échange. */
-export function applicationReceived({ ref, name, language, program, url }) {
+export function applicationReceived({ ref, name, language, program, url, call = "" }) {
   const fr = language === "fr";
   const p = PROGRAMS[program] || PROGRAMS.mgph;
   const who = greetable(name);
   const copy = fr ? {
-    subject: `Candidature reçue (${ref}) : prenez rendez-vous`,
+    subject: call ? `Candidature reçue (${ref})` : `Candidature reçue (${ref}) : prenez rendez-vous`,
     hello: who ? `Bonjour ${who},` : "Bonjour,",
     lead: `Nous avons bien reçu votre candidature au ${p.fr} d’AmeriBridge University.`,
-    next: "Prochaine étape : prenez rendez-vous avec un conseiller pour parler de votre projet. C’est un appel audio WhatsApp de 30 minutes.",
+    next: call ? `Prochaine étape : votre rendez-vous. Un conseiller vous appelle sur WhatsApp, à l’heure choisie, pour parler de votre projet (30 minutes). L’appel vient du ${PHONE}. Le jour et l’heure sont dans l’e-mail de Calendly ; pour les changer, utilisez le lien de cet e-mail.`
+      : "Prochaine étape : prenez rendez-vous avec un conseiller pour parler de votre projet. C’est un appel audio WhatsApp de 30 minutes.",
+    again: "Vous n’avez pas reçu l’e-mail de Calendly ? Prenez rendez-vous ici",
     label: "Prendre rendez-vous",
     ref: "Référence",
     money: "Vous n’avez rien à payer maintenant. Les frais de candidature (20 $ US, non remboursables) se paient après cet échange, avec le lien que le conseiller vous envoie. Votre candidature est ensuite soumise à la commission d’admission. Ce message ne vaut pas admission.",
     ask: `Une question ? WhatsApp ${PHONE} ou ${EMAIL}. Indiquez votre référence ${ref}.`,
     stray: "Vous n’êtes pas à l’origine de cette candidature ? Ignorez ce message.",
   } : {
-    subject: `Application received (${ref}): book your call`,
+    subject: call ? `Application received (${ref})` : `Application received (${ref}): book your call`,
     hello: who ? `Hello ${who},` : "Hello,",
     lead: `We have received your application to the ${p.name} at AmeriBridge University.`,
-    next: "Next step: book a call with an advisor to talk about your project. It is a 30-minute WhatsApp voice call.",
+    next: call ? `Next step: your advisor call. An advisor calls you on WhatsApp at the time you chose, to talk about your project (30 minutes). The call comes from ${PHONE}. The day and time are in the Calendly e-mail; to change them, use the link in that e-mail.`
+      : "Next step: book a call with an advisor to talk about your project. It is a 30-minute WhatsApp voice call.",
+    again: "No e-mail from Calendly? Book your call here",
     label: "Book my call",
     ref: "Reference",
     money: "You have nothing to pay now. The application fee (USD 20, non-refundable) is paid after that call, with the link the advisor sends you. Your application then goes to the Admissions Committee. This message is not an admission.",
@@ -99,21 +103,27 @@ export function applicationReceived({ ref, name, language, program, url }) {
     stray: "You did not send this application? Please ignore this message.",
   };
   const label = `${copy.ref}${fr ? " :" : ":"} ${ref}`;
+  // Rendez-vous confirmé par Calendly : pas de lien, pour ne pas réserver deux fois.
+  const action = call === "booked" ? null : { text: call ? copy.again : copy.label, big: !call };
   return {
     subject: copy.subject,
-    text: [copy.hello, "", copy.lead, label, "", copy.next, `${copy.label}${fr ? " :" : ":"} ${url}`, "", copy.money, "", copy.ask, copy.stray, "", "AmeriBridge University", ADDRESS].join("\n"),
+    text: [copy.hello, "", copy.lead, label, "", copy.next, ...(action ? [`${action.text}${fr ? " :" : ":"} ${url}`] : []), "", copy.money, "", copy.ask, copy.stray, "", "AmeriBridge University", ADDRESS].join("\n"),
     html: wrap(`<p>${h(copy.hello)}</p><p><strong>${h(copy.lead)}</strong></p>
 <p style="background:#eef6f9;padding:12px 14px;border-radius:8px">${h(label)}</p>
 <p>${h(copy.next)}</p>
-<p><a href="${h(url)}" style="display:inline-block;background:#f2bb26;color:#001f3f;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:0 0 14px 0">${h(copy.label)}</a></p>
+${!action ? "" : action.big ? `<p><a href="${h(url)}" style="display:inline-block;background:#f2bb26;color:#001f3f;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:0 0 14px 0">${h(action.text)}</a></p>` : `<p><a href="${h(url)}">${h(action.text)}</a></p>`}
 <p>${h(copy.money)}</p><p>${h(copy.ask)}</p><p style="font-size:13px;color:#5a6b7d">${h(copy.stray)}</p>`),
   };
 }
 
 /** Pour l'équipe, à l'envoi : le dossier. Rien n'est payé : l'échange avec un conseiller vient d'abord. */
 export function adminReceived({ ref, data, files, payLink = "", split = false }) {
+  const note = data.call_ref && data.call_ref !== ref ? `${data.call_ref}, written before the applicant changed an answer` : ref;
   const todo = [
-    `APPLICATION RECEIVED, fee not paid yet. The applicant is asked to book a call with an advisor: look for the Calendly e-mail (reference ${ref}).`,
+    `APPLICATION RECEIVED, fee not paid yet. ${{
+      booked: `Advisor call: BOOKED in the form. The day and time are in the Calendly e-mail (reference ${note}).`,
+      told: `Advisor call: the applicant says it is booked in another tab. Check the Calendly e-mails (${data.email}).`,
+    }[data.call] || `Advisor call: NOT BOOKED yet. The applicant is asked to book a call with an advisor: look for the Calendly e-mail (reference ${ref}).`}`,
     payLink ? `After the call, send this payment link (USD 20): ${payLink}`
       : "WARNING: the payment link could not be prepared (Stripe did not answer). Ask the applicant to send the form again before paying.",
   ];

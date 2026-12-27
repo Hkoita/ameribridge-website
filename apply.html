@@ -30,11 +30,11 @@
 </div></header>
 <main id="main">
 <header class="pagehead"><div class="wrap"><h1>Apply. <em>Start with English.</em></h1>
-<p class="lead">English only, or English then a Master’s or a PhD. One form, your documents, then a call with an advisor.</p><span class="tail" aria-hidden="true"></span></div></header>
+<p class="lead">English only, or English then a Master’s or a PhD. One form: your documents and your advisor call.</p><span class="tail" aria-hidden="true"></span></div></header>
 <section class="sec mist" id="register"><div class="wrap apply-solo">
 <div class="formbox">
 <form class="form apply" action="/api/apply" method="POST" enctype="multipart/form-data" data-form="apply" data-fallback="https://formspree.io/f/xaqgkpjw">
-<input type="hidden" name="language" value="en"><input type="hidden" name="source" value="">
+<input type="hidden" name="language" value="en"><input type="hidden" name="source" value=""><input type="hidden" name="call" value=""><input type="hidden" name="call_ref" value="">
 <input type="text" name="_gotcha" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="status top" role="alert" aria-live="assertive"></div>
 <div class="part full" role="group" aria-labelledby="part-1">
@@ -62,16 +62,24 @@
 <p class="full prep-note">Please note: the Admissions Committee evaluates your application. If necessary, it may invite you to an evaluation interview and/or ask for additional documents before deciding on your final admission.</p>
 </div>
 <div class="part full" role="group" aria-labelledby="part-4">
-<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>Advisor call, then fee</h3>
+<h3 class="part-title" id="part-4"><span class="n" aria-hidden="true">4</span>Your advisor call</h3>
+<p class="full lp-call-first">Choose a day and a time, then tap “Schedule Event”. An advisor calls you on WhatsApp for 30 minutes.</p>
+<div class="full callbox" data-call="https://calendly.com/contact-ameribridge-univ/30min">
+<a class="btn" data-call-open href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Choose my day and time</a>
+<p class="data" data-call-wait role="status" hidden>Opening the calendar…</p>
+<div data-call-frame hidden></div>
+<p class="data" data-call-help hidden>The calendar does not appear? <a href="https://calendly.com/contact-ameribridge-univ/30min" target="_blank" rel="noopener">Open it in a new tab</a> <button type="button" class="linkish" data-call-told hidden>I have booked my call</button></p>
+<div class="callbox-done" data-call-done hidden role="status" tabindex="-1"><strong>Your call is booked.</strong>
+<p>The day and time are in the e-mail you just received. Need another time? Use the link in that e-mail.</p></div>
+</div>
 <dl class="facts full" style="margin-top:0">
 <div><dt>To pay now</dt><dd>Nothing</dd></div>
-<div><dt>Next</dt><dd>You book a call with an advisor to talk about your project.</dd></div>
 <div><dt>After the call</dt><dd>USD 20, non-refundable, on a secure Stripe page, with the link your advisor sends you. Your application is then submitted to the Admissions Committee.</dd></div>
 </dl>
 <div class="consent-wrap full"><label class="consent"><input type="checkbox" id="application_consent" name="application_consent" required><span>The information and documents I send are mine. AmeriBridge University may use them to review my application. I understand the USD 20 application fee is paid after the advisor call, is non-refundable and is not an admission.</span></label></div>
 </div>
 <div class="status" role="alert" aria-live="assertive"></div>
-<p class="full lp-call-first">You pay nothing when you send. Next, you book a call with an advisor; the USD 20 fee is paid after it.</p>
+<p class="full lp-call-first">You pay nothing when you send. The USD 20 fee is paid after your advisor call.</p>
 <div class="full"><button class="btn" type="submit">Send my application</button></div>
 <p class="full data">Your documents are used only for your application. <a href="/privacy-policy.html">Privacy policy</a></p>
 </form>

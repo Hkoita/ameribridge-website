@@ -888,3 +888,17 @@ html:not(.js) .film-chapters{display:none}
   .js .film-chapters li{transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(.8s + var(--i,0) * 70ms)}
   .js .film-stage.reveal:not(.in)~.film-chapters li{opacity:0;transform:translateY(10px)}
 }
+
+/* ---------- Rendez-vous dans la candidature (calendrier Calendly) ---------- */
+.callbox{scroll-margin-top:84px}
+.callbox p{margin:0}
+.callbox iframe{display:block;width:100%;height:800px;border:0;background:#fff}
+.callbox [data-call-frame]{border:1px solid var(--line)}
+/* Tant que le calendrier n'a pas répondu, un petit cadre : l'aide reste visible dessous.
+   Jamais une hauteur nulle : le navigateur mettrait le calendrier en pause et il ne se chargerait pas. */
+.callbox [data-call-frame]:not(.ready){height:180px;overflow:hidden}
+.callbox [data-call-wait]{padding:var(--s3) 0}
+.callbox [data-call-help]{margin-top:var(--s2)}
+.callbox-done{background:var(--mist);padding:var(--s3);border-radius:0 0 28px 0;outline:0}
+.callbox-done strong{display:block;margin-bottom:6px;font-size:1.25rem;line-height:1.1}
+@media (max-width:620px){.callbox [data-call-frame]{margin-inline:calc(clamp(18px,3.6vw,44px)*-1);border-inline:0}}

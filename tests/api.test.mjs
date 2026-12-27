@@ -73,6 +73,30 @@ test("dossier complet : reçu sans paiement, documents à l'équipe, rendez-vous
   assert.equal(ack.attachments, undefined);
 });
 
+test("rendez-vous pris dans le formulaire : l'équipe le sait, le candidat ne reçoit pas un second lien", async () => {
+  const { calls, fetchImpl } = fakeWorld();
+  const res = await createHandlers({ env: ENV, fetchImpl }).apply(post(formWith({ call: "booked", call_ref: "AB-ABCDEFGH" })));
+  const { url, ref } = await res.json();
+  assert.equal(url, `https://site.test/application-received.html?ref=${ref}&call=booked`);
+  const [team, ack] = [calls[1], calls[2]].map((c) => JSON.parse(c.init.body));
+  assert.match(team.text, /Advisor call: BOOKED in the form/);
+  assert.match(team.text, /AB-ABCDEFGH, written before/, "la référence notée dans Calendly est signalée si elle diffère");
+  assert.equal(ack.subject, `Application received (${ref})`);
+  assert.match(ack.text, /An advisor calls you on WhatsApp at the time you chose/);
+  assert.doesNotMatch(ack.text + ack.html, /calendly\.com/);
+});
+
+test("rendez-vous déclaré dans un autre onglet : à vérifier par l'équipe, lien gardé pour le candidat ; valeur inconnue ignorée", async () => {
+  const told = fakeWorld();
+  await createHandlers({ env: ENV, fetchImpl: told.fetchImpl }).apply(post(formWith({ call: "told", language: "fr" })));
+  assert.match(JSON.parse(told.calls[1].init.body).text, /says it is booked in another tab/);
+  assert.match(JSON.parse(told.calls[2].init.body).text, /Vous n’avez pas reçu l’e-mail de Calendly \? .*calendly\.com/);
+  const odd = fakeWorld();
+  const res = await createHandlers({ env: ENV, fetchImpl: odd.fetchImpl }).apply(post(formWith({ call: "<b>yes</b>" })));
+  assert.doesNotMatch((await res.json()).url, /call=/);
+  assert.match(JSON.parse(odd.calls[1].init.body).text, /NOT BOOKED yet/);
+});
+
 test("PhD : le résumé du projet de recherche est exigé et transmis à l'équipe", async () => {
   const { calls, fetchImpl } = fakeWorld();
   const { apply } = createHandlers({ env: ENV, fetchImpl });

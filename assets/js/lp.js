@@ -339,10 +339,12 @@
       if (box.textContent.trim() && box.classList.contains("bad")) box.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }).observe(box, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] }));
     const DRAFT = "ab-draft";
-    const SAVED = ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "marketing_consent"];
-    const LABELS = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Review", "Vérification")];
-    /* closed : paiement en ligne pas encore réglé, on ne demande ni pièces ni paiement. */
+    const SAVED = ["program", "full_name", "email", "phone", "country", "highest_degree", "profession", "english_level", "motivation", "research_summary", "marketing_consent", "call", "call_ref"];
+    const LABELS = [t("Program", "Programme"), t("You", "Vous"), t("Background", "Parcours"), t("Documents", "Pièces"), t("Advisor call", "Rendez-vous"), t("Review", "Vérification")];
+    const callBox = $("[data-call]", form), END = 6;
+    /* closed : candidature en ligne pas encore réglée, on ne demande ni pièces ni rendez-vous. */
     let current = 1, closed = false;
+    const path = () => [1, 2, 3, 4, 5, END].filter((n) => !(closed && (n === 4 || n === 5)) && !(n === 5 && !callBox));
 
     const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
     const draft = store.get(DRAFT);
@@ -483,9 +485,10 @@
         [t("Profession", "Profession"), text("profession"), 3],
         [t("English", "Anglais"), text("english_level"), 3],
         [t("Documents", "Pièces"), $$("input[type=file][name]", form).filter((i) => i.dataset.label).map((i) => `${form.querySelector(`label[for="${i.id}"]`).firstChild.textContent.trim()} (${i.dataset.label})`).join(", "), 4],
+        [t("Advisor call", "Rendez-vous"), form.elements.call.value ? t("Booked: see your e-mail", "Pris : voir votre e-mail") : t("Not booked yet", "Pas encore pris"), 5],
       ];
       review.textContent = "";
-      rows.filter((row) => !(closed && row[2] === 4)).forEach(([k, v, step]) => {
+      rows.filter((row) => path().includes(row[2])).forEach(([k, v, step]) => {
         const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"), edit = document.createElement("button");
         dt.textContent = k;
         dd.textContent = v || "—";
@@ -499,16 +502,16 @@
     };
 
     const go = (n, quiet) => {
-      current = Math.max(1, Math.min(5, n));
-      if (closed && current === 4) current = 5;
+      current = path().find((step) => step >= n) || END;
       steps.forEach((s, i) => s.classList.toggle("on", i === current - 1));
       marks.forEach((m, i) => { m.classList.toggle("now", i === current - 1); m.classList.toggle("past", i < current - 1); });
-      const rank = closed && current === 5 ? 4 : current, last = closed ? 4 : 6;
+      const rank = path().indexOf(current) + 1, last = path().length;
       $("[data-step-count]").textContent = t(`Step ${rank} of ${last} · ${LABELS[current - 1]}`, `Étape ${rank} sur ${last} · ${LABELS[current - 1]}`);
       back.hidden = current === 1;
-      next.hidden = current === 5;
-      submit.hidden = current !== 5;
-      if (current === 5) { fillReview(); setConsent(); }
+      next.hidden = current === END || (current === 5 && !form.elements.call.value); // le calendrier d'abord
+      submit.hidden = current !== END;
+      if (current === END) { fillReview(); setConsent(); }
+      callBox?.dispatchEvent(new CustomEvent("ab:call", { detail: { open: current === 5 } }));
       syncProgram();
       save();
       if (!quiet) {
@@ -523,15 +526,17 @@
     const advance = () => {
       if (!stepOk(current)) return;
       if (current === 1) send("program_selected", { program: program() });
-      const to = closed && current === 3 ? 5 : current + 1;
+      const to = path().find((step) => step > current) || END;
       history.pushState({ step: to }, "");
       go(to);
     };
     next.addEventListener("click", advance);
+    $("[data-call-skip] button", form)?.addEventListener("click", advance);
+    form.addEventListener("ab:call-booked", () => { touched = true; next.hidden = current === END; save(); });
     back.addEventListener("click", () => history.back());
     addEventListener("popstate", (e) => go(e.state?.step || 1));
     form.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && current < 5 && e.target.tagName !== "TEXTAREA" && e.target.type !== "file") { e.preventDefault(); advance(); }
+      if (e.key === "Enter" && current < END && e.target.tagName !== "TEXTAREA" && e.target.type !== "file") { e.preventDefault(); advance(); }
     });
     form.addEventListener("ab:invalid", (e) => {
       const step = e.detail.closest("[data-step]");
@@ -570,7 +575,7 @@
         form.dataset.closed = "1";
         $("[data-funnel]").classList.add("closed");
         $$("input[type=file]", form).forEach((el) => { el.disabled = true; });
-        marks[3].hidden = marks[5].hidden = true;
+        marks[3].hidden = marks[4].hidden = true;
         go(current, true);
       })
       .catch(() => { /* hors ligne : le tunnel complet reste affiché, l'envoi dira ce qui manque */ });
